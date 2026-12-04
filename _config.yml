@@ -98,7 +98,22 @@ ignore:   # 英文站的忽略规则在 _config.en.yml，避免多配置合并�
 ## Themes: https://hexo.io/themes/
 theme: fluid
 
+# Sitemap
+## 英文站在 /sitemap.xml，中文站（_config.zh.yml 里同名配置）随 /zh/ 输出到 /zh/sitemap.xml
+sitemap:
+  path: sitemap.xml
+  rel: false
+  tags: false
+  categories: false
+
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment
 deploy:
   type: ''
+
+# 主题覆盖（不改主题目录，双语可各写各的）
+theme_config:
+  index:
+    slogan:
+      enable: true
+      text: "Compile it. Run it. Prove it."

@@ -64,6 +64,11 @@ jobs:
           # CNAME / ads.txt 都是可选：未绑域名、未开 AdSense 的节点照样能发布。
           if [ -f public/CNAME ]; then echo "自定义域名: $(cat public/CNAME)"; else echo "未配置自定义域名，继续走 *.github.io"; fi
           if [ -f public/ads.txt ]; then echo "ads.txt: $(cat public/ads.txt)"; else echo "未配置 ads.txt，跳过"; fi
+          # SEO 三件套：robots.txt 与两份 sitemap 必须落位（Google 靠这个发现页面）
+          test -f public/robots.txt || { echo "缺少 public/robots.txt"; exit 1; }
+          test -f public/sitemap.xml || { echo "缺少 public/sitemap.xml（检查 hexo-generator-sitemap 是否装了）"; exit 1; }
+          test -f public/zh/sitemap.xml || { echo "缺少 public/zh/sitemap.xml"; exit 1; }
+          echo "sitemap: $(grep -c '<url>' public/sitemap.xml) 条英文 / $(grep -c '<url>' public/zh/sitemap.xml) 条中文"
           grep -q 'lang="en"' public/index.html || { echo "英文首页 lang 属性不对"; exit 1; }
           grep -q 'lang="zh-CN"' public/zh/index.html || { echo "中文首页 lang 属性不对"; exit 1; }
           grep -q 'hexo-lang-switch' public/index.html || { echo "英文首页缺少语言切换按钮"; exit 1; }

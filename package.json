@@ -3,9 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-            "build": "npm run build:en && npm run build:zh",
+    "build": "npm run build:en && npm run build:zh",
     "build:en": "hexo clean && hexo generate --config _config.yml,_config.en.yml",
-    "build:zh": "hexo clean --config _config.yml,_config.zh.yml && hexo generate --config _config.yml,_config.zh.yml",    "clean": "hexo clean",
+    "build:zh": "hexo clean --config _config.yml,_config.zh.yml && hexo generate --config _config.yml,_config.zh.yml",
+    "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server"
   },
@@ -17,6 +18,7 @@
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
     "hexo-generator-index": "^3.0.0",
+    "hexo-generator-sitemap": "^3.0.1",
     "hexo-generator-tag": "^2.0.0",
     "hexo-renderer-ejs": "^2.0.0",
     "hexo-renderer-marked": "^6.0.0",

@@ -8,4 +8,15 @@ language: zh-CN
 url: https://sbti.love/zh
 root: /zh/
 public_dir: public_zh
-ignore: ['**/_posts/en/**']
+ignore: ['**/_posts/en/**', 'robots.txt']
+
+# 中文站首页副标题（覆盖 _config.yml 里的英文 slogan）
+theme_config:
+  index:
+    slogan:
+      enable: true
+      text: "抄下来，编译，跑出结果"
+
+# 中文站 sitemap：输出到 public_zh/，合并后即 /zh/sitemap.xml
+sitemap:
+  path: sitemap.xml
