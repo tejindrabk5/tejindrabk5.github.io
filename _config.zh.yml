@@ -1,0 +1,11 @@
+# 中文站构建覆盖项（子路径 /zh/）
+#
+# 用法：
+#   hexo generate --config _config.yml,_config.zh.yml
+#
+# 输出到 public_zh，构建时再合并进 public/zh。
+language: zh-CN
+url: https://tejindrabk5.github.io/zh
+root: /zh/
+public_dir: public_zh
+ignore: ['**/_posts/en/**']

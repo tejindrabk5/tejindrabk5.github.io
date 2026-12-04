@@ -1,0 +1,85 @@
+name: Build and publish
+
+# main 只放源码。推送 main 后自动构建，把 public/ 推到 gh-pages 分支发布。
+# 双语言：英文为默认（站点根 /），中文构建后合并到 /zh/。
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    name: 构建并发布
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: 安装依赖
+        run: npm ci --no-audit --no-fund
+
+      # 两次构建必须各自从干净状态开始：--config 合并时数组会拼接，
+      # 且 db.json 残留会让另一种语言的文章混进来。
+      - name: 构建英文站（默认，根路径 /）
+        run: |
+          npx hexo clean
+          npx hexo generate --config _config.yml,_config.en.yml
+
+      - name: 构建中文站（子路径 /zh/）
+        run: |
+          npx hexo clean --config _config.yml,_config.zh.yml
+          npx hexo generate --config _config.yml,_config.zh.yml
+
+      - name: 合并中文站到 public/zh
+        run: |
+          mkdir -p public/zh
+          cp -a public_zh/. public/zh/
+          rm -rf public_zh _multiconfig.yml
+
+      - name: 校验产物
+        run: |
+          set -euo pipefail
+          test -f public/index.html || { echo "缺少英文首页"; exit 1; }
+          test -f public/zh/index.html || { echo "缺少中文首页"; exit 1; }
+          # 逐个检查页面引用的本地 css/js 是否真实存在（排除 //cdn 这类协议相对外链）
+          for page in public/index.html public/zh/index.html; do
+            for f in $(grep -oE '"(/[^/][^"]*\.(css|js))"' "$page" | tr -d '"' | sort -u); do
+              [ -f "public$f" ] || { echo "缺少资源: $f （引用自 $page）"; exit 1; }
+            done
+          done
+          if [ -d public/zh/zh ]; then echo "出现 /zh/zh/ 双层路径，检查 _config.zh.yml 的 root"; exit 1; fi
+          # CNAME / ads.txt 都是可选：未绑域名、未开 AdSense 的节点照样能发布。
+          if [ -f public/CNAME ]; then echo "自定义域名: $(cat public/CNAME)"; else echo "未配置自定义域名，继续走 *.github.io"; fi
+          if [ -f public/ads.txt ]; then echo "ads.txt: $(cat public/ads.txt)"; else echo "未配置 ads.txt，跳过"; fi
+          grep -q 'lang="en"' public/index.html || { echo "英文首页 lang 属性不对"; exit 1; }
+          grep -q 'lang="zh-CN"' public/zh/index.html || { echo "中文首页 lang 属性不对"; exit 1; }
+          grep -q 'hexo-lang-switch' public/index.html || { echo "英文首页缺少语言切换按钮"; exit 1; }
+          grep -q 'hexo-lang-switch' public/zh/index.html || { echo "中文首页缺少语言切换按钮"; exit 1; }
+          touch public/.nojekyll
+
+      - name: 发布到 gh-pages
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd public
+          git init -q -b gh-pages
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build: ${GITHUB_SHA:0:7}"
+          git push --force "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:gh-pages
+          echo "已发布 -> ${GITHUB_REPOSITORY}:gh-pages"

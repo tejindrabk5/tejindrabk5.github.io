@@ -1,0 +1,8 @@
+# 英文站构建覆盖项（默认语言，站点根 /）
+#
+# 用法：
+#   hexo generate --config _config.yml,_config.en.yml
+#
+# 与中文站分开配置的原因：--config 合并时数组会被拼接，
+# 若两边都在同一份配置里写 ignore，会变成两份规则同时生效，所有文章都被忽略。
+ignore: ['**/_posts/zh/**']
