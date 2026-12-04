@@ -13,7 +13,7 @@ timezone: ''
 
 # URL
 ## 自定义域名，英文版发布在根 /，中文版发布在 /zh/## Set your site url here. For example, if you use GitHub Page, set url as 'https://username.github.io/project'
-url: https://tejindrabk5.github.io
+url: https://sbti.love
 root: /
 permalink: :year/:month/:day/:name/   # 用 :name（文件名），这样 _posts/en|zh 的子目录不会进 URL
 permalink_defaults:

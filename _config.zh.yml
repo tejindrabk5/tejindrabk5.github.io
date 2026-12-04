@@ -5,7 +5,7 @@
 #
 # 输出到 public_zh，构建时再合并进 public/zh。
 language: zh-CN
-url: https://tejindrabk5.github.io/zh
+url: https://sbti.love/zh
 root: /zh/
 public_dir: public_zh
 ignore: ['**/_posts/en/**']

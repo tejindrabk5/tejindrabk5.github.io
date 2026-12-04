@@ -1,6 +1,6 @@
 # tejindrabk5 站点源码
 
-- 线上地址：<https://tejindrabk5.github.io/>（英文，默认）、<https://tejindrabk5.github.io/zh/>（中文）
+- 线上地址：<https://sbti.love/>（英文，默认）、<https://sbti.love/zh/>（中文）
 - 仓库地址：<https://github.com/tejindrabk5/tejindrabk5.github.io>
 - 上游工作区：`Ganxy03/Hexo-Blogs` 的 `nodes/tejindrabk5`
 
@@ -14,8 +14,8 @@ _config.en.yml         英文站构建覆盖（ignore 中文文章）
 _config.zh.yml         中文站构建覆盖（/zh/ 路径，输出到 public_zh）
 source/_posts/en/      英文文章（默认语言）
 source/_posts/zh/      中文文章
-source/CNAME           自定义域名（可选，本节点暂未绑定）
-source/ads.txt         AdSense 授权文件（可选，未开通则没有）
+source/CNAME           自定义域名：sbti.love
+source/ads.txt         AdSense 授权：pub-4726236027961897
 themes/fluid/          当前启用的主题
 .github/workflows/     构建发布流程
 package.json           依赖清单
