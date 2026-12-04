@@ -1,7 +1,7 @@
 ---
-title: 顺序表删第一个元素，我的程序说搬了 18 次
-date: 2026-11-24 20:10:00
-tags: [C, 数据结构, 顺序表]
+title: "2.2 顺序表：删第一个元素，我的程序说搬了 18 次"
+date: 2026-10-21 21:40:00
+tags: [C, 数据结构, 顺序表, 严蔚敏]
 categories: [C 数据结构]
 ---
 
@@ -23,7 +23,7 @@ categories: [C 数据结构]
 
 顺序表就是把表塞进一段连续内存，没什么玄的。真正容易混的是结构体里那三个字段。
 
-![Xcode 里的定义部分：宏、Status/ElemType 的 typedef、SqList 结构体](/images/c-ds/sqlist/01-xcode-def.png)
+![Xcode 里的定义部分：宏、Status/ElemType 的 typedef、SqList 结构体](/images/c-ds/sqlist-insert-delete/01-xcode-def.png)
 
 `elem` 是那块地的地址，`length` 是现在站了几个人，`listsize` 是这块地最多能站几个。
 
@@ -61,7 +61,7 @@ for (p = &(L->elem[L->length - 1]); p >= q; --p) {
 
 我不是光靠脑子想明白的，专门写了个三十行的小程序，把"从后往前"和"从前往后"跑在同一个数组上。数组是 `10 20 30 40 50 60 70 80`，把 `77` 插到第 3 个位置：
 
-![Terminal：同一个数组，正确方向和反方向的结果对照](/images/c-ds/sqlist/04-reversed.png)
+![Terminal：同一个数组，正确方向和反方向的结果对照](/images/c-ds/sqlist-insert-delete/04-reversed.png)
 
 反着走的结果是 `10 20 77 30 30 30 30 30 30`。`40` 到 `80` 全没了，`30` 被复制了六遍。
 
@@ -73,7 +73,7 @@ for (p = &(L->elem[L->length - 1]); p >= q; --p) {
 
 ## 删除
 
-![Xcode 里的删除函数：p 从被删元素的下一个开始，一路左移](/images/c-ds/sqlist/02-xcode-delete.png)
+![Xcode 里的删除函数：p 从被删元素的下一个开始，一路左移](/images/c-ds/sqlist-insert-delete/02-xcode-delete.png)
 
 ```c
 ElemType *p = &(L->elem[i - 1]);                /* p 指向被删元素 */
@@ -96,21 +96,21 @@ for (++p; p <= q; ++p) {
 
 编译 `clang -std=c99 -Wall -Wextra`，零警告。macOS 自带的 clang 就是 Apple clang 17，不用另外装什么。
 
-![Terminal 里的完整输出：插入、删除的移动次数、边界检查、两次扩容](/images/c-ds/sqlist/03-terminal-run.png)
+![Terminal 里的完整输出：插入、删除的移动次数、边界检查、两次扩容](/images/c-ds/sqlist-insert-delete/03-terminal-run.png)
 
 把上面几行和课本公式对一遍：
 
 | 操作 | `i` | 操作前 `n` | 程序报的移动数 | 课本公式 |
 |---|---|---|---|---|
-| 头插 5 | 1 | 8 | 8 | `n-i+1 = 8` |
-| 尾插 99 | 10（`n+1`） | 9 | 0 | `n-i+1 = 0` |
-| 中间插 77 | 3 | 10 | 8 | `n-i+1 = 8` |
-| 删第 1 个 | 1 | 11 | 10 | `n-i = 10` |
-| 删表尾 | 10（`n`） | 10 | 0 | `n-i = 0` |
+| 头插 5 | 1 | 8 | 8 | `n-i+1=8` |
+| 尾插 99 | 10（`n+1`） | 9 | 0 | `n-i+1=0` |
+| 中间插 77 | 3 | 10 | 8 | `n-i+1=8` |
+| 删第 1 个 | 1 | 11 | 10 | `n-i=10` |
+| 删表尾 | 10（`n`） | 10 | 0 | `n-i=0` |
 
 五个数全中。
 
-对上的那一刻其实有点无聊，因为它本来就该对上。但好处是"平均 `n/2`"这句话现在能自己推了：插入位置有 `n+1` 种，移动次数从 `0` 到 `n`，平均 `n/2`；删除有 `n` 种位置，移动次数 `0` 到 `n-1`，平均 `(n-1)/2`。
+对上的那一刻其实有点无聊，因为它本来就该对上。但好处是"平均 `n/2`"这句话现在能自己推了：插入位置有 `n+1` 种，移动次数从 `0` 到 `n`，平均 `\frac{n}{2}`；删除有 `n` 种位置，移动次数 `0` 到 `n-1`，平均 `\frac{n-1}{2}`。
 
 也就是说头插和删头是最贵的两个动作，尾插和删尾是 `O(1)`。拿顺序表当栈用之所以不亏，就是这个原因。
 
@@ -184,4 +184,4 @@ Xcode 打开单个 `.c` 文件，先 `Cmd+0` 把左边导航栏收起来，再�
 
 ---
 
-**复现**：完整源码在这里 —— [sqlist.c](/c-ds/02-02-sqlist/sqlist.c)、[reversed.c](/c-ds/02-02-sqlist/reversed.c)、[run.sh](/c-ds/02-02-sqlist/run.sh)。截图没修过图，`screencapture -R` 抓窗口区域，`sips` 等比缩到 1500 宽，就这样。
+**复现**：[reversed.c](/c-ds/sqlist-insert-delete/reversed.c)、[run.sh](/c-ds/sqlist-insert-delete/run.sh)、[sqlist.c](/c-ds/sqlist-insert-delete/sqlist.c)。截图没修过图，`screencapture -R` 抓窗口区域，`sips` 等比缩到 1500 宽，就这样。

@@ -1,6 +1,6 @@
 ---
-title: Deleting the first element took 18 moves, according to my own program
-date: 2026-11-24 20:10:00
+title: "Deleting the first element took 18 moves, according to my own program"
+date: 2026-10-21 21:40:00
 tags: [C, data structures, sequential list]
 categories: [C Data Structures]
 ---
@@ -23,7 +23,7 @@ I had not planned to write this part down. But it makes a point: "number of move
 
 A sequential list is just a table packed into one contiguous block of memory. Nothing mysterious about it. The part that actually trips people up is the three fields in the struct.
 
-![The definitions in Xcode: the macros, the Status/ElemType typedefs, the SqList struct](/images/c-ds/sqlist/01-xcode-def.png)
+![The definitions in Xcode: the macros, the Status/ElemType typedefs, the SqList struct](/images/c-ds/sqlist-insert-delete/01-xcode-def.png)
 
 `elem` is the address of that block, `length` is how many items are standing in it right now, `listsize` is how many it can hold at most.
 
@@ -61,7 +61,7 @@ for (p = &(L->elem[L->length - 1]); p >= q; --p) {
 
 I did not work this out in my head. I wrote a thirty-line program that ran "back to front" and "front to back" on the same array. The array is `10 20 30 40 50 60 70 80`, and `77` goes into position 3:
 
-![Terminal: the same array, correct direction vs. reversed direction](/images/c-ds/sqlist/04-reversed.png)
+![Terminal: the same array, correct direction vs. reversed direction](/images/c-ds/sqlist-insert-delete/04-reversed.png)
 
 Reverse the direction and the result is `10 20 77 30 30 30 30 30 30`. Everything from `40` to `80` is gone and `30` has been copied six times.
 
@@ -73,7 +73,7 @@ So: shift right from the back, shift left from the front. That sentence is easy 
 
 ## Deletion
 
-![The delete function in Xcode: p starts at the element after the deleted one and walks left](/images/c-ds/sqlist/02-xcode-delete.png)
+![The delete function in Xcode: p starts at the element after the deleted one and walks left](/images/c-ds/sqlist-insert-delete/02-xcode-delete.png)
 
 ```c
 ElemType *p = &(L->elem[i - 1]);                /* p points at the element being deleted */
@@ -96,7 +96,7 @@ The `--L->length` after the loop cannot be forgotten. Forget it and `length` is 
 
 Compiled with `clang -std=c99 -Wall -Wextra`, zero warnings. The clang that ships with macOS is Apple clang 17, nothing else to install.
 
-![The full terminal output: move counts for insert and delete, boundary checks, two growth steps](/images/c-ds/sqlist/03-terminal-run.png)
+![The full terminal output: move counts for insert and delete, boundary checks, two growth steps](/images/c-ds/sqlist-insert-delete/03-terminal-run.png)
 
 Line the printed numbers up against the textbook formulas:
 
@@ -184,4 +184,4 @@ That post will also make the program count for itself, spreading out the `O(1)` 
 
 ---
 
-**Reproducing it**: the sources are here — [sqlist.c](/c-ds/02-02-sqlist/sqlist.c), [reversed.c](/c-ds/02-02-sqlist/reversed.c), [run.sh](/c-ds/02-02-sqlist/run.sh). The screenshots are untouched — `screencapture -R` on a window region, then `sips` scaled to 1500px wide, nothing else.
+**Reproducing it**: the sources are here — [sqlist.c](/c-ds/sqlist-insert-delete/sqlist.c), [reversed.c](/c-ds/sqlist-insert-delete/reversed.c), [run.sh](/c-ds/sqlist-insert-delete/run.sh). The screenshots are untouched — `screencapture -R` on a window region, then `sips` scaled to 1500px wide, nothing else.
