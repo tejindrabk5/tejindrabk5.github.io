@@ -30,6 +30,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - '2026/**'   # 手写的跳转页要原样直出，不能被主题布局包一层
 
 # Writing
 new_post_name: :title.md # File name of new posts
