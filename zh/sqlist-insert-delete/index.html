@@ -1,0 +1,937 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="课本 2.2 节一共一页半。ListInsert_Sq 和 ListDelete_Sq 两个函数，加起来不到四十行，末尾一句”平均移动约一半元素，时间复杂度 O(n)“。翻过去的时候我想，这有什么可讲的。 第一版照着敲完，编译一次过，跑起来输出整整齐齐。我不太放心，就在插入函数里加了个 g_move++，想看看每次到底搬了几个。 然后跑出来一行”[删 i&#x3D;1] 移动 18 次”。 删第一">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2.2 顺序表：删第一个元素，我的程序说搬了 18 次">
+<meta property="og:url" content="https://sbti.love/zh/sqlist-insert-delete/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="课本 2.2 节一共一页半。ListInsert_Sq 和 ListDelete_Sq 两个函数，加起来不到四十行，末尾一句”平均移动约一半元素，时间复杂度 O(n)“。翻过去的时候我想，这有什么可讲的。 第一版照着敲完，编译一次过，跑起来输出整整齐齐。我不太放心，就在插入函数里加了个 g_move++，想看看每次到底搬了几个。 然后跑出来一行”[删 i&#x3D;1] 移动 18 次”。 删第一">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/sqlist-insert-delete/01-xcode-def.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/sqlist-insert-delete/04-reversed.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/sqlist-insert-delete/02-xcode-delete.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/sqlist-insert-delete/03-terminal-run.png">
+<meta property="article:published_time" content="2026-10-21T21:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.984Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="顺序表">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/sqlist-insert-delete/01-xcode-def.png">
+  
+  
+  
+  <title>2.2 顺序表：删第一个元素，我的程序说搬了 18 次 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/sqlist-insert-delete/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/sqlist-insert-delete/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/sqlist-insert-delete/"><link rel="canonical" href="https://sbti.love/zh/sqlist-insert-delete/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="2.2 顺序表：删第一个元素，我的程序说搬了 18 次"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-10-21 21:40" pubdate>
+          2026年10月21日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          32 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">2.2 顺序表：删第一个元素，我的程序说搬了 18 次</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>课本 2.2 节一共一页半。<code>ListInsert_Sq</code> 和 <code>ListDelete_Sq</code> 两个函数，加起来不到四十行，末尾一句”平均移动约一半元素，时间复杂度 <code>O(n)</code>“。翻过去的时候我想，这有什么可讲的。</p>
+<p>第一版照着敲完，编译一次过，跑起来输出整整齐齐。我不太放心，就在插入函数里加了个 <code>g_move++</code>，想看看每次到底搬了几个。</p>
+<p>然后跑出来一行”[删 i&#x3D;1] 移动 18 次”。</p>
+<p>删第一个元素，表里一共 11 个，最多搬 10 下。18 是从哪来的。</p>
+<p>我盯着这行看了得有两分钟，才想起自己干过什么：我把 <code>g_move = 0</code> 写在了 <code>ListInsert_Sq</code> 的开头。当时觉得”每次插入前清零，很合理”。结果是删除函数开始计数的时候，身上还背着前面九次插入留下的 8 次。那个 18，是 8 加 10。</p>
+<p>清零挪回 <code>main</code>，每段测量之前清一次，数字立刻变成 10。</p>
+<p>这段本来没打算写进文章。但它说明一个问题：课本上”移动次数”这四个字不是抽象的公式，它是一个可以被数错的东西，而且数错了程序照样跑，只是安静地骗你。</p>
+<h2 id="三个字段"><a href="#三个字段" class="headerlink" title="三个字段"></a>三个字段</h2><p>顺序表就是把表塞进一段连续内存，没什么玄的。真正容易混的是结构体里那三个字段。</p>
+<p><img src="/zh/images/c-ds/sqlist-insert-delete/01-xcode-def.png" srcset="/zh/img/loading.gif" lazyload alt="Xcode 里的定义部分：宏、Status/ElemType 的 typedef、SqList 结构体"></p>
+<p><code>elem</code> 是那块地的地址，<code>length</code> 是现在站了几个人，<code>listsize</code> 是这块地最多能站几个。</p>
+<p>这两个数混起来用，<code>realloc</code> 那段就形同虚设：<code>length</code> 涨到 20 的时候你会以为”满了”，但代码里比的是 <code>listsize</code>，它可能压根没跟着变，第 21 个元素直接写到表外。程序还是不会崩，你只会看到打印结果里冒出一串莫名其妙的数——而且那已经是几十行之后的事了。</p>
+<p><code>typedef int Status</code> 这层包装，刚看觉得是课本爱讲究。写到后面调用方要判断”到底是参数传错了还是内存没要到”，才明白 <code>OVERFLOW</code> 单独定义成 <code>-2</code> 是有道理的——两者都返回 <code>-1</code> 的话，你在调用处根本分不清该重试还是该改代码。</p>
+<p>初始化三行：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c">L-&gt;elem = (ElemType *)<span class="hljs-built_in">malloc</span>(LIST_INIT_SIZE * <span class="hljs-keyword">sizeof</span>(ElemType));<br>L-&gt;length   = <span class="hljs-number">0</span>;<br>L-&gt;listsize = LIST_INIT_SIZE;<br></code></pre></td></tr></table></figure>
+
+<p><code>malloc</code> 少写后半截 <code>sizeof(ElemType)</code>，<code>ElemType</code> 是 <code>int</code> 时我算过，20 个元素要 80 字节，只传 20 就是四分之一，照样”能跑”，因为前四个元素还没写到别人的地盘上。换成 <code>double</code> 更明显。编译器不会管这种事。</p>
+<p>课本 <code>LIST_INIT_SIZE</code> 给的是 100。我改成了 20，原因很实际：100 的话终端要贴十几行数字，截图得滚两屏，谁也看不出重点。20 刚好一屏能看到两次扩容。</p>
+<h2 id="循环的方向"><a href="#循环的方向" class="headerlink" title="循环的方向"></a>循环的方向</h2><p>这一节唯一真的会咬人的地方。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c">ElemType *q = &amp;(L-&gt;elem[i - <span class="hljs-number">1</span>]);                <span class="hljs-comment">/* q 指向插入位置 */</span><br>ElemType *p;<br><span class="hljs-keyword">for</span> (p = &amp;(L-&gt;elem[L-&gt;length - <span class="hljs-number">1</span>]); p &gt;= q; --p) &#123;<br>    *(p + <span class="hljs-number">1</span>) = *p;                              <span class="hljs-comment">/* 插入位置及之后的元素右移一位 */</span><br>    g_move++;<br>&#125;<br>*q = e;<br></code></pre></td></tr></table></figure>
+
+<p><code>p</code> 从最后一个元素开始，一步步往回退，退到插入位置为止，每次把脚底下那个值复制到右边一格。</p>
+<p>我不是光靠脑子想明白的，专门写了个三十行的小程序，把”从后往前”和”从前往后”跑在同一个数组上。数组是 <code>10 20 30 40 50 60 70 80</code>，把 <code>77</code> 插到第 3 个位置：</p>
+<p><img src="/zh/images/c-ds/sqlist-insert-delete/04-reversed.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal：同一个数组，正确方向和反方向的结果对照"></p>
+<p>反着走的结果是 <code>10 20 77 30 30 30 30 30 30</code>。<code>40</code> 到 <code>80</code> 全没了，<code>30</code> 被复制了六遍。</p>
+<p>原因说起来简单：从前往后的时候，第一步 <code>*(q+1) = *q</code> 就把原来 <code>q+1</code> 上的值盖掉了，那个值从此不存在，后面每一格读到的都是刚刚写进去的同一个数。</p>
+<p>我要强调的是它不报错。没有段错误，没有警告，<code>length</code> 也老老实实加了一。你只会觉得”这表怎么有点怪”。</p>
+<p>所以右移从后往前，左移从前往后。这句话背下来容易，但只有真跑过一次错误版本，下次写的时候手才会犹豫一下。</p>
+<h2 id="删除"><a href="#删除" class="headerlink" title="删除"></a>删除</h2><p><img src="/zh/images/c-ds/sqlist-insert-delete/02-xcode-delete.png" srcset="/zh/img/loading.gif" lazyload alt="Xcode 里的删除函数：p 从被删元素的下一个开始，一路左移"></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c">ElemType *p = &amp;(L-&gt;elem[i - <span class="hljs-number">1</span>]);                <span class="hljs-comment">/* p 指向被删元素 */</span><br>*e = *p;<br>ElemType *q = L-&gt;elem + L-&gt;length - <span class="hljs-number">1</span>;          <span class="hljs-comment">/* q 指向表尾元素 */</span><br><span class="hljs-keyword">for</span> (++p; p &lt;= q; ++p) &#123;<br>    *(p - <span class="hljs-number">1</span>) = *p;                              <span class="hljs-comment">/* 被删元素之后的元素左移一位 */</span><br>    g_move++;<br>&#125;<br>--L-&gt;length;<br></code></pre></td></tr></table></figure>
+
+<p><code>*e = *p</code> 是先把要删的值捞出来。C 的函数只能返回一个值，想同时返回状态和被删元素，只能靠传出参数，课本这个写法没得选。</p>
+<p><code>++p</code> 写在 for 的初始化里，很容易看漏。漏掉的话第一个动作变成 <code>*(p-1) = *p</code>，把刚捞出来的值又原样写回去——<code>length</code> 减了，值还在，表尾多一个重复。</p>
+<p>循环结束的 <code>--L-&gt;length</code> 不能漏。漏了 <code>length</code> 就比实际元素多一格，下次插入会往一个已经不属于这张表的位置写。</p>
+<h2 id="对账"><a href="#对账" class="headerlink" title="对账"></a>对账</h2><p>编译 <code>clang -std=c99 -Wall -Wextra</code>，零警告。macOS 自带的 clang 就是 Apple clang 17，不用另外装什么。</p>
+<p><img src="/zh/images/c-ds/sqlist-insert-delete/03-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal 里的完整输出：插入、删除的移动次数、边界检查、两次扩容"></p>
+<p>把上面几行和课本公式对一遍：</p>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th><code>i</code></th>
+<th>操作前 <code>n</code></th>
+<th>程序报的移动数</th>
+<th>课本公式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>头插 5</td>
+<td>1</td>
+<td>8</td>
+<td>8</td>
+<td><code>n-i+1=8</code></td>
+</tr>
+<tr>
+<td>尾插 99</td>
+<td>10（<code>n+1</code>）</td>
+<td>9</td>
+<td>0</td>
+<td><code>n-i+1=0</code></td>
+</tr>
+<tr>
+<td>中间插 77</td>
+<td>3</td>
+<td>10</td>
+<td>8</td>
+<td><code>n-i+1=8</code></td>
+</tr>
+<tr>
+<td>删第 1 个</td>
+<td>1</td>
+<td>11</td>
+<td>10</td>
+<td><code>n-i=10</code></td>
+</tr>
+<tr>
+<td>删表尾</td>
+<td>10（<code>n</code>）</td>
+<td>10</td>
+<td>0</td>
+<td><code>n-i=0</code></td>
+</tr>
+</tbody></table>
+<p>五个数全中。</p>
+<p>对上的那一刻其实有点无聊，因为它本来就该对上。但好处是”平均 <code>n/2</code>“这句话现在能自己推了：插入位置有 <code>n+1</code> 种，移动次数从 <code>0</code> 到 <code>n</code>，平均 <code>\frac{n}{2}</code>；删除有 <code>n</code> 种位置，移动次数 <code>0</code> 到 <code>n-1</code>，平均 <code>\frac{n-1}{2}</code>。</p>
+<p>也就是说头插和删头是最贵的两个动作，尾插和删尾是 <code>O(1)</code>。拿顺序表当栈用之所以不亏，就是这个原因。</p>
+<h2 id="扩容不是报错，是搬家"><a href="#扩容不是报错，是搬家" class="headerlink" title="扩容不是报错，是搬家"></a>扩容不是报错，是搬家</h2><p>课本在这里没有 <code>return ERROR</code>，而是当场 <code>realloc</code> 长一截出来。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (L-&gt;length &gt;= L-&gt;listsize) &#123;<br>    ElemType *newbase = (ElemType *)<span class="hljs-built_in">realloc</span>(<br>        L-&gt;elem, (L-&gt;listsize + LISTINCREMENT) * <span class="hljs-keyword">sizeof</span>(ElemType));<br>    <span class="hljs-keyword">if</span> (!newbase) <span class="hljs-built_in">exit</span>(OVERFLOW);<br>    L-&gt;elem      = newbase;<br>    L-&gt;listsize += LISTINCREMENT;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>跑出来是这样长的：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs routeros">填满后 <span class="hljs-attribute">length</span>=20 <span class="hljs-attribute">listsize</span>=20<br>  [扩容] listsize: 30<br>再插一个后 <span class="hljs-attribute">length</span>=21<br>  [扩容] listsize: 40<br>再来一次后 <span class="hljs-attribute">length</span>=31<br></code></pre></td></tr></table></figure>
+
+<p>第二次扩容是被我硬塞出来的，因为按 10 递增得再插十次才满，干脆又补了一次”填满再插”的循环，只为让 40 这个数出现在截图里。</p>
+<p>这两个坑都在这五行里：<code>realloc</code> 有可能把整块搬到新地址，所以<strong>之前存下来的任何指向 <code>elem</code> 的指针当场作废</strong>，必须用返回值覆盖 <code>L-&gt;elem</code>；<code>listsize</code> 必须同步加上去，不然下次判断”满没满”还是拿旧值比，直接越界写。</p>
+<p>这两种错都不会立刻崩。它们会在几十行之后崩，然后你对着一个完全不相关的位置查半天。</p>
+<h2 id="边界"><a href="#边界" class="headerlink" title="边界"></a>边界</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros">插入 <span class="hljs-attribute">i</span>=0         -&gt; <span class="hljs-built_in">ERROR</span><br>插入 <span class="hljs-attribute">i</span>=n+2       -&gt; <span class="hljs-built_in">ERROR</span><br>删除 <span class="hljs-attribute">i</span>=0         -&gt; ERROR<br></code></pre></td></tr></table></figure>
+
+<p><code>i</code> 是 1-based 的，第 1 个元素在 <code>elem[0]</code>。插入合法范围是 <code>1 &lt;= i &lt;= n+1</code>，删除是 <code>1 &lt;= i &lt;= n</code>。</p>
+<p>差的那个 1 是因为插入可以插在表尾之后。写代码顺手按数组下标的思维来，很容易写成 <code>i &gt; L-&gt;length</code>，结果”插到表尾”这个最省事的操作反而被判非法。</p>
+<h2 id="三个不会报警的错"><a href="#三个不会报警的错" class="headerlink" title="三个不会报警的错"></a>三个不会报警的错</h2><ol>
+<li><code>i</code> 忘了减 1。<code>&amp;(L-&gt;elem[i])</code> 直接用，插到第 2 位实际写进第 3 位。编译器完全不管。</li>
+<li>拿 <code>length</code> 当容量。<code>for (k = 0; k &lt; L-&gt;listsize; k++)</code> 会把没初始化的内存也打印出来，看着像”数据乱了”。</li>
+<li><code>realloc</code> 之后不更新指针。返回的新地址被丢掉，后续写的还是那块可能已经释放的旧内存。</li>
+</ol>
+<p>三个都只在输出上体现，而且体现得很含蓄。</p>
+<h2 id="题外话：Xcode-里那个关不掉的面板"><a href="#题外话：Xcode-里那个关不掉的面板" class="headerlink" title="题外话：Xcode 里那个关不掉的面板"></a>题外话：Xcode 里那个关不掉的面板</h2><p>截图这事儿比写代码费劲。</p>
+<p>Xcode 打开单个 <code>.c</code> 文件，先 <code>Cmd+0</code> 把左边导航栏收起来，再进 Editor 菜单把 Minimap 关掉——那个彩色缩略图一开，截出来右边一条花花绿绿的东西，特别像截图没截干净。</p>
+<p>真正讨厌的是第一次打开 C 文件时左边弹的那个 Coding Intelligence 引导面板。<code>Esc</code> 关不掉，点空白处也关不掉，它就是要你点那个 Set Up。我不想点。</p>
+<p>最后的办法是把窗口位置设成负数，{−250, 30}，整个面板就挪到屏幕左边外面去了，然后从 x&#x3D;133 开始截。截出来的图里没有它，看起来像是我一开始就很清爽。</p>
+<p>这种事写不进任何教程，但不处理的话每张图都带着它。</p>
+<h2 id="下一篇"><a href="#下一篇" class="headerlink" title="下一篇"></a>下一篇</h2><p>2.3 讲链式表示。顺序表的痛点是”插一个要搬一片”，链表拿指针把移动次数换掉了，代价是丢掉随机访问。</p>
+<p>下一篇同样会让程序自己报数，把 <code>GetElem</code> 的 <code>O(1)</code> 和 <code>O(n)</code> 摊开看——顺便试试在同一个表上，顺序访问和随机跳着访问差多少。</p>
+<hr>
+<p><strong>复现</strong>：<a href="/c-ds/sqlist-insert-delete/reversed.c">reversed.c</a>、<a href="/c-ds/sqlist-insert-delete/run.sh">run.sh</a>、<a href="/c-ds/sqlist-insert-delete/sqlist.c">sqlist.c</a>。截图没修过图，<code>screencapture -R</code> 抓窗口区域，<code>sips</code> 等比缩到 1500 宽，就这样。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E9%A1%BA%E5%BA%8F%E8%A1%A8/" class="print-no-link">#顺序表</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>2.2 顺序表：删第一个元素，我的程序说搬了 18 次</div>
+      <div>https://sbti.love/zh/sqlist-insert-delete/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年10月21日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/linked-list-pointer-order/" title="2.3 单链表：两行赋值换个顺序，链表把自己咬住了">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2.3 单链表：两行赋值换个顺序，链表把自己咬住了</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/sqlist-insert-delete/" hreflang="en" lang="en">EN</a><a href="/zh/sqlist-insert-delete/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

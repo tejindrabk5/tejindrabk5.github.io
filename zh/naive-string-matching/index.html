@@ -1,0 +1,866 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="严格说，这一节的算法没有任何技巧。它就是两个指针从头比到尾，不一样了就把模式串挪一格，重来。 我第一次读的时候卡在一行上： 1else &#123; i &#x3D; i - j + 2; j &#x3D; 1; &#125;  j &#x3D; 1 好理解，失配了模式串从头开始。但 i - j + 2 是什么？为什么是 2？ 那行是给 1-based 下标擦屁股课本的串是 1-based：s[1..n]、t[1..m]。假设">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4.2 朴素的模式匹配：那行 i &#x3D; i - j + 2 到底怎么来的">
+<meta property="og:url" content="https://sbti.love/zh/naive-string-matching/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="严格说，这一节的算法没有任何技巧。它就是两个指针从头比到尾，不一样了就把模式串挪一格，重来。 我第一次读的时候卡在一行上： 1else &#123; i &#x3D; i - j + 2; j &#x3D; 1; &#125;  j &#x3D; 1 好理解，失配了模式串从头开始。但 i - j + 2 是什么？为什么是 2？ 那行是给 1-based 下标擦屁股课本的串是 1-based：s[1..n]、t[1..m]。假设">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/naive-string-matching/01-xcode-bf.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/naive-string-matching/02-terminal-run.png">
+<meta property="article:published_time" content="2026-11-08T22:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.984Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="BF算法">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="串">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/naive-string-matching/01-xcode-bf.png">
+  
+  
+  
+  <title>4.2 朴素的模式匹配：那行 i = i - j + 2 到底怎么来的 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/naive-string-matching/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/naive-string-matching/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/naive-string-matching/"><link rel="canonical" href="https://sbti.love/zh/naive-string-matching/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="4.2 朴素的模式匹配：那行 i = i - j + 2 到底怎么来的"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-08 22:00" pubdate>
+          2026年11月8日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          1.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          15 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">4.2 朴素的模式匹配：那行 i = i - j + 2 到底怎么来的</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>严格说，这一节的算法没有任何技巧。它就是两个指针从头比到尾，不一样了就把模式串挪一格，重来。</p>
+<p>我第一次读的时候卡在一行上：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">else</span> &#123; i = i - j + <span class="hljs-number">2</span>; j = <span class="hljs-number">1</span>; &#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>j = 1</code> 好理解，失配了模式串从头开始。但 <code>i - j + 2</code> 是什么？为什么是 2？</p>
+<h2 id="那行是给-1-based-下标擦屁股"><a href="#那行是给-1-based-下标擦屁股" class="headerlink" title="那行是给 1-based 下标擦屁股"></a>那行是给 1-based 下标擦屁股</h2><p>课本的串是 1-based：<code>s[1..n]</code>、<code>t[1..m]</code>。假设这次匹配是从 <code>s</code> 的第 <code>k</code> 个字符开始的，现在走到 <code>s[i]</code> 和 <code>t[j]</code> 比。因为同步前进，<code>i - j</code> 恰好等于 <code>k - 1</code>。</p>
+<p>下一个候选起点是 <code>k + 1</code>，也就是 <code>i - j + 2</code>。</p>
+<p>如果用 0-based，同一件事写成 <code>i = i - j + 1</code>。就这一个字符的差别，让你觉得这行代码像黑魔法。我把两种写法都跑了一遍，结果完全一致，只是下标不同。</p>
+<h2 id="用计数器把它变成可数的东西"><a href="#用计数器把它变成可数的东西" class="headerlink" title="用计数器把它变成可数的东西"></a>用计数器把它变成可数的东西</h2><p>课本只告诉你”这个算法最坏是 O(n*m)”，不给数字。我加了个 <code>g_cmp</code>，每次字符比较 +1：</p>
+<p><img src="/zh/images/c-ds/naive-string-matching/01-xcode-bf.png" srcset="/zh/img/loading.gif" lazyload alt="Xcode：BF 主函数与 g_cmp 计数器"></p>
+<p><img src="/zh/images/c-ds/naive-string-matching/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal：五组用例 + 最坏情况增长 + 4000 字符对照"></p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">text</span> s                         pattern  pos  cmp    note<br><span class="hljs-attribute">ababcabcacbab</span>                  abcac    <span class="hljs-number">6</span>    <span class="hljs-number">16</span>     textbook example<br><span class="hljs-attribute">aaaaaaaaab</span>                     aaab     <span class="hljs-number">7</span>    <span class="hljs-number">28</span>     long run of a&#x27;s, fails at the last char<br><span class="hljs-attribute">aaaaaaaaaaaaaaaaaaaaab</span>         aaaaab   <span class="hljs-number">17</span>   <span class="hljs-number">102</span>    same shape, longer<br><span class="hljs-attribute">hello</span> world                    world    <span class="hljs-number">7</span>    <span class="hljs-number">11</span>     ordinary hit<br><span class="hljs-attribute">hello</span> world                    wor1d    <span class="hljs-number">0</span>    <span class="hljs-number">14</span>     one char <span class="hljs-literal">off</span><br></code></pre></td></tr></table></figure>
+
+<p>课本那道经典例子 16 次比较，<code>abcac</code> 在 6 号位置命中。这个数字我手算过一遍，是对的：前 5 个起点里有 3 个是”第一个字符就不等”，一个比了 2 次，一个比了 5 次，最后一个起点一次比完 5 个。</p>
+<h2 id="全是-a-的串才是它的地狱"><a href="#全是-a-的串才是它的地狱" class="headerlink" title="全是 a 的串才是它的地狱"></a>全是 a 的串才是它的地狱</h2><p><code>s = a^(n-1) b</code>，<code>t = a^(m-1) b</code>（比如 <code>aaaaaaaab</code> 找 <code>aaab</code>），是 BF 的经典最坏输入：每个起点都要比到 <code>t</code> 的最后一个字符才发现不对，然后退回起点旁边一格。</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">n</span>    m    n*m    cmp    cmp/(n*m)<br><span class="hljs-attribute">8</span>    <span class="hljs-number">2</span>    <span class="hljs-number">16</span>     <span class="hljs-number">14</span>     <span class="hljs-number">0</span>.<span class="hljs-number">88</span><br><span class="hljs-attribute">16</span>   <span class="hljs-number">4</span>    <span class="hljs-number">64</span>     <span class="hljs-number">52</span>     <span class="hljs-number">0</span>.<span class="hljs-number">81</span><br><span class="hljs-attribute">32</span>   <span class="hljs-number">8</span>    <span class="hljs-number">256</span>    <span class="hljs-number">200</span>    <span class="hljs-number">0</span>.<span class="hljs-number">78</span><br><span class="hljs-attribute">56</span>   <span class="hljs-number">14</span>   <span class="hljs-number">784</span>    <span class="hljs-number">602</span>    <span class="hljs-number">0</span>.<span class="hljs-number">77</span><br></code></pre></td></tr></table></figure>
+
+<p>实测和 <code>n*m</code> 差不到 25%，说明常数很小、量级就是乘积。<strong>乘积意味着长度翻倍，代价翻四倍</strong>。字符串一到万级，这就不是”慢一点”的问题了。</p>
+<p>顺手做个 4000 字符的：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">4000</span> a&#x27;s + b, pattern aaaaab:<br>  <span class="hljs-attribute">BF</span>     pos <span class="hljs-number">3996</span>   <span class="hljs-number">23976</span> comparisons   <span class="hljs-number">0</span>.<span class="hljs-number">046</span> ms<br>  <span class="hljs-attribute">strstr</span> pos <span class="hljs-number">3996</span>   (counter is inside libc) <span class="hljs-number">0</span>.<span class="hljs-number">016</span> ms<br></code></pre></td></tr></table></figure>
+
+<p><code>23976</code> 就是 3996 个起点 × 6 次比较，几乎精确。</p>
+<p>这里得说清楚：<code>strstr</code> 快三倍，<strong>不是</strong>因为它是”优化过的 BF”，macOS 的 libc 里跑的是两字符跳转那一类算法（Boyer-Moore-Horspool 的变种）。拿它当 BF 的对照组可以，当”BF 的改进版”就错了。</p>
+<h2 id="写测试的时候自己也翻车了一次"><a href="#写测试的时候自己也翻车了一次" class="headerlink" title="写测试的时候自己也翻车了一次"></a>写测试的时候自己也翻车了一次</h2><p>第一版这段对照我是这么写的：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c">g_cmp = <span class="hljs-number">0</span>;<br><span class="hljs-type">const</span> <span class="hljs-type">char</span> *hit = <span class="hljs-built_in">strstr</span>(big, <span class="hljs-string">&quot;aaaaab&quot;</span>);<br><span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;BF on 4000 a&#x27;s + b : %ld comparisons\n&quot;</span>, g_cmp);<br></code></pre></td></tr></table></figure>
+
+<p>输出是 <code>0 comparisons</code>。</p>
+<p>我盯着看了半分钟以为是计数器没初始化，后来才反应过来：<code>g_cmp</code> 是我自己 <code>BF()</code> 里的变量，<code>strstr</code> 根本不知道它存在。那一行打印的是”我调用了一个完全没碰过计数器的函数，然后问它数了几次”。</p>
+<p>改成先调 <code>BF()</code> 拿数字，再单独测 <code>strstr</code> 的时间，才有上面那两行。</p>
+<h2 id="这一节其实是给-4-3-挖坑"><a href="#这一节其实是给-4-3-挖坑" class="headerlink" title="这一节其实是给 4.3 挖坑"></a>这一节其实是给 4.3 挖坑</h2><p>BF 的毛病不在实现细节，在策略：<strong>每次失配，它把已经比对成功的部分全扔了</strong>。</p>
+<p><code>aaaaaaaab</code> 找 <code>aaab</code>，前三次比较明明已经确认”这里有连续的 aaa”，失配之后却退回去从下一个 <code>a</code> 重新确认一遍。人类做这件事不会这么干，你会记住”前面已经有三个 a 了，直接从第四个开始”。</p>
+<p>KMP 干的就是这件事——把”前面已经匹配了多少”变成一张表存下来，失配时 <code>i</code> 不动、<code>j</code> 退到表里指定的位置。</p>
+<p>下一篇我打算把 next 数组一步步算出来，并且故意用课本那种 <code>next[1] = 0</code> 的写法，看看它在 C 里到底好不好用。</p>
+<hr>
+<p><strong>复现</strong>：<a href="/c-ds/naive-string-matching/bf.c">bf.c</a>、<a href="/c-ds/naive-string-matching/run.sh">run.sh</a>。改 <code>g_cmp</code> 的初值位置就能看到不同口径的计数，别问我怎么知道的。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E4%B8%B2/" class="print-no-link">#串</a>
+      
+        <a href="/zh/tags/BF%E7%AE%97%E6%B3%95/" class="print-no-link">#BF算法</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>4.2 朴素的模式匹配：那行 i = i - j + 2 到底怎么来的</div>
+      <div>https://sbti.love/zh/naive-string-matching/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年11月8日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/kmp-next-array/" title="4.3 KMP：next 数组不是背出来的">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">4.3 KMP：next 数组不是背出来的</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/circular-queue/" title="3.4 循环队列：为什么非要白白空一格">
+                        <span class="hidden-mobile">3.4 循环队列：为什么非要白白空一格</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/naive-string-matching/" hreflang="en" lang="en">EN</a><a href="/zh/naive-string-matching/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

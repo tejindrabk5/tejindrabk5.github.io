@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+# 双语站点：英文在根目录，中文在 /zh/
+Sitemap: https://sbti.love/sitemap.xml
+Sitemap: https://sbti.love/zh/sitemap.xml

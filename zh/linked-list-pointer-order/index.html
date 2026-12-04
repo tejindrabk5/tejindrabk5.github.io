@@ -1,0 +1,875 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="上一篇结尾我写”链表拿指针把移动次数换掉了”，说得很轻松。真坐下来写，发现链表本身没什么难的，难的是那两行赋值的顺序。 课本 ListInsert 最后是这样两句： 12s-&gt;next &#x3D; p-&gt;next;p-&gt;next &#x3D; s;  我没照着写，反过来试了一次。程序没崩，没警告，跑出来是这样： 123沿着 next 往下走，最多打印 12 个：99 99 99 99 99 99">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2.3 单链表：两行赋值换个顺序，链表把自己咬住了">
+<meta property="og:url" content="https://sbti.love/zh/linked-list-pointer-order/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="上一篇结尾我写”链表拿指针把移动次数换掉了”，说得很轻松。真坐下来写，发现链表本身没什么难的，难的是那两行赋值的顺序。 课本 ListInsert 最后是这样两句： 12s-&gt;next &#x3D; p-&gt;next;p-&gt;next &#x3D; s;  我没照着写，反过来试了一次。程序没崩，没警告，跑出来是这样： 123沿着 next 往下走，最多打印 12 个：99 99 99 99 99 99">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/linked-list-pointer-order/01-xcode-insert.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/linked-list-pointer-order/02-terminal-cycle.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/linked-list-pointer-order/03-asan.png">
+<meta property="article:published_time" content="2026-10-24T20:15:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.984Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="单链表">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/linked-list-pointer-order/01-xcode-insert.png">
+  
+  
+  
+  <title>2.3 单链表：两行赋值换个顺序，链表把自己咬住了 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/linked-list-pointer-order/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/linked-list-pointer-order/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/linked-list-pointer-order/"><link rel="canonical" href="https://sbti.love/zh/linked-list-pointer-order/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="2.3 单链表：两行赋值换个顺序，链表把自己咬住了"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-10-24 20:15" pubdate>
+          2026年10月24日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          18 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">2.3 单链表：两行赋值换个顺序，链表把自己咬住了</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>上一篇结尾我写”链表拿指针把移动次数换掉了”，说得很轻松。真坐下来写，发现链表本身没什么难的，难的是那两行赋值的顺序。</p>
+<p>课本 <code>ListInsert</code> 最后是这样两句：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">s-&gt;next = p-&gt;next;<br>p-&gt;next = s;<br></code></pre></td></tr></table></figure>
+
+<p>我没照着写，反过来试了一次。程序没崩，没警告，跑出来是这样：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">沿着 next 往下走，最多打印<span class="hljs-number"> 12 </span>个：<br>99<span class="hljs-number"> 99 </span>99<span class="hljs-number"> 99 </span>99<span class="hljs-number"> 99 </span>99<span class="hljs-number"> 99 </span>99<span class="hljs-number"> 99 </span>99<span class="hljs-number"> 99 </span><br>卡住了：这个结点的 next 指着它自己<br></code></pre></td></tr></table></figure>
+
+<p>原来那条 1 2 3 4 5 的链子不见了。整张表被换成了一个自己咬着自己尾巴的结点。</p>
+<h2 id="头结点省掉的是什么"><a href="#头结点省掉的是什么" class="headerlink" title="头结点省掉的是什么"></a>头结点省掉的是什么</h2><p>先说不那么刺激的部分。</p>
+<p>不带头的链表，插第一个位置和删第一个位置都得动 <code>L</code> 本身，函数参数就得是 <code>LinkList *L</code>，代码里到处是 <code>(*L)-&gt;next</code>。课本加了头结点之后，<code>L</code> 永远指向一个不放数据的结点，于是”在第 1 个位置插入”和”在第 5 个位置插入”变成同一件事——找到前驱，改它的 <code>next</code>。</p>
+<p><img src="/zh/images/c-ds/linked-list-pointer-order/01-xcode-insert.png" srcset="/zh/img/loading.gif" lazyload alt="Xcode 里的 ListInsert：p 从头结点开始，停在 i-1"></p>
+<p>代价是每个链表多一个结点，以及所有遍历都要从 <code>L-&gt;next</code> 起，别从 <code>L</code> 起。这个我第一遍就写错了，<code>PrintList</code> 里写成 <code>p = L</code>，输出第一项永远是个垃圾值——因为头结点的 <code>data</code> 从来没赋过。</p>
+<h2 id="那两行的顺序"><a href="#那两行的顺序" class="headerlink" title="那两行的顺序"></a>那两行的顺序</h2><p>回到开头那个 99。</p>
+<p><code>p</code> 停在 i-1 的位置，<code>s</code> 是刚 malloc 出来的新结点。</p>
+<p>对的做法是先接后、再断前：<code>s-&gt;next = p-&gt;next</code> 把新结点接到原来 p 后面那一串上，<code>p-&gt;next = s</code> 才把 p 指向新结点。</p>
+<p>反过来写，第一句 <code>p-&gt;next = s</code> 一执行，<code>p-&gt;next</code> 的值就变成 <code>s</code> 了。第二句 <code>s-&gt;next = p-&gt;next</code> 读到的自然是 <code>s</code> 自己，于是 <code>s-&gt;next = s</code>。原来 p 后面那一串彻底失去引用，成了内存泄漏。</p>
+<p>程序不会告诉你。它只会安安静静地输出十二个 99——十二个是因为我在打印循环里加了 <code>k &lt; 12</code>，不然它就一直转到你按 Ctrl+C。</p>
+<p><img src="/zh/images/c-ds/linked-list-pointer-order/02-terminal-cycle.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal：正常版本跑完，接着跑换成环的版本"></p>
+<p>顺带一句：这个 bug 如果发生在真实项目里，症状通常是”程序卡死”或”内存一直涨”，你去查的时候已经离那两行很远了。</p>
+<h2 id="删除时更隐蔽的一种错"><a href="#删除时更隐蔽的一种错" class="headerlink" title="删除时更隐蔽的一种错"></a>删除时更隐蔽的一种错</h2><p>插入是顺序写反，删除是顺序写对、但 <code>free</code> 的位置放错。</p>
+<p>课本的写法是：先把链子接上，再把值取走，最后 <code>free</code>。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">q = p-&gt;next;<br>p-&gt;next = q-&gt;next;      <span class="hljs-comment">/* 先把链子接上 */</span><br>*e = q-&gt;data;           <span class="hljs-comment">/* 再取值 */</span><br><span class="hljs-built_in">free</span>(q);<br></code></pre></td></tr></table></figure>
+
+<p>我把它改成”先 free 再取值”跑了一次：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-built_in">free</span>(q);<br>*e = q-&gt;data;<br></code></pre></td></tr></table></figure>
+
+<p>编译零警告，直接跑，有时候甚至能拿到正确的值——因为那块内存还没被别的 malloc 拿走。为了不靠运气判断，加上 <code>-fsanitize=address</code> 再跑一遍：</p>
+<p><img src="/zh/images/c-ds/linked-list-pointer-order/03-asan.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal：AddressSanitizer 抓到的 heap-use-after-free"></p>
+<figure class="highlight subunit"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs subunit"><span class="hljs-keyword">ERROR: </span>AddressSanitizer: heap-use-after-free<br>READ of size 4<br>    #0 main uaf.c:22<br>freed by thread T0 here:<br>    #1 main uaf.c:21<br></code></pre></td></tr></table></figure>
+
+<p>第一次用 ASan 的时候我盯着那个 <code>freed by ... uaf.c:21</code> 看了半天，因为它把”谁放的手”和”谁偷看的”两个栈都打出来了。没有它，这个错误可能要等到某次深夜崩溃才暴露。</p>
+<h2 id="头插和尾插"><a href="#头插和尾插" class="headerlink" title="头插和尾插"></a>头插和尾插</h2><p>课本 <code>CreateList</code> 给的是头插，插完顺序是反的。我一开始以为它会把 1 2 3 4 5 建成顺序表那种顺序，结果打印出来 <code>5 4 3 2 1</code>，还以为是哪里写错了。</p>
+<figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs clean">[尾插] <span class="hljs-number">1</span> -&gt; <span class="hljs-number">2</span> -&gt; <span class="hljs-number">3</span> -&gt; <span class="hljs-number">4</span> -&gt; <span class="hljs-number">5</span> -&gt; NULL<br>[头插] <span class="hljs-number">5</span> -&gt; <span class="hljs-number">4</span> -&gt; <span class="hljs-number">3</span> -&gt; <span class="hljs-number">2</span> -&gt; <span class="hljs-number">1</span> -&gt; NULL<br></code></pre></td></tr></table></figure>
+
+<p>其实想想就明白：头插每次都在头结点后面塞，第一个进去的 1 被后来的一路顶到最里面。</p>
+<p>尾插则必须维护一个尾指针 <code>r</code>。不维护的话每次都要从表头走到表尾，建 n 个结点就是 <code>O(n^2)</code>。这个在数据量小的时候完全看不出来，一万个元素的差距大概是”瞬间”和”等一秒”。</p>
+<h2 id="和顺序表比，谁快"><a href="#和顺序表比，谁快" class="headerlink" title="和顺序表比，谁快"></a>和顺序表比，谁快</h2><p>课本的表格是这么说的：按位查找，顺序表 <code>O(1)</code>、链表 <code>O(n)</code>；插入删除，顺序表要搬元素、链表只要改指针。</p>
+<p>但最后这句有个前提——<strong>你已经拿到了前驱</strong>。如果你只知道”在第 i 个位置插”，那还是要先走到第 i-1 个，同样是 <code>O(n)</code>。</p>
+<p>我按位查找实测了一遍，链表取第 9 个返回 ERROR 是因为表里只有 7 个元素，边界是对的：</p>
+<figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs clean">取第<span class="hljs-number">2</span>个 <span class="hljs-number">5</span><br>取第<span class="hljs-number">9</span>个 -&gt; ERROR<br></code></pre></td></tr></table></figure>
+
+<p>还有个课本不会提的事：链表每个结点都是一次 malloc，地址散落在堆上，遍历的时候缓存基本不命中。元素个数相同时，链表遍历往往比顺序表慢好几倍，这是它”只改指针”省下来的时间还不一定能补回来的部分。这一条我没做计时验证，属于经验判断，先标在这儿。</p>
+<h2 id="下一篇"><a href="#下一篇" class="headerlink" title="下一篇"></a>下一篇</h2><p>2.4 一元多项式的表示及相加。这节课本用带头结点的单链表存系数和指数，两个多项式相加的过程其实就是一次归并——但”系数为零要删掉结点”这一步，写起来比想象中啰嗦。</p>
+<p>下一篇会把 <code>1 + 2x - 3x^5</code> 和 <code>-1 + 2x^3 + 3x^5</code> 相加的全过程打印出来，看它怎么一个结点一个结点地合并。</p>
+<hr>
+<p><strong>复现</strong>：<a href="/c-ds/linked-list-pointer-order/cycle.c">cycle.c</a>、<a href="/c-ds/linked-list-pointer-order/linklist.c">linklist.c</a>、<a href="/c-ds/linked-list-pointer-order/run.sh">run.sh</a>、<a href="/c-ds/linked-list-pointer-order/run_asan.sh">run_asan.sh</a>、<a href="/c-ds/linked-list-pointer-order/uaf.c">uaf.c</a>。第三个必须带 <code>-fsanitize=address</code> 才看得出问题。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%8D%95%E9%93%BE%E8%A1%A8/" class="print-no-link">#单链表</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>2.3 单链表：两行赋值换个顺序，链表把自己咬住了</div>
+      <div>https://sbti.love/zh/linked-list-pointer-order/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年10月24日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/polynomial-addition/" title="2.4 多项式相加：跑完 B 就没了，还有一项永远消不掉">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2.4 多项式相加：跑完 B 就没了，还有一项永远消不掉</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/sqlist-insert-delete/" title="2.2 顺序表：删第一个元素，我的程序说搬了 18 次">
+                        <span class="hidden-mobile">2.2 顺序表：删第一个元素，我的程序说搬了 18 次</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/linked-list-pointer-order/" hreflang="en" lang="en">EN</a><a href="/zh/linked-list-pointer-order/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

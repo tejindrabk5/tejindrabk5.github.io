@@ -1,0 +1,875 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Dijkstra’s code is under twenty lines, but its correctness is not visible at a glance the way traversal is. So this time I did not rush to the final answer — I made it print the entire dist table afte">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Shortest paths: printing Dijkstra&#39;s dist array after every step">
+<meta property="og:url" content="https://sbti.love/shortest-path-dijkstra/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Dijkstra’s code is under twenty lines, but its correctness is not visible at a glance the way traversal is. So this time I did not rush to the final answer — I made it print the entire dist table afte">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/shortest-path-dijkstra/01-xcode-dijkstra.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/shortest-path-dijkstra/02-terminal-run.png">
+<meta property="article:published_time" content="2026-11-28T20:50:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.983Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="dijkstra">
+<meta property="article:tag" content="graph">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/shortest-path-dijkstra/01-xcode-dijkstra.png">
+  
+  
+  
+  <title>Shortest paths: printing Dijkstra&#39;s dist array after every step - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/shortest-path-dijkstra/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/shortest-path-dijkstra/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/shortest-path-dijkstra/"><link rel="canonical" href="https://sbti.love/shortest-path-dijkstra/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Shortest paths: printing Dijkstra&#39;s dist array after every step"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-11-28 20:50" pubdate>
+          November 28, 2026 pm
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          34 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Shortest paths: printing Dijkstra&#39;s dist array after every step</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Dijkstra’s code is under twenty lines, but its correctness is not visible at a glance the way traversal is. So this time I did not rush to the final answer — I made it <strong>print the entire <code>dist</code> table after each vertex is added</strong>.</p>
+<p>One row per step, five rows, and why the greedy choice works is on the page.</p>
+<h2 id="The-graph"><a href="#The-graph" class="headerlink" title="The graph"></a>The graph</h2><p>Five vertices plus one isolated one (<code>v6</code> has no edges, there specifically to test “unreachable”):</p>
+<figure class="highlight smali"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs smali">v1-v2 10    v1-v5 5    v2-v3 1<br>v2-v5 2     v3-v4 4    v4-v1 7    v4-v5 6<br></code></pre></td></tr></table></figure>
+
+<p>Source is <code>v1</code>.</p>
+<h2 id="The-dist-table-per-round"><a href="#The-dist-table-per-round" class="headerlink" title="The dist table per round"></a>The dist table per round</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">init</span>            <span class="hljs-number">0</span>      <span class="hljs-number">10</span>     INF       <span class="hljs-number">7</span>       <span class="hljs-number">5</span>     INF   S=&#123;v1 &#125;<br><span class="hljs-attribute">add</span> v5          <span class="hljs-number">0</span>       <span class="hljs-number">7</span>     INF       <span class="hljs-number">7</span>       <span class="hljs-number">5</span>     INF   S=&#123;v1 v5 &#125;<br><span class="hljs-attribute">add</span> v2          <span class="hljs-number">0</span>       <span class="hljs-number">7</span>       <span class="hljs-number">8</span>       <span class="hljs-number">7</span>       <span class="hljs-number">5</span>     INF   S=&#123;v1 v2 v5 &#125;<br><span class="hljs-attribute">add</span> v4          <span class="hljs-number">0</span>       <span class="hljs-number">7</span>       <span class="hljs-number">8</span>       <span class="hljs-number">7</span>       <span class="hljs-number">5</span>     INF   S=&#123;v1 v2 v4 v5 &#125;<br><span class="hljs-attribute">add</span> v3          <span class="hljs-number">0</span>       <span class="hljs-number">7</span>       <span class="hljs-number">8</span>       <span class="hljs-number">7</span>       <span class="hljs-number">5</span>     INF   S=&#123;v1 v2 v3 v4 v5 &#125;<br></code></pre></td></tr></table></figure>
+
+<p>Reading down:</p>
+<ul>
+<li><code>init</code>: <code>dist</code> is just the direct edge weight from the source. <code>v4</code> is 7 (one direct edge), <code>v3</code> is <code>INF</code> (not directly connected).</li>
+<li><code>add v5</code>: the smallest in the unsettled set is <code>v5</code> (5). Take it into <code>S</code>, then relax its neighbours: <code>v2</code> drops from 10 to 7 (5+2). This is the <strong>only relaxation that actually changes anything</strong>; the remaining rounds leave <code>dist</code> untouched.</li>
+<li><code>add v2</code>: <code>v2</code>(7) and <code>v4</code>(7) are tied among the unsettled, and my scan takes the first it meets, so <code>v2</code> goes first. Relaxing through <code>v2</code> gives <code>v3</code>: <code>INF</code> to 8 (7+1).</li>
+<li><code>add v4</code>: 7. Its neighbour <code>v3</code> already reads 8 and <code>7+4=11</code> is no better; <code>v1</code> and <code>v5</code> are already in <code>S</code>, skipped. <strong>This round changes nothing.</strong></li>
+<li><code>add v3</code>: 8. <code>v4</code> is already in <code>S</code>; its only neighbour is skipped.</li>
+</ul>
+<p>After five rounds everything except <code>v6</code> is in <code>S</code>. <code>v6</code> stays <code>INF</code> and is never selected.</p>
+<h2 id="Why-the-last-two-rounds-do-nothing"><a href="#Why-the-last-two-rounds-do-nothing" class="headerlink" title="Why the last two rounds do nothing"></a>Why the last two rounds do nothing</h2><p>This is the part of Dijkstra most easily overlooked: <strong>it only relaxes neighbours of the newly added vertex</strong>, and only when <code>dist[best] + w &lt; dist[i]</code>.</p>
+<p>The <code>v4</code> round is wasted because both of <code>v4</code>‘s edges (to <code>v1</code> at 7, to <code>v3</code> at 4) lead to vertices already settled, and the one remaining route to <code>v3</code> is worse than what is there.</p>
+<p>So n vertices take at most n-1 rounds, each with two passes (select, relax), for <code>O(n^2)</code>. The heap optimization replaces the “find the smallest” pass with a heap, giving <code>O((n+m) log n)</code>, but that only pays off on sparse graphs — on a dense graph <code>n^2</code> and <code>m log n</code> are comparable and the heap constant is larger.</p>
+<h2 id="Reconstructing-paths-where-I-tripped-myself"><a href="#Reconstructing-paths-where-I-tripped-myself" class="headerlink" title="Reconstructing paths: where I tripped myself"></a>Reconstructing paths: where I tripped myself</h2><p><code>path[i]</code> records “which vertex the shortest route to <code>i</code> came from”. Reconstructing means climbing back along <code>path</code> until the source.</p>
+<p>My first initialization was:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">dist[i] = W[v0][i];<br>path[i] = (dist[i] == INF) ? <span class="hljs-number">-1</span> : v0;<br></code></pre></td></tr></table></figure>
+
+<p>Looks fine: <code>-1</code> for disconnected, the source otherwise. But <strong>the source itself also counts as “connected”</strong> — <code>W[v0][v0] = 0</code>, not <code>INF</code> — so <code>path[v0]</code> was assigned <code>v0</code>.</p>
+<p>Reconstructing <code>v1 -&gt; v2</code> then produced:</p>
+<figure class="highlight xl"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs xl"><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v2</span>: v1 -&gt;</span> <span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v5</span> -&gt;</span> v2<br></code></pre></td></tr></table></figure>
+
+<p><code>path[0] = 0</code> means “<code>v1</code> came from <code>v1</code>“, and climbing back never reaches <code>-1</code>. I added a <code>top &lt; NV</code> bound to keep it from writing past the array — <strong>the version before that had no bound and simply died with <code>Segmentation fault: 11</code></strong>, not even printing anything.</p>
+<p>The fix is one line:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">dist[v0] = <span class="hljs-number">0</span>; S[v0] = <span class="hljs-number">1</span>; path[v0] = <span class="hljs-number">-1</span>;<br></code></pre></td></tr></table></figure>
+
+<p>With it:</p>
+<figure class="highlight xl"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs xl"><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v2</span>: v1 -&gt;</span> <span class="hljs-function"><span class="hljs-title">v5</span> -&gt;</span> v2<br><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v3</span>: v1 -&gt;</span> <span class="hljs-function"><span class="hljs-title">v5</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v2</span> -&gt;</span> v3<br><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v4</span>: v1 -&gt;</span> v4<br><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> <span class="hljs-function"><span class="hljs-title">v5</span>: v1 -&gt;</span> v5<br><span class="hljs-function"><span class="hljs-title">v1</span> -&gt;</span> v6: unreachable<br></code></pre></td></tr></table></figure>
+
+<p><code>v2</code>‘s shortest path is not the direct 10 but the detour through <code>v5</code>, 5+2&#x3D;7. Which also explains why <code>dist[v2]</code> changed in the <code>add v5</code> round — on the first run I assumed I had a bug, because <code>v1-v2</code> has an edge and yet <code>dist</code> got smaller.</p>
+<h2 id="Two-hand-checks"><a href="#Two-hand-checks" class="headerlink" title="Two hand checks"></a>Two hand checks</h2><figure class="highlight smali"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs smali">v1-v4: direct 7,<span class="hljs-built_in"> or </span>v1-v2-v3-v4 = 10+1+4 = 15   -&gt; got 7<br>v1-v3: v1-v5-v2-v3 = 5+2+1 = 8,<span class="hljs-built_in"> or </span>v1-v2-v3 = 11 -&gt; got 8<br></code></pre></td></tr></table></figure>
+
+<p>Those two rows are not filler. <code>v1-v4</code> has a direct edge, so it checks whether the direct weight is taken as-is; <code>v1-v3</code> has no direct edge and must go through two hops, which checks that accumulation is right.</p>
+<p><img src="/images/c-ds/shortest-path-dijkstra/01-xcode-dijkstra.png" srcset="/img/loading.gif" lazyload alt="Xcode: the body of Dijkstra, note the path[v0] = -1 line"></p>
+<p><img src="/images/c-ds/shortest-path-dijkstra/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Terminal: the per-round dist table, the S set, five paths, and the hand checks"></p>
+<h2 id="About-INF"><a href="#About-INF" class="headerlink" title="About INF"></a>About <code>INF</code></h2><p>I used <code>#define INF 0x7fffffff</code>, the largest <code>int</code>. People ask whether <code>dist[best] + w</code> overflows — in theory yes, in practice no, because <code>best</code> is only chosen among vertices that are unsettled and have <code>dist &lt; INF</code>, so <code>dist[best]</code> is finite and adding an edge weight stays in the tens of thousands.</p>
+<p>But if you simplify that <code>dist[i] &lt; bestd</code> check into <code>&lt;=</code>, or let <code>INF</code> into the “candidate” set, then <code>INF + 7</code> goes negative and gets taken as “a shorter route”. <strong>That is the only dangerous thing about <code>INF</code>: it is not infinity, just a large number.</strong></p>
+<p>So either make <code>INF</code> large enough (say <code>1e9</code>, and guarantee no path sum reaches it), or test <code>== INF</code> before any addition. I picked the former, out of laziness about adding checks everywhere.</p>
+<h2 id="Next"><a href="#Next" class="headerlink" title="Next"></a>Next</h2><p>9.2, binary search trees. That section writes insert, search and delete, and delete is the one people get wrong — removing a node with two children means substituting the smallest node of the right subtree. I plan to run the three cases (leaf, one child, two children) separately.</p>
+<hr>
+<p><strong>Reproducing it</strong>: <a href="/c-ds/shortest-path-dijkstra/dijkstra.c">dijkstra.c</a>. Delete the <code>path[v0] = -1;</code> line and path reconstruction spins in place.</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/graph/" class="print-no-link">#graph</a>
+      
+        <a href="/tags/dijkstra/" class="print-no-link">#dijkstra</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Shortest paths: printing Dijkstra&#39;s dist array after every step</div>
+      <div>https://sbti.love/shortest-path-dijkstra/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>November 28, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/binary-sort-tree/" title="Binary search trees: delete is the only operation that needs thought">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">Binary search trees: delete is the only operation that needs thought</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/graph-traversal/" title="Graph traversal: why the stack version of DFS pushes neighbours backwards">
+                        <span class="hidden-mobile">Graph traversal: why the stack version of DFS pushes neighbours backwards</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/shortest-path-dijkstra/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/shortest-path-dijkstra/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

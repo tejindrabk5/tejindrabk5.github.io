@@ -1,0 +1,866 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="堆排序这一段，课本把两个阶段分开讲：先建堆，再反复”取走堆顶”。 但真正让我卡住的不是这两步，而是下标。课本的数组从 1 开始，孩子是 2i 和 2i+1；C 的数组从 0 开始，孩子是 2i+1 和 2i+2。差一这一格，sift 整个就散了。 这次我干脆只写 0-based，然后把每趟结果打出来，看它到底在干什么。 数据49 38 65 1 76 13 27 99，故意把 99 放在最后一个位">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10.3 堆排序：把每一次&quot;下沉&quot;都打出来">
+<meta property="og:url" content="https://sbti.love/zh/heap-sort/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="堆排序这一段，课本把两个阶段分开讲：先建堆，再反复”取走堆顶”。 但真正让我卡住的不是这两步，而是下标。课本的数组从 1 开始，孩子是 2i 和 2i+1；C 的数组从 0 开始，孩子是 2i+1 和 2i+2。差一这一格，sift 整个就散了。 这次我干脆只写 0-based，然后把每趟结果打出来，看它到底在干什么。 数据49 38 65 1 76 13 27 99，故意把 99 放在最后一个位">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/heap-sort/01-xcode-heap.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/heap-sort/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-03T22:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.984Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="堆">
+<meta property="article:tag" content="堆排序">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/heap-sort/01-xcode-heap.png">
+  
+  
+  
+  <title>10.3 堆排序：把每一次&#34;下沉&#34;都打出来 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/heap-sort/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/heap-sort/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/heap-sort/"><link rel="canonical" href="https://sbti.love/zh/heap-sort/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="10.3 堆排序：把每一次&#34;下沉&#34;都打出来"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-03 22:20" pubdate>
+          2026年12月3日 晚上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          18 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">10.3 堆排序：把每一次&#34;下沉&#34;都打出来</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>堆排序这一段，课本把两个阶段分开讲：先建堆，再反复”取走堆顶”。</p>
+<p>但真正让我卡住的不是这两步，而是<strong>下标</strong>。课本的数组从 1 开始，孩子是 <code>2i</code> 和 <code>2i+1</code>；C 的数组从 0 开始，孩子是 <code>2i+1</code> 和 <code>2i+2</code>。差一这一格，<code>sift</code> 整个就散了。</p>
+<p>这次我干脆只写 0-based，然后把每趟结果打出来，看它到底在干什么。</p>
+<h2 id="数据"><a href="#数据" class="headerlink" title="数据"></a>数据</h2><p><code>49 38 65 1 76 13 27 99</code>，故意把 <code>99</code> 放在最后一个位置——它在叶子层，建堆的时候最容易被漏掉。</p>
+<h2 id="建堆：只搬了-4-次"><a href="#建堆：只搬了-4-次" class="headerlink" title="建堆：只搬了 4 次"></a>建堆：只搬了 4 次</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">sift</span> moves while building: <span class="hljs-number">4</span><br><span class="hljs-attribute">heap</span>            <span class="hljs-number">99</span>  <span class="hljs-number">76</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span><br><span class="hljs-attribute">heap</span> property holds? yes   a[<span class="hljs-number">0</span>] is the max: <span class="hljs-number">99</span><br></code></pre></td></tr></table></figure>
+
+<p>从 <code>n/2 - 1 = 3</code> 开始往前筛，为什么是这里？因为下标 <code>&gt;= n/2</code> 的全是叶子，叶子天然是堆，不用管。<code>n=8</code> 时下标 4~7 是叶子，从 3 开始。</p>
+<p>8 个元素只搬了 4 次就成堆了。这就是课本说”建堆是 O(n) 而不是 O(n log n)”的直观来源——<strong>大部分结点都在底层，下沉的距离很短</strong>，只有根结点可能一路走到底。</p>
+<p><code>IsHeap</code> 这个函数是我加的，两行：每个结点都不小于它的孩子。跑出来 <code>yes</code>，说明这确实是个大顶堆。没有这个检查，光看数组是看不出堆性质的——<code>99 76 65 38 49 13 27 1</code> 这串数字本身并不”有序”，只是符合父子关系。</p>
+<h2 id="取堆顶：看已排好的部分怎么长出来"><a href="#取堆顶：看已排好的部分怎么长出来" class="headerlink" title="取堆顶：看已排好的部分怎么长出来"></a>取堆顶：看已排好的部分怎么长出来</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">after</span> swap      <span class="hljs-number">76</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>   <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">65</span>  <span class="hljs-number">49</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>   <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">49</span>  <span class="hljs-number">38</span>  <span class="hljs-number">27</span>  <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">38</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">27</span>  <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap       <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br></code></pre></td></tr></table></figure>
+
+<p>每一行做两件事：把 <code>a[0]</code>（当前最大值）换到未排序部分的末尾，然后对前 <code>end</code> 个元素重新下沉。</p>
+<p>盯着最右边看：<code>99</code> 出现一次之后再也不动，<code>76</code> 也是，<code>65</code> 也是。<strong>已排好的后缀从右往左一格一格长出来</strong>，每次加一个当前最大的。</p>
+<p>这跟选择排序的结构是一样的——都是”每次选出最大的放到末尾”。区别在于选择排序每次要扫一遍找最大（<code>O(n)</code>），而堆用 <code>sift</code> 在 <code>O(log n)</code> 内把新的最大值顶上来。</p>
+<h2 id="那个-key-变量不是可有可无"><a href="#那个-key-变量不是可有可无" class="headerlink" title="那个 key 变量不是可有可无"></a>那个 <code>key</code> 变量不是可有可无</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> key = a[i];<br><span class="hljs-keyword">while</span> (c &lt; n) &#123;<br>    <span class="hljs-keyword">if</span> (c + <span class="hljs-number">1</span> &lt; n &amp;&amp; a[c + <span class="hljs-number">1</span>] &gt; a[c]) ++c;<br>    <span class="hljs-keyword">if</span> (key &gt;= a[c]) <span class="hljs-keyword">break</span>;<br>    a[i] = a[c];          <span class="hljs-comment">/* 孩子往上搬，不是交换 */</span><br>    i = c; c = <span class="hljs-number">2</span> * i + <span class="hljs-number">1</span>;<br>&#125;<br>a[i] = key;               <span class="hljs-comment">/* 最后把 key 放回坑里 */</span><br></code></pre></td></tr></table></figure>
+
+<p>我一开始写的是标准的 <code>swap(a[i], a[c])</code>，每下沉一层交换一次。两种写法结果一样，赋值次数差三倍：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">sift</span> moves: build <span class="hljs-number">4</span> + take-out <span class="hljs-number">9</span> = <span class="hljs-number">13</span>, plus <span class="hljs-number">7</span> heap-end swaps<br><span class="hljs-attribute">a</span> swap-based sift needs <span class="hljs-number">3</span> assignments per level, <span class="hljs-number">39</span> here<br></code></pre></td></tr></table></figure>
+
+<p>13 次元素搬移，换成交换就是 39 次赋值。数据在内存里搬来搬去是有代价的，尤其当元素是个大结构体的时候。所以课本管这叫”筛选”，不叫”交换”——<strong>它确实只是把一个值从顶上挖出来，让孩子一层层往上填坑，最后把值埋回去</strong>。</p>
+<h2 id="一个没验证成功的猜想"><a href="#一个没验证成功的猜想" class="headerlink" title="一个没验证成功的猜想"></a>一个没验证成功的猜想</h2><p>我原本想演示”建堆起点写成 <code>n/2</code> 会漏掉最后一个非叶结点，导致堆性质不成立”。</p>
+<p>拿这组数据跑，把起点从 <code>n/2 - 1</code> 改成 <code>n/2</code>，输出<strong>完全一样</strong>：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">heap</span>            <span class="hljs-number">99</span>  <span class="hljs-number">76</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span><br><span class="hljs-attribute">heap</span> property holds? yes   &lt;- a[<span class="hljs-number">3</span>]=<span class="hljs-number">38</span>, a[<span class="hljs-number">7</span>]=<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>原因是我后来想明白了：跳过下标 3 之后，筛选到下标 1 的时候，它的孩子里就包含了被跳过的那一格，<code>sift</code> 顺手把大的值捞上来了——**错误被上层的筛选”顺路修好了”**。</p>
+<p>这说明一件事：<strong>错代码不一定会立刻露馅</strong>。要不是我盯着 <code>a[3]</code> 和 <code>a[7]</code> 看了两眼，我会以为”起点写哪儿都行”。换个数据（比如让被跳过的那个位置刚好没有上层来捞它）就会出错，但这种”时对时错”的 bug 最难查。</p>
+<p>真要验证，得用 <code>IsHeap</code> 这种<strong>直接检查不变量</strong>的办法，而不是看最终排序结果对不对——因为最后一步总会把数组排好，排序结果对，不代表过程中每一步都对。</p>
+<h2 id="复杂度"><a href="#复杂度" class="headerlink" title="复杂度"></a>复杂度</h2><ul>
+<li>建堆：<code>O(n)</code>，理由上面说了，大部分结点在底层。</li>
+<li>每次取顶 + 下沉：<code>O(log n)</code>，做 <code>n-1</code> 次。</li>
+<li>合计：<code>O(n log n)</code>，而且<strong>原地排序</strong>，不需要额外数组。</li>
+<li>不稳定：相等元素在交换过程中会乱序，这跟快速排序一样。</li>
+</ul>
+<p>跟快排比，堆排序的最坏情况也是 <code>O(n log n)</code>（快排最坏是 <code>O(n²)</code>），但常数大、缓存不友好（跳着访问 <code>2i+1</code>），实际跑起来通常比快排慢。它的优势场景是”只要前 k 个最大”这种，建堆之后取 k 次就停。</p>
+<p><img src="/zh/images/c-ds/heap-sort/01-xcode-heap.png" srcset="/zh/img/loading.gif" lazyload alt="Xcode：IsHeap、IsSorted 两个校验函数，以及 SiftDown 的挖坑写法"></p>
+<p><img src="/zh/images/c-ds/heap-sort/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="Terminal：建堆、七趟取顶、搬移次数统计"></p>
+<h2 id="这一批写完了"><a href="#这一批写完了" class="headerlink" title="这一批写完了"></a>这一批写完了</h2><p>从 2.2 的顺序表到 10.3 的堆排序，一共 15 篇。回头看，几乎每一篇的”坑”都不是算法本身，而是<strong>验证方式选错了</strong>：</p>
+<p>汉诺塔步数全对但序列全错，多项式相加的浮点残渣，KMP 的计数器把 <code>j == 0</code> 也算进去，BST 删除后中序仍然”有序”但结点数没减——这些都是”输出看着对”的陷阱。</p>
+<p>真正管用的是三件事：把中间状态打出来、拿两个实现互相校验、以及<strong>直接检查不变量</strong>（堆性质、BST 性质、队列长度）。</p>
+<hr>
+<p><strong>复现</strong>：<a href="/c-ds/heap-sort/heap.c">heap.c</a>、<a href="/c-ds/heap-sort/run.sh">run.sh</a>。</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%A0%86/" class="print-no-link">#堆</a>
+      
+        <a href="/zh/tags/%E5%A0%86%E6%8E%92%E5%BA%8F/" class="print-no-link">#堆排序</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>10.3 堆排序：把每一次&#34;下沉&#34;都打出来</div>
+      <div>https://sbti.love/zh/heap-sort/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月3日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/binary-sort-tree/" title="9.2 二叉排序树：删除是唯一需要动脑的操作">
+                        <span class="hidden-mobile">9.2 二叉排序树：删除是唯一需要动脑的操作</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/heap-sort/" hreflang="en" lang="en">EN</a><a href="/zh/heap-sort/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

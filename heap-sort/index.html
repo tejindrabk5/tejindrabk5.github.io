@@ -1,0 +1,863 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="The textbook splits heapsort into two stages: build the heap, then repeatedly take the top. What actually blocked me was not either stage but the indices. The textbook’s array starts at 1, so children">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Heapsort: printing every sift">
+<meta property="og:url" content="https://sbti.love/heap-sort/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="The textbook splits heapsort into two stages: build the heap, then repeatedly take the top. What actually blocked me was not either stage but the indices. The textbook’s array starts at 1, so children">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/heap-sort/01-xcode-heap.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/heap-sort/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-03T22:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-04T11:22:54.983Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="heap">
+<meta property="article:tag" content="heapsort">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/heap-sort/01-xcode-heap.png">
+  
+  
+  
+  <title>Heapsort: printing every sift - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":false,"follow_dnt":true,"baidu":null,"google":{"measurement_id":null},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/heap-sort/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/heap-sort/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/heap-sort/"><link rel="canonical" href="https://sbti.love/heap-sort/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="Heapsort: printing every sift"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-03 22:20" pubdate>
+          December 3, 2026 pm
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          37 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">Heapsort: printing every sift</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>The textbook splits heapsort into two stages: build the heap, then repeatedly take the top.</p>
+<p>What actually blocked me was not either stage but <strong>the indices</strong>. The textbook’s array starts at 1, so children are <code>2i</code> and <code>2i+1</code>. C’s arrays start at 0, so children are <code>2i+1</code> and <code>2i+2</code>. Off by one cell and <code>sift</code> falls apart entirely.</p>
+<p>This time I wrote 0-based only, and printed the array after every pass to watch what it does.</p>
+<h2 id="The-data"><a href="#The-data" class="headerlink" title="The data"></a>The data</h2><p><code>49 38 65 1 76 13 27 99</code>, with <code>99</code> deliberately placed last — it sits in the leaf layer, exactly where heap construction is most likely to miss it.</p>
+<h2 id="Building-the-heap-four-moves"><a href="#Building-the-heap-four-moves" class="headerlink" title="Building the heap: four moves"></a>Building the heap: four moves</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">sift</span> moves while building: <span class="hljs-number">4</span><br><span class="hljs-attribute">heap</span>            <span class="hljs-number">99</span>  <span class="hljs-number">76</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span><br><span class="hljs-attribute">heap</span> property holds? yes   a[<span class="hljs-number">0</span>] is the max: <span class="hljs-number">99</span><br></code></pre></td></tr></table></figure>
+
+<p>Sifting runs backwards from <code>n/2 - 1 = 3</code>. Why there? Because every index <code>&gt;= n/2</code> is a leaf, and a leaf is a heap by itself. With n&#x3D;8, indices 4 to 7 are leaves, so start at 3.</p>
+<p>Eight elements become a heap after four moves. That is the intuitive origin of “building a heap is <code>O(n)</code>, not <code>O(n log n)</code>“ — <strong>most nodes live near the bottom and sink only a short distance</strong>; only the root can travel the whole way.</p>
+<p><code>IsHeap</code> is mine, two lines: every node is at least as large as its children. It prints <code>yes</code>, so this really is a max-heap. Without that check the array proves nothing — <code>99 76 65 38 49 13 27 1</code> is not sorted in any obvious way, it merely satisfies the parent-child relation.</p>
+<h2 id="Taking-the-top-watching-the-sorted-part-grow"><a href="#Taking-the-top-watching-the-sorted-part-grow" class="headerlink" title="Taking the top: watching the sorted part grow"></a>Taking the top: watching the sorted part grow</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">after</span> swap      <span class="hljs-number">76</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>   <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">65</span>  <span class="hljs-number">49</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>   <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">49</span>  <span class="hljs-number">38</span>  <span class="hljs-number">27</span>  <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">38</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">27</span>  <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap      <span class="hljs-number">13</span>   <span class="hljs-number">1</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br><span class="hljs-attribute">after</span> swap       <span class="hljs-number">1</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">65</span>  <span class="hljs-number">76</span>  <span class="hljs-number">99</span><br></code></pre></td></tr></table></figure>
+
+<p>Each row does two things: swap <code>a[0]</code> (the current maximum) to the end of the unsorted part, then sift the first <code>end</code> elements again.</p>
+<p>Watch the right edge: <code>99</code> lands once and never moves again, same for <code>76</code>, same for <code>65</code>. <strong>The sorted suffix grows one cell at a time from the right</strong>, each time adding the current largest.</p>
+<p>That is structurally selection sort — “take the maximum each round and put it at the end”. The difference is that selection sort scans to find it (<code>O(n)</code>), while the heap brings the next maximum up with a <code>sift</code> in <code>O(log n)</code>.</p>
+<h2 id="That-key-variable-is-not-optional"><a href="#That-key-variable-is-not-optional" class="headerlink" title="That key variable is not optional"></a>That <code>key</code> variable is not optional</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> key = a[i];<br><span class="hljs-keyword">while</span> (c &lt; n) &#123;<br>    <span class="hljs-keyword">if</span> (c + <span class="hljs-number">1</span> &lt; n &amp;&amp; a[c + <span class="hljs-number">1</span>] &gt; a[c]) ++c;<br>    <span class="hljs-keyword">if</span> (key &gt;= a[c]) <span class="hljs-keyword">break</span>;<br>    a[i] = a[c];          <span class="hljs-comment">/* child moves up, this is not a swap */</span><br>    i = c; c = <span class="hljs-number">2</span> * i + <span class="hljs-number">1</span>;<br>&#125;<br>a[i] = key;               <span class="hljs-comment">/* finally drop key back into the hole */</span><br></code></pre></td></tr></table></figure>
+
+<p>I wrote the standard <code>swap(a[i], a[c])</code> first, swapping once per level. Same result, three times the assignments:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">sift</span> moves: build <span class="hljs-number">4</span> + take-out <span class="hljs-number">9</span> = <span class="hljs-number">13</span>, plus <span class="hljs-number">7</span> heap-end swaps<br><span class="hljs-attribute">a</span> swap-based sift needs <span class="hljs-number">3</span> assignments per level, <span class="hljs-number">39</span> here<br></code></pre></td></tr></table></figure>
+
+<p>Thirteen element moves become 39 assignments if you swap. Moving data around in memory costs something, especially when an element is a large struct. Which is why the textbook calls this “filtering” rather than “swapping” — <strong>it really is pulling one value out of the top, letting children fill the hole upward, and burying the value again at the end</strong>.</p>
+<h2 id="A-hypothesis-I-could-not-confirm"><a href="#A-hypothesis-I-could-not-confirm" class="headerlink" title="A hypothesis I could not confirm"></a>A hypothesis I could not confirm</h2><p>I wanted to demonstrate that starting the build at <code>n/2</code> instead of <code>n/2 - 1</code> skips the last non-leaf and breaks the heap property.</p>
+<p>On this data, moving the start from <code>n/2 - 1</code> to <code>n/2</code> produced <strong>identical output</strong>:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">heap</span>            <span class="hljs-number">99</span>  <span class="hljs-number">76</span>  <span class="hljs-number">65</span>  <span class="hljs-number">38</span>  <span class="hljs-number">49</span>  <span class="hljs-number">13</span>  <span class="hljs-number">27</span>   <span class="hljs-number">1</span><br><span class="hljs-attribute">heap</span> property holds? yes   &lt;- a[<span class="hljs-number">3</span>]=<span class="hljs-number">38</span>, a[<span class="hljs-number">7</span>]=<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>The reason, which I worked out afterwards: after skipping index 3, by the time the sift reaches index 1, its children include the skipped cell, and the sift pulls the larger value up anyway — <strong>the error gets silently repaired by the level above</strong>.</p>
+<p>Which says something: <strong>broken code does not necessarily give itself away immediately</strong>. Had I not stared at <code>a[3]</code> and <code>a[7]</code> for a moment, I would have concluded that the starting index does not matter. Change the data — arrange for the skipped position to have no upper level to rescue it — and it breaks. That kind of “sometimes right” bug is the hardest to find.</p>
+<p>To check it properly you need something like <code>IsHeap</code>, which <strong>tests the invariant directly</strong>, rather than looking at whether the final order is correct: the last stage always produces a sorted array, and a correct final order does not mean every intermediate step was right.</p>
+<h2 id="Complexity"><a href="#Complexity" class="headerlink" title="Complexity"></a>Complexity</h2><ul>
+<li>Build: <code>O(n)</code>, for the reason above — most nodes sit near the bottom.</li>
+<li>Each take-and-sift: <code>O(log n)</code>, done <code>n-1</code> times.</li>
+<li>Total: <code>O(n log n)</code>, and <strong>in place</strong>, no extra array.</li>
+<li>Not stable: equal elements get reordered by the swaps, same as quicksort.</li>
+</ul>
+<p>Against quicksort, heapsort has <code>O(n log n)</code> worst case (quicksort is <code>O(n²)</code> worst case), but a larger constant and unfriendly cache behaviour (jumping to <code>2i+1</code>), so in practice it usually runs slower. Its good case is “I only need the top k”: build once, take k times, stop.</p>
+<p><img src="/images/c-ds/heap-sort/01-xcode-heap.png" srcset="/img/loading.gif" lazyload alt="Xcode: the IsHeap and IsSorted checks, and the hole-based SiftDown"></p>
+<p><img src="/images/c-ds/heap-sort/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Terminal: building the heap, seven extractions, move counts"></p>
+<h2 id="That-is-the-batch"><a href="#That-is-the-batch" class="headerlink" title="That is the batch"></a>That is the batch</h2><p>From the sequential list in 2.2 to heapsort in 10.3, fifteen posts. Looking back, almost none of the traps were in the algorithms. They were in <strong>choosing the wrong way to verify</strong>:</p>
+<p>Hanoi with every step count right and every move wrong, the floating-point residue in polynomial addition, KMP’s counter counting the <code>j == 0</code> case, the BST whose inorder is still “sorted” while the node count never dropped — all of them “the output looks right” traps.</p>
+<p>What actually works is three things: print intermediate state, check two implementations against each other, and <strong>test the invariant directly</strong> (heap property, BST property, queue length).</p>
+<hr>
+<p><strong>Reproducing it</strong>: <a href="/c-ds/heap-sort/heap.c">heap.c</a>.</p>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/heap/" class="print-no-link">#heap</a>
+      
+        <a href="/tags/heapsort/" class="print-no-link">#heapsort</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>Heapsort: printing every sift</div>
+      <div>https://sbti.love/heap-sort/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 3, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/binary-sort-tree/" title="Binary search trees: delete is the only operation that needs thought">
+                        <span class="hidden-mobile">Binary search trees: delete is the only operation that needs thought</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/heap-sort/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/heap-sort/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>
