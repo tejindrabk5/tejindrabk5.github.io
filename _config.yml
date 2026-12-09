@@ -118,3 +118,14 @@ theme_config:
     slogan:
       enable: true
       text: "Compile it. Run it. Prove it."
+  # 顶部菜单：在主题默认项基础上补 privacy / terms / contact 三个信任页
+  navbar:
+    menu:
+      - { key: "home", link: "/", icon: "iconfont icon-home-fill" }
+      - { key: "archive", link: "/archives/", icon: "iconfont icon-archive-fill" }
+      - { key: "category", link: "/categories/", icon: "iconfont icon-category-fill" }
+      - { key: "tag", link: "/tags/", icon: "iconfont icon-tags-fill" }
+      - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
+      - { name: "Privacy", link: "/privacy/", icon: "iconfont icon-lock-fill" }
+      - { name: "Terms", link: "/terms/", icon: "iconfont icon-document-fill" }
+      - { name: "Contact", link: "/contact/", icon: "iconfont icon-mail-fill" }
