@@ -114,6 +114,12 @@ deploy:
 
 # 主题覆盖（不改主题目录，双语可各写各的）
 theme_config:
+  # 访问统计：GA4 媒体资源 sbti.love（衡量 ID G-RSS68YKDWH，数据流 14340709390）
+  # 中英双语共用同一数据流，靠 /zh/ 的页面路径区分
+  web_analytics:
+    enable: true
+    google:
+      measurement_id: G-RSS68YKDWH
   index:
     slogan:
       enable: true
