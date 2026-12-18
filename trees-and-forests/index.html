@@ -1,0 +1,987 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 6.4 covers three things: the storage representations for trees, the conversion between forests and binary trees, and tree and forest traversals. The middle one is the easiest to skim past: any">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6.4 Trees and forests: left-child right-sibling folds 3 children and 30 children into the same two pointers">
+<meta property="og:url" content="https://sbti.love/trees-and-forests/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 6.4 covers three things: the storage representations for trees, the conversion between forests and binary trees, and tree and forest traversals. The middle one is the easiest to skim past: any">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/trees-and-forests/02-terminal-run.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/trees-and-forests/01-terminal-code.png">
+<meta property="article:published_time" content="2026-12-16T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.022Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="first-child next-sibling">
+<meta property="article:tag" content="forests">
+<meta property="article:tag" content="textbook">
+<meta property="article:tag" content="trees">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/trees-and-forests/02-terminal-run.png">
+  
+  
+  
+  <title>6.4 Trees and forests: left-child right-sibling folds 3 children and 30 children into the same two pointers - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/trees-and-forests/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/trees-and-forests/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/trees-and-forests/"><link rel="canonical" href="https://sbti.love/trees-and-forests/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="6.4 Trees and forests: left-child right-sibling folds 3 children and 30 children into the same two pointers"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-16 06:40" pubdate>
+          December 16, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          59 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">6.4 Trees and forests: left-child right-sibling folds 3 children and 30 children into the same two pointers</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 6.4 covers three things: the storage representations for trees, the conversion between forests and binary trees, and tree and forest traversals.</p>
+<p>The middle one is the easiest to skim past: <strong>any ordered tree converts into a binary tree uniquely, and nothing is lost in the process.</strong> On first reading it sounds like a mathematical trick — how do you fit many children into two pointers? Once you build it you see it is not compression at all, it is a <strong>change of interpretation</strong>: <code>lchild</code> no longer means “left child”, it means “first child”; <code>rchild</code> no longer means “right child”, it means “next sibling”.</p>
+<h2 id="A-multi-way-tree-10-nodes-9-edges"><a href="#A-multi-way-tree-10-nodes-9-edges" class="headerlink" title="A multi-way tree: 10 nodes, 9 edges"></a>A multi-way tree: 10 nodes, 9 edges</h2><p>Parent array <code>{-1, 0, 0, 0, 1, 1, 2, 4, 4, 4}</code>, nodes A..J:</p>
+<figure class="highlight less"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs less">       <span class="hljs-selector-tag">A</span><br>     / | \<br>    <span class="hljs-selector-tag">B</span>  <span class="hljs-selector-tag">C</span>  <span class="hljs-selector-tag">D</span><br>   /|  |<br>  <span class="hljs-selector-tag">E</span> <span class="hljs-selector-tag">F</span>  <span class="hljs-selector-tag">G</span><br> /|\<br><span class="hljs-selector-tag">H</span> <span class="hljs-selector-tag">I</span> <span class="hljs-selector-tag">J</span><br></code></pre></td></tr></table></figure>
+
+<p>Count them: A has B, C, D; B has E, F; C has G; E has H, I, J. Leaves are D, F, G, H, I, J — six of them. Check with the general-tree leaf formula from 6.1: <code>n0 = 1 + n2 + 2*n3 = 1 + 1 + 2×2 = 6</code> (the only degree-2 node is B; the degree-3 nodes are A and E). It works.</p>
+<p>Each node carries two pointers: <code>firstchild</code> to its first child, <code>nextsibling</code> to the next sibling.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">CSNode</span> &#123;</span><br>    <span class="hljs-type">char</span> data;<br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">CSNode</span> *<span class="hljs-title">firstchild</span>, *<span class="hljs-title">nextsibling</span>;</span><br>&#125; CSNode, *CSTree;<br></code></pre></td></tr></table></figure>
+
+<p><strong>Every node has at most one “first child” and at most one “next sibling”.</strong> Those two facts split an arbitrary number of children into two single-linked chains, so three children and thirty children both cost the same two pointers. That is the whole reason the representation loses nothing.</p>
+<h2 id="Attaching-the-links-must-go-backwards"><a href="#Attaching-the-links-must-go-backwards" class="headerlink" title="Attaching the links must go backwards"></a>Attaching the links must go backwards</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = N - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) &#123;<br>    <span class="hljs-keyword">if</span> (par[i] &lt; <span class="hljs-number">0</span>) <span class="hljs-keyword">continue</span>;<br>    node[i]-&gt;nextsibling = node[par[i]]-&gt;firstchild;<br>    node[par[i]]-&gt;firstchild = node[i];<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>This is head insertion, but the loop runs backwards. <strong>Run it forwards instead</strong> and every new node lands at the front of the sibling list, so the children of A come out D, C, B and every traversal below gets scrambled. Running backwards is “insert at the head, but in reverse order”, which restores exactly the order given by the parent array.</p>
+<p>The trap here is not the algorithm, it is the <strong>order dependence</strong>: the same code with the loop direction reversed compiles without a warning, runs without an error, and only the output silently changes. Head insertion is used hundreds of times in linked lists, and this is still an easy one to miss.</p>
+<h2 id="Two-traversals-four-lines-of-output"><a href="#Two-traversals-four-lines-of-output" class="headerlink" title="Two traversals, four lines of output"></a>Two traversals, four lines of output</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs routeros">孩子兄弟表示后：<br>  A  <span class="hljs-attribute">firstchild</span>=B  <span class="hljs-attribute">nextsibling</span>=-<br>  B  <span class="hljs-attribute">firstchild</span>=E  <span class="hljs-attribute">nextsibling</span>=C<br>  C  <span class="hljs-attribute">firstchild</span>=G  <span class="hljs-attribute">nextsibling</span>=D<br>  D  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=-<br>  E  <span class="hljs-attribute">firstchild</span>=H  <span class="hljs-attribute">nextsibling</span>=F<br>  F  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=-<br>  G  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=-<br>  H  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=I<br>  I  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=J<br>  J  <span class="hljs-attribute">firstchild</span>=-  <span class="hljs-attribute">nextsibling</span>=-<br><br>树的先根：ABEHIJFCGD<br>树的后根：HIJEFBGCDA<br><br>当二叉树看，先序：ABEHIJFCGD<br>当二叉树看，中序：HIJEFBGCDA<br></code></pre></td></tr></table></figure>
+
+<p>The four lines pair up character for character: <strong>preorder of a tree &#x3D; preorder of its binary form; postorder of a tree &#x3D; inorder of its binary form.</strong> That is structural, not coincidence:</p>
+<ul>
+<li><strong>Preorder</strong> visits the root, then each subtree in turn. Binary preorder visits the root, then the left subtree (first child), then the right subtree (next sibling). The two paths coincide.</li>
+<li><strong>Postorder</strong> finishes every subtree before visiting the root. Binary inorder visits the left subtree first — and in the binary view, a node’s left subtree chains all of its children together through <code>nextsibling</code>, so “enter the left subtree” <em>is</em> “visit all the children” — then the root, then the right subtree. Same path again.</li>
+</ul>
+<p>Which also explains why trees have no “inorder”: a tree’s children are ordered, not left-or-right, so forcing an inorder onto it gives nonsense like “visit the first child’s subtree, then the root, then the older brother’s subtree.”</p>
+<p><img src="/images/c-ds/trees-and-forests/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: preorder matches binary preorder, postorder matches binary inorder"></p>
+<p><img src="/images/c-ds/trees-and-forests/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: first-child next-sibling representation and the four traversals"></p>
+<h2 id="A-one-glance-check-that-a-traversal-is-not-broken"><a href="#A-one-glance-check-that-a-traversal-is-not-broken" class="headerlink" title="A one-glance check that a traversal is not broken"></a>A one-glance check that a traversal is not broken</h2><p><code>pre_root</code> and <code>post_root</code> differ only in where <code>putchar</code> sits. Copy one into the other and forget to move that line and you get two identical sequences — <strong>the kind of bug you will not catch by scanning the screen</strong>.</p>
+<p>The reliable check looks at the two ends: <strong>the first character of preorder must be the root (A), the last character of postorder must be the root (A).</strong> If the postorder line ends with anything else, you know it is wrong without reading the middle. Better still, assert that both sequences have length 10 and the same multiset of characters (each of A..J exactly once) — three assertions and a copy-paste accident cannot hide.</p>
+<h2 id="Forests-treat-the-roots-as-siblings"><a href="#Forests-treat-the-roots-as-siblings" class="headerlink" title="Forests: treat the roots as siblings"></a>Forests: treat the roots as siblings</h2><p>A forest is m disjoint trees, and converting one takes a single sentence: <strong>treat the roots as siblings.</strong> Link the second tree’s root to the first root’s <code>nextsibling</code>, the third to the second, and the forest becomes one big tree, ready for left-child right-sibling conversion.</p>
+<p>Going back from a binary tree is just as easy: <strong>if the root has a right child, the structure is a forest (that right child is the second tree’s root); if it has none, it is a single tree.</strong> Exam questions love this one — the number of trees lives along the right chain.</p>
+<p>Forest traversals follow: <strong>preorder of a forest</strong> (preorder of each tree in turn) equals the binary tree’s preorder, and <strong>inorder of a forest</strong> (postorder of each tree in turn) equals its inorder. The second tree’s root is the first root’s right child once converted, so “handle them in turn” falls out along the right chain.</p>
+<h2 id="Why-the-conversion-matters-in-practice"><a href="#Why-the-conversion-matters-in-practice" class="headerlink" title="Why the conversion matters in practice"></a>Why the conversion matters in practice</h2><p>The payoff shows up in 7.4: Kruskal’s algorithm repeatedly merges scattered connected components, and the union-find structure it uses is literally a forest — each tree is one component, and <code>union</code> hangs one root under another. That is the same action as “treat the roots as siblings”, written a different way.</p>
+<p>The cost is equally worth stating: <strong>finding a parent gets harder</strong> in the first-child next-sibling representation. A child cannot reach its parent, so you can only search down from the root. Any algorithm that walks upward a lot — computing lowest common ancestors, say — needs a <code>parent</code> pointer added, which makes three pointers per node and hands back the space you saved. So “which representation is better” has no universal answer; it depends on which direction your operations travel (6.1’s trade-off table is the same argument).</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Left-child right-sibling is a change of view, not compression.</strong> Same node, same pointer: read it as “first child” and you have a multi-way tree, read it as “left child” and you have a binary tree. Structure unchanged, meaning changed — <strong>a clean example of representation being separate from interpretation.</strong></p>
+<p><strong>2. Preorder &#x3D; preorder and postorder &#x3D; inorder; derive them instead of memorising.</strong> The derivation tracks when the root is visited: tree preorder visits root before subtrees, binary preorder visits root before left and right; tree postorder visits subtrees before root, inorder visits left before root. One derivation beats two memorisations.</p>
+<p><strong>3. Head insertion in reverse is a recurring trap.</strong> That single <code>i--</code> decides whether children keep their order. Neighbour lists, linked stacks, bucket chains — <strong>anywhere you insert at the head and still need order, check the loop direction.</strong></p>
+<p><strong>4. Verifying a traversal needs only the two ends.</strong> First character of preorder &#x3D; root, last character of postorder &#x3D; root, plus length and character multiset: three assertions replace staring at the screen.</p>
+<p><strong>5. The number of trees hides in the right chain.</strong> Walk <code>nextsibling</code> from the root and count the steps. That property means forests barely need a separate implementation — one binary tree is enough.</p>
+<p><strong>6. No representation is superior, only better aligned.</strong> Children: first-child next-sibling. Parents: parent array. Traversal: child lists. Want both directions fast and you pay one more pointer.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>Section 6.4.1 presents parent, child-list and first-child next-sibling representations; I implemented only the last one because this section’s target is the binary-tree conversion, and the trade-off was tabulated in the 6.1 post</li>
+<li>I build from a parent array rather than the textbook’s level-by-level input, so the shape is fixed and every run prints the same thing — and so the leaf formula from 6.1 can be checked against it</li>
+<li>The textbook states the traversal correspondences without giving a way to verify them; I added the four self-checks (first character, last character, length, character multiset)</li>
+<li>Forest conversion is explained but not built in code; 6.5’s union-find uses the same forest structure</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/trees/" class="print-no-link">#trees</a>
+      
+        <a href="/tags/forests/" class="print-no-link">#forests</a>
+      
+        <a href="/tags/first-child-next-sibling/" class="print-no-link">#first-child next-sibling</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>6.4 Trees and forests: left-child right-sibling folds 3 children and 30 children into the same two pointers</div>
+      <div>https://sbti.love/trees-and-forests/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 16, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/backtracking-and-tree-traversal/" title="6.7 Backtracking and tree traversal: eight queens, 92 solutions, 86.9% of attempts rejected before placement">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">6.7 Backtracking and tree traversal: eight queens, 92 solutions, 86.9% of attempts rejected before placement</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/union-find-equivalence/" title="6.5 Trees and equivalence: eight nodes become one root, 12 upward steps drop to 7">
+                        <span class="hidden-mobile">6.5 Trees and equivalence: eight nodes become one root, 12 upward steps drop to 7</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/trees-and-forests/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/trees-and-forests/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

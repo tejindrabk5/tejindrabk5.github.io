@@ -1,0 +1,1001 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="9.1 给了三种静态查找：顺序、折半、分块，每种配一个 ASL 公式。(n+1)&#x2F;2、log2(n+1)-1、(b+1)&#x2F;2 + (s+1)&#x2F;2 这些式子我背过很多遍，却从来没有在同一张表上把它们和真实比较次数对上过。 这次用 1023 个元素的有序表（键是 2, 4, 6, …, 2046），把 1023 个键全部查一遍，累计比较次数除以 1023，就是实测 ASL。 三种写法顺序查找带哨兵：s">
+<meta property="og:type" content="article">
+<meta property="og:title" content="9.1 静态查找表：1023 个元素全查一遍，顺序 512.00 &#x2F; 折半 9.01 &#x2F; 分块 32.97">
+<meta property="og:url" content="https://sbti.love/zh/static-search-table/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="9.1 给了三种静态查找：顺序、折半、分块，每种配一个 ASL 公式。(n+1)&#x2F;2、log2(n+1)-1、(b+1)&#x2F;2 + (s+1)&#x2F;2 这些式子我背过很多遍，却从来没有在同一张表上把它们和真实比较次数对上过。 这次用 1023 个元素的有序表（键是 2, 4, 6, …, 2046），把 1023 个键全部查一遍，累计比较次数除以 1023，就是实测 ASL。 三种写法顺序查找带哨兵：s">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/static-search-table/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/static-search-table/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-19T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.025Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="ASL">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="查找">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/static-search-table/01-terminal-code.png">
+  
+  
+  
+  <title>9.1 静态查找表：1023 个元素全查一遍，顺序 512.00 / 折半 9.01 / 分块 32.97 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/static-search-table/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/static-search-table/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/static-search-table/"><link rel="canonical" href="https://sbti.love/zh/static-search-table/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="9.1 静态查找表：1023 个元素全查一遍，顺序 512.00 / 折半 9.01 / 分块 32.97"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 06:40" pubdate>
+          2026年12月19日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          31 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">9.1 静态查找表：1023 个元素全查一遍，顺序 512.00 / 折半 9.01 / 分块 32.97</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>9.1 给了三种静态查找：顺序、折半、分块，每种配一个 ASL 公式。<code>(n+1)/2</code>、<code>log2(n+1)-1</code>、<code>(b+1)/2 + (s+1)/2</code> 这些式子我背过很多遍，却从来没有在同一张表上把它们和真实比较次数对上过。</p>
+<p>这次用 1023 个元素的有序表（键是 2, 4, 6, …, 2046），把 1023 个键全部查一遍，累计比较次数除以 1023，就是实测 ASL。</p>
+<h2 id="三种写法"><a href="#三种写法" class="headerlink" title="三种写法"></a>三种写法</h2><p>顺序查找带哨兵：<code>st[0].key = key</code>，循环条件只剩 <code>st[i].key != key</code>，比每次判断 <code>i &gt;= 1</code> 少一条指令——这是课本 9.1.1 的细节。</p>
+<p>折半是标准 <code>low/high/mid</code>，<code>mid = (low + high) / 2</code>。</p>
+<p>分块：索引表存每块的<strong>最大</strong>关键字，先顺扫索引表定块，再在块内顺扫。块大小取 32，1023 个元素分成 32 块：前 31 块各 32 个，最后一块只有 31 个。</p>
+<p>三种查找共用一个全局计数器 <code>g_cmp</code>，每次进入函数先清零，返回后把读数累加进各自的 <code>s1 / s2 / s3</code>。</p>
+<p><img src="/zh/images/c-ds/static-search-table/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：三种查找共用一个比较计数器"></p>
+<h2 id="实测"><a href="#实测" class="headerlink" title="实测"></a>实测</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs routeros">表长 <span class="hljs-attribute">N</span>=1023，有序，块大小 32，共 32 块<br>查找全部 1023 个元素，累计比较次数：<br><br>方法        总比较   平均 ASL<br>顺序           522753       511.00<br>折半             9217         9.01<br>分块            33728        32.97<br><br>课本公式：顺序成功 ASL=(n+1)/<span class="hljs-attribute">2</span>=512.0；折半约 log2(n+1)<span class="hljs-attribute">-1</span>=9.0<br>分块成功 ASL 约 (b+1)/2 + (s+1)/2 = 33.0（<span class="hljs-attribute">b</span>=32 块，<span class="hljs-attribute">s</span>=32）<br>命中 1023 次<br></code></pre></td></tr></table></figure>
+
+<p>第一版对完，我写下的结论是「三个公式都是上界略高，实测略小」。后来逐个数字复算，才发现顺序那一栏差的 1 根本不是数据分布的问题，而是计数器漏了一次。</p>
+<p><img src="/zh/images/c-ds/static-search-table/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：1023 个元素全查一遍的累计比较次数"></p>
+<h2 id="把计数器补上那一次：511-变-512"><a href="#把计数器补上那一次：511-变-512" class="headerlink" title="把计数器补上那一次：511 变 512"></a>把计数器补上那一次：511 变 512</h2><p>顺序查找的计数语句是：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = n; st[i].key != key; i--) g_cmp++;<br></code></pre></td></tr></table></figure>
+
+<p><code>g_cmp++</code> 写在循环体里——<strong>只有失配、继续往左走时才加一</strong>。命中那次循环条件为假，直接退出，没有计数。所以键落在第 <code>p</code> 个位置时，计数器记的是 <code>n - p</code> 次失配，而真正做的比较是 <code>n - p + 1</code> 次（最后一次是比较 <code>st[p].key == key</code> 并命中）。</p>
+<p>1023 次查找，每次都少记 1 次，正好少了 1023：</p>
+<figure class="highlight basic"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs basic"><span class="hljs-symbol">522753 </span>+ <span class="hljs-number">1023</span> = <span class="hljs-number">523776</span> = <span class="hljs-number">1023</span> × <span class="hljs-number">1024</span> / <span class="hljs-number">2</span><br><span class="hljs-symbol">523776 </span>/ <span class="hljs-number">1023</span> = <span class="hljs-number">512.00</span> = (n + <span class="hljs-number">1</span>) / <span class="hljs-number">2</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>补上之后，顺序查找的实测 ASL 精确等于 512.00，和公式一点不差。</strong> 折半和分块的计数都写在比较之前（折半 <code>g_cmp++</code> 在 <code>if</code> 判断前，分块在每个 <code>if</code> 前），不存在这个偏差，所以这两栏的数字是完整的。</p>
+<p>这和「数据是等差序列、位置分布均匀」没有关系：顺序查找查遍全部 n 个元素，第 p 个元素的比较次数是 <code>n-p+1</code>，求和恒为 <code>n(n+1)/2</code>，对任何排列都精确成立。<strong>以后写「实测 vs 公式」，先检查计数器的口径是不是和公式一致。</strong></p>
+<h2 id="折半与分块的数字能精确推出来"><a href="#折半与分块的数字能精确推出来" class="headerlink" title="折半与分块的数字能精确推出来"></a>折半与分块的数字能精确推出来</h2><p>折半的 9217 不是近似值。1023 &#x3D; <code>2^10 - 1</code>，恰好是一棵 10 层满二叉判定树：第 <code>d</code> 层（d &#x3D; 0..9）有 <code>2^d</code> 个结点，命中它需要 <code>d + 1</code> 次比较。于是</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-string">Σ(d=0..9)</span> <span class="hljs-number">2</span><span class="hljs-string">^d</span> <span class="hljs-string">·</span> <span class="hljs-string">(d</span> <span class="hljs-string">+</span> <span class="hljs-number">1</span><span class="hljs-string">)</span> <span class="hljs-string">=</span> <span class="hljs-number">10</span> <span class="hljs-string">×</span> <span class="hljs-number">1024</span> <span class="hljs-bullet">-</span> <span class="hljs-number">1023</span> <span class="hljs-string">=</span> <span class="hljs-number">9217</span><br><span class="hljs-number">9217</span> <span class="hljs-string">/</span> <span class="hljs-number">1023</span> <span class="hljs-string">=</span> <span class="hljs-number">9.0098</span><span class="hljs-string">…</span> <span class="hljs-string">→</span> <span class="hljs-number">9.01</span><br></code></pre></td></tr></table></figure>
+
+<p>和公式 <code>log2(n+1) - 1 = 9</code> 一致；更准确地说，<code>log2(n+1) - 1</code> 是平均深度的近似，在这个满树上 <code>log2(1024) - 1 = 9</code> 是第 10 层的层号，平均是 9.01，多出来的 0.01 来自上层结点占比。</p>
+<p>分块的 33728 也可以逐项加出来。第 b 块（b 从 0 开始）里任一个键都要先扫 <code>b + 1</code> 次索引才定块，再在块内做 <code>j</code> 次比较（j 是该键在块内的 1-based 位置）：</p>
+<ul>
+<li>前 31 块各 32 个元素：每块索引开销 <code>32 × (b+1)</code>，块内开销 <code>1+2+…+32 = 528</code>；合计 <code>32 × 496 + 31 × 528 = 15872 + 16368 = 32240</code></li>
+<li>最后一块（第 32 块，31 个元素）：索引 <code>31 × 32 = 992</code>，块内 <code>1+…+31 = 496</code>；合计 <code>1488</code></li>
+</ul>
+<p>总计 <code>32240 + 1488 = 33728</code>，平均 32.97。公式 33.0 把 32 块都当成满的（<code>b × s = 1024</code>），比 1023 多算了一个元素，所以实测略低 0.03。</p>
+<h2 id="分块大小扫描：32-是怎么落到谷底的"><a href="#分块大小扫描：32-是怎么落到谷底的" class="headerlink" title="分块大小扫描：32 是怎么落到谷底的"></a>分块大小扫描：32 是怎么落到谷底的</h2><p>32 块 × 每块 32 个，看着像随手挑的，其实是 <code>√1023 ≈ 31.98</code> 取整。把块大小从 4 扫到 256，同一套数据、同一套计数口径，实测如下：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs tap">块大小 s   块数 b   实测平均 ASL   公式 (b+1)/2+(s+1)/2<br>4         <span class="hljs-number"> 256 </span>     130.87         131.00<br>8         <span class="hljs-number"> 128 </span>     68.93          69.00<br>16        <span class="hljs-number"> 64 </span>      40.96          41.00<br>32        <span class="hljs-number"> 32 </span>      32.97          33.00<br>64        <span class="hljs-number"> 16 </span>      40.96          41.00<br>128       <span class="hljs-number"> 8 </span>       68.93          69.00<br>256       <span class="hljs-number"> 4 </span>       130.87         131.00<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>s&#x3D;32 是唯一的谷底 32.97。</li>
+<li>对称性很清楚：s&#x3D;16（64 块）和 s&#x3D;64（16 块）都是 40.96；s&#x3D;8 和 s&#x3D;128 都是 68.93；s&#x3D;4 和 s&#x3D;256 都是 130.87。公式 <code>(b + s)/2 + 1</code> 里 b 和 s 互换值不变，实测也复现了这一点。</li>
+<li>谷底来自 <code>b ≈ n/s</code>，代价 <code>≈ n/(2s) + s/2</code> 在 <code>s = √n</code> 处最小。<code>n = 1023</code> 时 <code>√n ≈ 31.98</code>，取 32，正好。</li>
+</ul>
+<h2 id="失败查找：2047-在三种方法里的代价"><a href="#失败查找：2047-在三种方法里的代价" class="headerlink" title="失败查找：2047 在三种方法里的代价"></a>失败查找：2047 在三种方法里的代价</h2><p>全部是命中测试看不到失败路径，于是换一个不在表里的键 2047 再查：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs routeros">查找不在表里的 2047：<br>顺序   <span class="hljs-attribute">g_cmp</span>=1023，实际比较 1024 次（最后一次是与哨兵 st[0] 比）<br>折半   <span class="hljs-attribute">g_cmp</span>=10<br>分块   <span class="hljs-attribute">g_cmp</span>=32（扫完整个索引表才判定不存在）<br></code></pre></td></tr></table></figure>
+
+<p>顺序查找在失败时是最坏情况：走完 1023 个元素，再和 <code>st[0]</code> 的哨兵比较一次，1024 次才停。折半只用了 10 次，正好是树高。分块用 32 次扫完索引表才发现 <code>2047</code> 比所有块的最大值都大——这提醒了一句：<strong>分块查找的「失败」代价几乎全部落在索引扫描上</strong>，索引表本身也得有序或者改用折半查索引，否则失败查找退化成 O(b)。</p>
+<h2 id="编译时撞的错"><a href="#编译时撞的错" class="headerlink" title="编译时撞的错"></a>编译时撞的错</h2><p>第一版忘了 <code>#include &lt;math.h&gt;</code>，然后：</p>
+<figure class="highlight fortran"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs fortran">error: <span class="hljs-keyword">call</span> to undeclared library <span class="hljs-function"><span class="hljs-keyword">function</span></span> <span class="hljs-string">&#x27;log2&#x27;</span> with <span class="hljs-keyword">type</span> <span class="hljs-string">&#x27;double (double)&#x27;</span>;<br>ISO C99 and later <span class="hljs-keyword">do</span> not support <span class="hljs-keyword">implicit</span> <span class="hljs-function"><span class="hljs-keyword">function</span></span> declarations<br></code></pre></td></tr></table></figure>
+
+<p>更有意思的是脚本没停：<code>run.sh</code> 里编译和运行是两行，编译失败之后照样执行了 <code>./ss</code>，于是两行日志混在一起：</p>
+<figure class="highlight vim"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs vim">% clang -std=c99 -Wall -Wextra -<span class="hljs-keyword">o</span> ss static_search.<span class="hljs-keyword">c</span> -<span class="hljs-keyword">lm</span><br>static_search.<span class="hljs-keyword">c</span>:<span class="hljs-number">58</span>:<span class="hljs-number">27</span>: error: <span class="hljs-keyword">call</span> <span class="hljs-keyword">to</span> undeclared library <span class="hljs-keyword">function</span> <span class="hljs-string">&#x27;log2&#x27;</span> ...<br>% ./ss<br>run.<span class="hljs-keyword">sh</span>:<span class="hljs-number">7</span>: <span class="hljs-keyword">no</span> such <span class="hljs-keyword">file</span> <span class="hljs-built_in">or</span> directory: ./ss<br></code></pre></td></tr></table></figure>
+
+<p>第一眼像「binary 找不到」，其实是根本没生成。这种「改了代码结果没变」的场面最坑——看着跑通了，其实跑的是上一次留下的旧程序。修法是把两行用 <code>&amp;&amp;</code> 串起来，编译不过就一步停住；到 9.3 的 <code>run.sh</code> 已经写成 <code>clang ... &amp;&amp; ./hash</code> 了。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 哨兵省掉的是一条判断指令，不是一次循环。</strong> 循环条件从 <code>i &gt;= 1 &amp;&amp; st[i].key != key</code> 变成 <code>st[i].key != key</code>，每次迭代少一次比较，n 次迭代就少 n 次。这是「用一格空间换一条指令」的经典操作。</p>
+<p><strong>2. 实测前先对齐口径。</strong> 计数器少记最后一次命中，就让顺序查找从精确的 512.00 变成 511.00，差点得出「实测比公式小」的错误结论。补上那 1023 次之后，顺序 512.00、折半 9.01、分块 32.97，三个公式都严丝合缝。</p>
+<p><strong>3. 折半 9 次、顺序 512 次，差了 56 倍——但折半要求「有序」。</strong> 有序的代价是插入时要移动元素（或者用树、跳表维护）。「查找快」从来不是免费的，代价在「维护有序」那一端。</p>
+<p><strong>4. 分块查找的最优块大小是 <code>sqrt(n)</code>。</strong> 代价 <code>(b+1)/2 + (s+1)/2</code>，<code>b × s = n</code>，谷底在 <code>b = s = √n</code>。扫了 7 个块大小，32 附近确实是谷底，而且 s 与 b 互换的两侧数值几乎完全对称。</p>
+<p><strong>5. 分块的真正价值是「支持动态插入」。</strong> 折半要求整表有序，插一个就要搬半个表；分块只在块内有序，插进某块只需搬半块。这就是「索引 + 块」这个结构在数据库里活到今天的原因。</p>
+<p><strong>6. <code>-Wall -Wextra</code> 挡得住漏声明，但挡不住计数器写错地方。</strong> 编译错误这次是 <code>log2</code> 没声明，属于编译器能帮你的；而 <code>g_cmp++</code> 写在失配分支里这种口径错误，编译器一句话都不会说，只能靠手算一个特例去核对。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>表长 1023、块大小 32 是我定的，课本用的是抽象 n 和 b、s</li>
+<li>课本的 <code>Search_Seq</code> 用带 <code>key</code> 字段的 <code>ElemType</code>，我这里结构体里只有一个 <code>key</code>，省掉了其他数据项</li>
+<li><code>g_cmp</code> 计数器不属于课本，是为了把 ASL 从公式变成实测数字；另外补做了块大小扫描、失败查找和计数器口径核对</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%9F%A5%E6%89%BE/" class="print-no-link">#查找</a>
+      
+        <a href="/zh/tags/ASL/" class="print-no-link">#ASL</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>9.1 静态查找表：1023 个元素全查一遍，顺序 512.00 / 折半 9.01 / 分块 32.97</div>
+      <div>https://sbti.love/zh/static-search-table/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月19日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/hash-table/" title="9.3 哈希表：装填因子 0.85 时成功 1.91 次、失败 4.23 次，删一个 68 会连带弄丢 55 和 27">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">9.3 哈希表：装填因子 0.85 时成功 1.91 次、失败 4.23 次，删一个 68 会连带弄丢 55 和 27</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/boundary-tag-method/" title="8.3 边界标识法：块尾那个 size，是回收时唯一的路标">
+                        <span class="hidden-mobile">8.3 边界标识法：块尾那个 size，是回收时唯一的路标</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/static-search-table/" hreflang="en" lang="en">EN</a><a href="/zh/static-search-table/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

@@ -1,0 +1,1012 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="广义表是这本书里唯一一个结构本身是递归的数据类型：一个表可以是空表、可以是一个原子、也可以是一个表套表。 课本的定义一句话就完了：LS &#x3D; (a1, a2, ..., an)，其中 ai 可以是原子，也可以是子表。但真写代码时，光”长度”和”深度”这两个概念就能让人绕晕——它们听起来像在说同一件事，实际上差得很远。 1234原表 L &#x3D; ((a,b),c,(d,(e)))  长度 len(L)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点">
+<meta property="og:url" content="https://sbti.love/zh/generalized-lists/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="广义表是这本书里唯一一个结构本身是递归的数据类型：一个表可以是空表、可以是一个原子、也可以是一个表套表。 课本的定义一句话就完了：LS &#x3D; (a1, a2, ..., an)，其中 ai 可以是原子，也可以是子表。但真写代码时，光”长度”和”深度”这两个概念就能让人绕晕——它们听起来像在说同一件事，实际上差得很远。 1234原表 L &#x3D; ((a,b),c,(d,(e)))  长度 len(L)">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/generalized-lists/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/generalized-lists/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-14T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="广义表">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="递归">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/generalized-lists/01-terminal-code.png">
+  
+  
+  
+  <title>5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/generalized-lists/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/generalized-lists/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/generalized-lists/"><link rel="canonical" href="https://sbti.love/zh/generalized-lists/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-14 06:40" pubdate>
+          2026年12月14日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          30 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>广义表是这本书里唯一一个<strong>结构本身是递归的</strong>数据类型：一个表可以是空表、可以是一个原子、也可以是一个表套表。</p>
+<p>课本的定义一句话就完了：<code>LS = (a1, a2, ..., an)</code>，其中 <code>ai</code> 可以是原子，也可以是子表。但真写代码时，光”长度”和”深度”这两个概念就能让人绕晕——<strong>它们听起来像在说同一件事，实际上差得很远。</strong></p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs dns">原表 L = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  长度 len<span class="hljs-punctuation">(</span>L<span class="hljs-punctuation">)</span>   = <span class="hljs-number">3</span>（最外层元素个数）<br>  深度 depth<span class="hljs-punctuation">(</span>L<span class="hljs-punctuation">)</span> = <span class="hljs-number">3</span>（括号最多套几层）<br>  原子个数      = <span class="hljs-number">5</span><br></code></pre></td></tr></table></figure>
+
+<p><img src="/zh/images/c-ds/generalized-lists/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：广义表的 length/depth/CopyGList"></p>
+<h2 id="长度和深度不是一回事"><a href="#长度和深度不是一回事" class="headerlink" title="长度和深度不是一回事"></a>长度和深度不是一回事</h2><p><code>((a,b),c,(d,(e)))</code> 最外层有三个元素：<code>(a,b)</code>、<code>c</code>、<code>(d,(e))</code>。所以<strong>长度 3</strong>——长度只数最外层有几个逗号分隔的东西，不管里面是什么。</p>
+<p>深度看括号最多套几层：外层 1 层 → <code>(a,b)</code> 2 层 → <code>(d,(e))</code> 里的 <code>(e)</code> 3 层。所以<strong>深度 3</strong>。</p>
+<p><strong>最容易错的是 <code>(a,b)</code> 这种只含原子的子表——它的深度是 2，不是 1。</strong> 因为外层括号算一层，里面的原子在第 2 层。同理，空表 <code>()</code> 的深度按定义是 1，不是 0。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">depth</span><span class="hljs-params">(GList l)</span> &#123;<br>    <span class="hljs-type">int</span> max = <span class="hljs-number">1</span>, d;<br>    <span class="hljs-keyword">for</span> (; l; l = l-&gt;tp) &#123;<br>        <span class="hljs-keyword">if</span> (l-&gt;tag == LIST) &#123; d = depth(l-&gt;v.hp) + <span class="hljs-number">1</span>; <span class="hljs-keyword">if</span> (d &gt; max) max = d; &#125;<br>    &#125;<br>    <span class="hljs-keyword">return</span> max;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>max = 1</code> 这个初值就是”空表深度是 1”的直接体现。<strong>如果按数学直觉写 <code>max = 0</code>，空表返回 0，全原子的表返回 0，深度整个错位一格。</strong> 这类”初值就是定义”的细节，改一行代码就能全盘错，而且错得很有规律——<strong>所以递归函数的初值不能凭直觉，要回去看定义。</strong></p>
+<h2 id="存储结构：一个-tag、一个联合体、两条指针"><a href="#存储结构：一个-tag、一个联合体、两条指针" class="headerlink" title="存储结构：一个 tag、一个联合体、两条指针"></a>存储结构：一个 tag、一个联合体、两条指针</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> &#123;</span><br>    Tag tag;<br>    <span class="hljs-class"><span class="hljs-keyword">union</span> &#123;</span> <span class="hljs-type">char</span> atom; <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> *<span class="hljs-title">hp</span>;</span> &#125; v;   <span class="hljs-comment">/* hp 指向子表 */</span><br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> *<span class="hljs-title">tp</span>;</span>                           <span class="hljs-comment">/* tp 指向同层下一个 */</span><br>&#125; GLNode, *GList;<br></code></pre></td></tr></table></figure>
+
+<p>这个设计叫<strong>头尾链表</strong>：<code>hp</code> 往下钻（进入子表），<code>tp</code> 往右走（同层下一个兄弟）。两个指针方向正交，一个表就是一棵”左孩子右兄弟”的二叉树——<strong>5.4 的广义表和 6.4 的树，在内存里是同一个形状。</strong></p>
+<p><code>tag</code> 是必须的，不能省。<code>union</code> 里 <code>atom</code> 和 <code>hp</code> 共用同一块内存，<strong>不看 <code>tag</code> 就根本不知道读出来的是字符还是指针</strong>：读成字符，指针被截成 1 个字节；读成指针，字符变成野地址。<strong>这是 C 里最典型的一类未定义行为，而且往往要等到解引用那一刻才崩，崩的地方跟出错的地方隔着几百行。</strong></p>
+<p>课本还给了另一种”扩展线性链表”（每个结点三个域，原子也单独挂结点）。**区别只在”原子是否独占一个结点”**：头尾链表更省结点，扩展线性链表遍历更统一（每层都是一个链表）。我用前者，因为省下来的结点数是实打实的。</p>
+<p>顺便把 8 个结点数出来，这个数很少有人真去数：</p>
+<table>
+<thead>
+<tr>
+<th>部分</th>
+<th>结点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最外层 <code>((a,b), c, (d,(e)))</code></td>
+<td>3（子表、原子 c、子表）</td>
+</tr>
+<tr>
+<td><code>(a,b)</code></td>
+<td>2（a、b）</td>
+</tr>
+<tr>
+<td><code>(d,(e))</code></td>
+<td>2（d、子表）</td>
+</tr>
+<tr>
+<td><code>(e)</code></td>
+<td>1（e）</td>
+</tr>
+<tr>
+<td>合计</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody></table>
+<h2 id="复制：不复制就是共享，改了会串"><a href="#复制：不复制就是共享，改了会串" class="headerlink" title="复制：不复制就是共享，改了会串"></a>复制：不复制就是共享，改了会串</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> GList <span class="hljs-title function_">copy</span><span class="hljs-params">(GList l)</span> &#123;<br>    <span class="hljs-keyword">for</span> (; l; l = l-&gt;tp) &#123;<br>        n = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(GLNode));<br>        n-&gt;tag = l-&gt;tag; n-&gt;tp = <span class="hljs-literal">NULL</span>;<br>        <span class="hljs-keyword">if</span> (l-&gt;tag == ATOM) n-&gt;v.atom = l-&gt;v.atom;<br>        <span class="hljs-keyword">else</span> n-&gt;v.hp = copy(l-&gt;v.hp);      <span class="hljs-comment">/* 子表递归复制 */</span><br>        ...<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>验证：</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs dns">把 C 的第一个原子改成 z 后：<br>  L = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  C = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>z,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>改 <code>C</code> 不影响 <code>L</code>，说明这是深拷贝。<strong>如果 <code>copy</code> 里写成 <code>n-&gt;v.hp = l-&gt;v.hp</code>（共享子表），改 <code>C</code> 的 <code>a</code> 会把 <code>L</code> 的也改掉</strong>——因为两个表的 <code>hp</code> 指向同一个子表结点。</p>
+<p>这是<strong>所有递归结构复制时最常见的 bug</strong>，树、图、广义表、JSON 对象都一样。它特别难发现，因为复制之后两个结构”看起来”是独立的，只有在你真的改了其中一个、又去读另一个的时候才暴露。<strong>而那时候你大概率会怀疑是别处的逻辑写错了。</strong></p>
+<p>判断标准：<code>copy</code> 里每一个 <code>malloc</code>，都对应源结构里的一个结点。<strong>如果一个 <code>malloc</code> 要复制一棵子树，那它必须递归</strong>；写成指针赋值，就是共享。</p>
+<p><img src="/zh/images/c-ds/generalized-lists/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：长度、深度与复制后的结构对照"></p>
+<h2 id="解析：全局游标是必须的"><a href="#解析：全局游标是必须的" class="headerlink" title="解析：全局游标是必须的"></a>解析：全局游标是必须的</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span> *s;<br><span class="hljs-type">static</span> GList <span class="hljs-title function_">parse_list</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> &#123;<br>    GList head = <span class="hljs-literal">NULL</span>, tail = <span class="hljs-literal">NULL</span>, node;<br>    s++;                                            <span class="hljs-comment">/* 跳过 &#x27;(&#x27; */</span><br>    <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;)&#x27;</span>) &#123; s++; <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>; &#125;             <span class="hljs-comment">/* 空表 */</span><br>    <span class="hljs-keyword">for</span> (;;) &#123;<br>        node = parse();<br>        <span class="hljs-keyword">if</span> (!head) head = tail = node; <span class="hljs-keyword">else</span> &#123; tail-&gt;tp = node; tail = node; &#125;<br>        <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;,&#x27;</span>) &#123; s++; <span class="hljs-keyword">continue</span>; &#125;<br>        <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;)&#x27;</span>) &#123; s++; <span class="hljs-keyword">break</span>; &#125;<br>    &#125;<br>    <span class="hljs-keyword">return</span> head;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>s</code> 是全局指针，扫过整个输入字符串，<code>parse</code> 和 <code>parse_list</code> 互相递归调用。</p>
+<p><strong>为什么不能用局部指针？</strong> 因为递归返回之后，外层必须知道”内层读到哪了”。如果用 <code>char *p</code> 传值，内层 <code>p++</code> 十次，外层拿到的还是原来那个位置——<strong>于是外层会把已经解析过的 <code>)</code> 和 <code>,</code> 再解析一遍，无限递归或者错位。</strong> 要么用全局游标（我这样），要么传 <code>char **</code>，要么把位置存在一个上下文结构体里传给每一层。<strong>这是所有递归下降解析器的必备件，写 JSON 解析、表达式求值、配置语言都一样。</strong></p>
+<p>另外，这个版本的局限要说清楚：不支持空格（<code>( a , b )</code> 会解析出错），不支持嵌套空表 <code>(())</code>（内层 <code>()</code> 返回 <code>NULL</code>，外层会把它当成一个空的子表——运气好能跑，运气不好 <code>head</code> 是 <code>NULL</code>）。<strong>课本的 <code>CreateGList</code> 同样要求格式严格，因为它假设输入是”规范形式”，而真实输入永远不是。</strong></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 广义表是”树的特例”，也是 Lisp 的 s-表达式。</strong> <code>(a (b c) d)</code> 在 Lisp 里就是一个列表，<code>car</code> 取头、<code>cdr</code> 取尾。<strong>学完这一节，Lisp 的核心数据结构就都懂了</strong>——剩下的只是宏和求值规则。</p>
+<p><strong>2. <code>tag</code> + <code>union</code> 是 C 里表达”多态”的标准手法。</strong> 同样的模式在 JSON 解析器（值是数字&#x2F;字符串&#x2F;数组&#x2F;对象）、编译器 AST（表达式&#x2F;语句&#x2F;声明）、协议解析（定长&#x2F;变长&#x2F;TLV）里反复出现。<strong>认准这个模式：<code>enum</code> 标类型、<code>union</code> 存数据、外面套一层判断。</strong></p>
+<p><strong>3. 递归函数的返回值要先想清楚”空表返回什么”。</strong> <code>len(NULL) = 0</code>、<code>depth(NULL) = 1</code>、<code>atoms(NULL) = 0</code>——三个函数的空表返回值都不一样，<strong>因为它们是按定义来的，不是按直觉来的</strong>。写之前查一遍定义，比写完再 debug 便宜得多。</p>
+<p><strong>4. <code>Head</code> &#x2F; <code>Tail</code> 两个操作就能拆出任何子结构。</strong> <code>Head(L)</code> 取第一个元素（可能是子表），<code>Tail(L)</code> 取剩下部分（一定是个表）。这两个加上递归，能实现所有遍历——<strong>这也是函数式编程里 <code>car</code>&#x2F;<code>cdr</code> 的原型，而”用两个基本操作表达全部结构”是函数式设计的核心思想。</strong></p>
+<p><strong>5. 递归下降解析必须用全局游标或二级指针。</strong> 局部指针在递归返回后丢失位置，是这类解析器最典型的崩法。<strong>这个坑和语言无关，写 Python 的递归下降解析器一样会踩。</strong></p>
+<p><strong>6. 深拷贝的判断标准：每个结点都要有一次 <code>malloc</code>。</strong> 一个 <code>malloc</code> 复制一个结点，遇到子结构就递归。<strong>写成指针赋值就是共享，共享就会串改，串改的 bug 永远在别处爆发。</strong></p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 5.5 用”头尾链表”表示，我一样，但把 <code>atom</code> 写死成 <code>char</code>（课本是 <code>AtomType</code>，可以放任意类型）</li>
+<li>课本的 <code>CreateGList</code> 从字符串读，格式要求严格；我这版同样不支持空格和嵌套空表 <code>(())</code>，但把限制写在了注释和正文里</li>
+<li>课本没演示”复制后改一处”，我加了这个对比——<strong>它是证明深拷贝和浅拷贝差别的唯一办法，讲一百遍指针语义不如跑一次</strong></li>
+<li>课本把”长度&#x2F;深度&#x2F;原子个数”都作为习题，我把三个都实现并打印，还额外数了 8 个结点——<strong>结点数是验证”头尾链表到底占多少内存”的唯一依据</strong></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%B9%BF%E4%B9%89%E8%A1%A8/" class="print-no-link">#广义表</a>
+      
+        <a href="/zh/tags/%E9%80%92%E5%BD%92/" class="print-no-link">#递归</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点</div>
+      <div>https://sbti.love/zh/generalized-lists/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/array-sequential-representation/" title="5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/text-editing-and-word-index/" title="4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行">
+                        <span class="hidden-mobile">4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/generalized-lists/" hreflang="en" lang="en">EN</a><a href="/zh/generalized-lists/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

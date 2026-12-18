@@ -1,0 +1,1095 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 7.5 covers the two standard applications of a directed acyclic graph (DAG): topological sorting on an AOV network to order tasks, and the critical path on an AOE network to find the bottleneck">
+<meta property="og:type" content="article">
+<meta property="og:title" content="7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths">
+<meta property="og:url" content="https://sbti.love/topological-sort-and-critical-path/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 7.5 covers the two standard applications of a directed acyclic graph (DAG): topological sorting on an AOV network to order tasks, and the critical path on an AOE network to find the bottleneck">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/topological-sort-and-critical-path/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-18T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.022Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="AOE">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="critical path">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="textbook">
+<meta property="article:tag" content="topological sort">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png">
+  
+  
+  
+  <title>7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/topological-sort-and-critical-path/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/topological-sort-and-critical-path/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/topological-sort-and-critical-path/"><link rel="canonical" href="https://sbti.love/topological-sort-and-critical-path/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-18 06:40" pubdate>
+          December 18, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          68 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 7.5 covers the two standard applications of a directed acyclic graph (DAG): topological sorting on an AOV network to order tasks, and the critical path on an AOE network to find the bottleneck of a project.</p>
+<p>Topological sorting is easy to follow. The critical path is where people usually stall, buried under four symbols — <code>ve</code>, <code>vl</code>, <code>e</code>, <code>l</code> — that all say one thing: <strong>an activity whose earliest start equals its latest start cannot slip by even one day; it is critical.</strong></p>
+<p>I built a small project with 6 events and 8 activities and printed everything: the topological order, both <code>ve</code>&#x2F;<code>vl</code> tables, and the per-activity slack.</p>
+<h2 id="The-project"><a href="#The-project" class="headerlink" title="The project"></a>The project</h2><p>The adjacency list is:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs dns">v0 → v1<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span>  v2<span class="hljs-punctuation">(</span><span class="hljs-number">2</span><span class="hljs-punctuation">)</span><br>v1 → v3<span class="hljs-punctuation">(</span><span class="hljs-number">2</span><span class="hljs-punctuation">)</span>  v4<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v2 → v3<span class="hljs-punctuation">(</span><span class="hljs-number">4</span><span class="hljs-punctuation">)</span>  v4<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v3 → v5<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v4 → v5<span class="hljs-punctuation">(</span><span class="hljs-number">1</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>That is 8 activities: <code>v0→v1(3)</code>, <code>v0→v2(2)</code>, <code>v1→v3(2)</code>, <code>v1→v4(3)</code>, <code>v2→v3(4)</code>, <code>v2→v4(3)</code>, <code>v3→v5(3)</code>, <code>v4→v5(1)</code>. Among the 6 events, v0 is the source and v5 is the sink; v1 and v2 run in parallel in the middle, then v3 and v4 do the same.</p>
+<p>There are only four paths from v0 to v5. Compute their lengths now, because everything later leans on them:</p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Length</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v0→v1→v3→v5</code></td>
+<td>3+2+3 &#x3D; 8</td>
+</tr>
+<tr>
+<td><code>v0→v1→v4→v5</code></td>
+<td>3+3+1 &#x3D; 7</td>
+</tr>
+<tr>
+<td><code>v0→v2→v3→v5</code></td>
+<td>2+4+3 &#x3D; 9</td>
+</tr>
+<tr>
+<td><code>v0→v2→v4→v5</code></td>
+<td>2+3+1 &#x3D; 6</td>
+</tr>
+</tbody></table>
+<p>The longest is 9, so the project takes 9 days. The job of the critical path algorithm is to discover that “which path is longest” from the graph itself, rather than having a person enumerate every path.</p>
+<h2 id="Topological-sort-pop-anything-with-in-degree-zero"><a href="#Topological-sort-pop-anything-with-in-degree-zero" class="headerlink" title="Topological sort: pop anything with in-degree zero"></a>Topological sort: pop anything with in-degree zero</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros">AOV：入度 <span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=1 <span class="hljs-attribute">v2</span>=1 <span class="hljs-attribute">v3</span>=2 <span class="hljs-attribute">v4</span>=2 <span class="hljs-attribute">v5</span>=2 <br>拓扑序列：v0 v1 v2 v3 v4 v5 <br>出队 6 个顶点（无环，拓扑排序成功）<br></code></pre></td></tr></table></figure>
+
+<p>The algorithm is an in-degree array plus a queue: push every vertex of in-degree zero, and when one leaves the queue decrement the in-degree of each of its successors; whichever hits zero gets pushed. In this run, after v0 leaves, v1 and v2 enter together, v1 is popped first, then v2, which releases v3 and v4, so the printout reads <code>v0 v1 v2 v3 v4 v5</code>.</p>
+<p>But that output is only <strong>one</strong> valid topological order, not the answer. Enumerating all legal orders after v0 gives four:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs dns"><span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span>   <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span><br><span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span>   <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>The reason is plain: v0 must come first; v1 and v2 do not depend on each other, so either order works; v3 and v4 both wait for v1 and v2, and they do not depend on each other either; v5 must come last. That is <code>2 × 2 = 4</code>.</p>
+<p><strong>“Number of vertices popped equals number of vertices” is the only cycle test you need.</strong> If a cycle exists, the vertices on it never drop to in-degree zero, and the pop count ends up below n. A concrete case: add an edge <code>v3→v1</code> to this graph and the cycle <code>v1→v3→v1</code> appears. The in-degrees become v1&#x3D;2, v2&#x3D;1, v3&#x3D;2, v4&#x3D;2, v5&#x3D;2, so the queue starts with v0 only. Popping v0 lowers v1 to 1 and v2 to 0; popping v2 lowers v3 and v4 from 2 to 1 each; the queue is empty and the run stops with just 2 of 6 vertices popped (v0 and v2). The program prints 「有环，排序失败」. Two numbers side by side make the point better than any prose.</p>
+<h2 id="Critical-path-push-ve-forward-pull-vl-backward"><a href="#Critical-path-push-ve-forward-pull-vl-backward" class="headerlink" title="Critical path: push ve forward, pull vl backward"></a>Critical path: push <code>ve</code> forward, pull <code>vl</code> backward</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros">ve（最早开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=3 <span class="hljs-attribute">v2</span>=2 <span class="hljs-attribute">v3</span>=6 <span class="hljs-attribute">v4</span>=6 <span class="hljs-attribute">v5</span>=9 <br>工程总工期 = 9<br>vl（最迟开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=4 <span class="hljs-attribute">v2</span>=2 <span class="hljs-attribute">v3</span>=6 <span class="hljs-attribute">v4</span>=8 <span class="hljs-attribute">v5</span>=9 <br></code></pre></td></tr></table></figure>
+
+<ul>
+<li><code>ve</code>: sweep forward with <code>ve[v] = max(ve[u] + w(u,v))</code>. Two edges enter v3: through <code>v1→v3</code> it is 3+2&#x3D;5, through <code>v2→v3</code> it is 2+4&#x3D;6, so take 6. Event v3 cannot happen until every predecessor has finished.</li>
+<li><code>vl</code>: sweep backward with <code>vl[u] = min(vl[v] - w(u,v))</code>. Two edges leave v1: to v3 it is 6-2&#x3D;4, to v4 it is 8-3&#x3D;5, so take 4. Vertex v1 has to protect all of its successors.</li>
+</ul>
+<p><code>ve[5] = 9</code> is the project duration, and <code>vl[5]</code> must also be 9 because the sink cannot slip. Subtracting gives each event’s slack:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>v0</th>
+<th>v1</th>
+<th>v2</th>
+<th>v3</th>
+<th>v4</th>
+<th>v5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ve</code></td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+<td>6</td>
+<td>6</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>vl</code></td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>6</td>
+<td>8</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>vl - ve</code></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>The zero-slack events (v0, v2, v3, v5) line up exactly as <code>v0→v2→v3→v5</code>, matching the table above: it is the length-9 path, the longest one. Event v1 has one day of slack and v4 has two.</p>
+<h2 id="Activity-table-l-e-0-marks-the-critical-ones"><a href="#Activity-table-l-e-0-marks-the-critical-ones" class="headerlink" title="Activity table: l - e = 0 marks the critical ones"></a>Activity table: <code>l - e = 0</code> marks the critical ones</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs tap">  活动       e   l l-e 权 是否关键<br>  v0→v1   <span class="hljs-number"> 0 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 3 </span><br>  v0→v2   <span class="hljs-number"> 0 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 2 </span>★<br>  v1→v3   <span class="hljs-number"> 3 </span> <span class="hljs-number"> 4 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 2 </span><br>  v1→v4   <span class="hljs-number"> 3 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 3 </span><br>  v2→v3   <span class="hljs-number"> 2 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 4 </span>★<br>  v2→v4   <span class="hljs-number"> 2 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 3 </span> <span class="hljs-number"> 3 </span><br>  v3→v5   <span class="hljs-number"> 6 </span> <span class="hljs-number"> 6 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 3 </span>★<br>  v4→v5   <span class="hljs-number"> 6 </span> <span class="hljs-number"> 8 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 1 </span><br><br>关键活动<span class="hljs-number"> 3 </span>项 / 共<span class="hljs-number"> 8 </span>项；关键活动权之和 = 9，工期 = 9，两者相等（关键路径上不能有空转）<br></code></pre></td></tr></table></figure>
+
+<p>Here <code>e</code> is an activity’s earliest start (the <code>ve</code> of its tail event) and <code>l</code> is its latest start (the <code>vl</code> of its head event minus its duration). Only three of the eight activities have zero slack: <code>v0→v2</code>, <code>v2→v3</code>, <code>v3→v5</code>. They chain into <code>v0→v2→v3→v5</code> with 2+4+3&#x3D;9. The program’s last line — “sum of critical weights equals project duration” — is a handy self-check, <strong>as long as the critical path is unique</strong>.</p>
+<p><img src="/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: topological sort and the two sweeps"></p>
+<p><img src="/images/c-ds/topological-sort-and-critical-path/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: the ve/vl tables and the critical-activity marks"></p>
+<h2 id="Changing-one-weight-watching-the-makespan-move"><a href="#Changing-one-weight-watching-the-makespan-move" class="headerlink" title="Changing one weight, watching the makespan move"></a>Changing one weight, watching the makespan move</h2><p>A static table is only half the story. I changed a few edge weights and reran the same forward&#x2F;backward computation. Four experiments say more than any paragraph:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Duration</th>
+<th>Critical activities</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Original graph</td>
+<td>9</td>
+<td>3: <code>v0→v2</code>, <code>v2→v3</code>, <code>v3→v5</code></td>
+</tr>
+<tr>
+<td>Non-critical <code>v1→v4</code> cut from 3 to 1</td>
+<td>still 9</td>
+<td>unchanged (3)</td>
+</tr>
+<tr>
+<td>Critical <code>v3→v5</code> cut from 3 to 2</td>
+<td>8</td>
+<td>still 3</td>
+</tr>
+<tr>
+<td>Critical <code>v2→v3</code> cut from 4 to 3</td>
+<td>8</td>
+<td><strong>5</strong>: <code>v0→v1</code>, <code>v0→v2</code>, <code>v1→v3</code>, <code>v2→v3</code>, <code>v3→v5</code></td>
+</tr>
+<tr>
+<td>Non-critical <code>v1→v3</code> raised from 2 to 3</td>
+<td>still 9</td>
+<td><strong>5</strong>, the same set as the row above</td>
+</tr>
+</tbody></table>
+<p>Look at the third row: shortening <code>v2→v3</code> by one day drops the duration from 9 to 8, but the number of critical activities jumps from 3 to 5. Two critical paths now exist, both of length 8: <code>v0→v2→v3→v5</code> (2+3+3&#x3D;8) and <code>v0→v1→v3→v5</code> (3+2+3&#x3D;8), sharing the tail <code>v3→v5</code>. If you still check “sum of all critical weights equals duration”, you get 3+2+3+4+3 &#x3D; 15 against a duration of 8 — not an arithmetic error, but the precondition “critical path is unique” no longer holds. The correct self-check is “every critical path sums to the duration”, not “all critical activities sum to the duration”.</p>
+<p>The fourth row shows a different lesson: <code>v1→v3</code> originally has one day of slack. Delaying it from 2 to 3 burns exactly that day. The duration stays 9, but the activity becomes critical. Non-critical does not mean “can be delayed freely”; it means “can be delayed within its slack”.</p>
+<p>The first and fifth rows together show that the bottleneck moves: shorten any critical activity and some path that used to have slack can step up as the new bottleneck. To actually compress a project you have to shorten every parallel critical path at once.</p>
+<h2 id="Two-ways-to-get-it-wrong"><a href="#Two-ways-to-get-it-wrong" class="headerlink" title="Two ways to get it wrong"></a>Two ways to get it wrong</h2><p><strong>First, the initial value of <code>vl</code>.</strong> It must start at the project duration (<code>maxv</code>), not at zero. My first draft claimed “initialising <code>vl</code> to 0 makes all 8 activities look critical”. I changed the code and ran it, and that is not what happens:</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs routeros">把 vl 初值从 maxv 改成 0（保留程序里那句 <span class="hljs-keyword">if</span> (vl[i] &lt; 0) vl[i] = 0;）：<br>vl（最迟开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=0 <span class="hljs-attribute">v2</span>=0 <span class="hljs-attribute">v3</span>=0 <span class="hljs-attribute">v4</span>=0 <span class="hljs-attribute">v5</span>=0 <br>  活动       e   l l-e 权 是否关键<br>  v0→v1    0  -3  -3   3 <br>  <span class="hljs-built_in">..</span>.<br>关键活动 0 项 / 共 8 项；关键活动权之和 = 0，工期 = 9，不相等，说明算错了<br></code></pre></td></tr></table></figure>
+
+<p>Every <code>vl</code> gets clamped to 0, so <code>l = vl[to] - w</code> becomes a string of negative numbers and not a single activity is marked critical. Remove the <code>if (vl[i] &lt; 0) vl[i] = 0;</code> guard and the result is just as wrong in a different way: <code>vl</code> comes out as v0&#x3D;-9, v1&#x3D;-5, v2&#x3D;-7, v3&#x3D;-3, v4&#x3D;-1, v5&#x3D;0, again with zero critical activities. Both variants trip the final self-check (“0 does not equal 9, something is wrong”), but neither produces the “all eight marked critical” symptom I had imagined. The clamp only hides the negative garbage; initialise <code>vl</code> to <code>maxv</code>, or assert <code>vl[i] &gt;= 0</code>, rather than papering over it.</p>
+<p><strong>Second, the traversal order in the backward sweep.</strong> The code loops <code>for (i = V-1; i &gt;= 0; i--)</code>, i.e. by descending vertex number. That is valid only when the topological order happens to equal the vertex numbering — which is true here (v0, v1, v2, v3, v4, v5 is a legal topological order), but fails on a relabelled graph. The general version is: run the topological sort first and store its sequence, then sweep forward over that sequence for <code>ve</code> and backward over its reverse for <code>vl</code>. Only the loop bounds change; the formulas do not.</p>
+<h2 id="What-I-took-away-why-the-critical-path-deserves-its-own-section"><a href="#What-I-took-away-why-the-critical-path-deserves-its-own-section" class="headerlink" title="What I took away: why the critical path deserves its own section"></a>What I took away: why the critical path deserves its own section</h2><p>The critical path answers two questions at once: <strong>how soon can this project finish, and which steps cannot be delayed at all</strong>.</p>
+<ul>
+<li>Cutting a non-critical activity changes the makespan <strong>not at all</strong> (<code>v1→v4</code> is 3 days with a latest start of 5; shrinking it to 1 still leaves the total at 9).</li>
+<li>Cutting a critical activity shortens the project immediately.</li>
+<li>But once you cut it, <strong>the critical path can move</strong>: after shaving one day off <code>v2→v3</code>, the old length-9 chain drops to 8 and <code>v0→v1→v3→v5</code> steps up as a second 8-day critical path blocking the finish.</li>
+</ul>
+<p>Project management calls that moving bottleneck the critical chain; this textbook barely mentions it. Real scheduling means recomputing the critical path over and over. In my program “recomputing” amounts to editing an edge weight and rerunning, which is manual, but it does make the “change one edge, watch the whole graph” causality visible.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s <code>TopologicalSort</code> keeps zero-in-degree vertices on a stack; I use a queue. Both are correct; the only difference is which valid order comes out when several exist. I enumerated all four valid orders for comparison, which the textbook does not do</li>
+<li>The textbook’s <code>CriticalPath</code> computes <code>ve</code> then <code>vl</code>; I do the same, but also print the activity table and the per-event <code>vl - ve</code> slack table. The textbook gives the algorithm without a table you can check by hand</li>
+<li>My backward sweep iterates by descending vertex number, which relies on the topological order matching the numbering; in general it should walk the reverse of the topological sequence (noted in the text)</li>
+<li>Added the length table for all four source-to-sink paths (8, 7, 9, 6) and four edge-weight experiments showing how the duration responds, how slack gets used up, and how the “sum of critical weights equals duration” check breaks once there are several critical paths</li>
+<li>Corrected my draft’s claim that “initialising <code>vl</code> to 0 marks all 8 activities critical”: the actual result is 0 critical activities, and the self-check reports failure</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/topological-sort/" class="print-no-link">#topological sort</a>
+      
+        <a href="/tags/critical-path/" class="print-no-link">#critical path</a>
+      
+        <a href="/tags/AOE/" class="print-no-link">#AOE</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths</div>
+      <div>https://sbti.love/topological-sort-and-critical-path/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 18, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/dynamic-storage-management/" title="8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/counting-trees-catalan/" title="6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last">
+                        <span class="hidden-mobile">6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/topological-sort-and-critical-path/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/topological-sort-and-critical-path/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

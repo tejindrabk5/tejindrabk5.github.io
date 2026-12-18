@@ -1,0 +1,1047 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="6.7 把回溯法解释成”对解空间树做一次先序遍历”：树上的每个结点是一个部分解，往下走是”再做一个选择”，走不通就退回上一层换另一个选择。 道理不复杂，但”走不通就退回”这一步在代码里到底长什么样，得真写一遍才知道。八皇后是最好的例子：规则一句话说完，代码二十行，结果 92 个解能和已知答案对上——能对上标准答案，才有资格谈论剪枝效率。 解空间树长什么样8 行棋盘，逐行放子。第 0 行有 8 种放">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6.7 回溯法与树的遍历：八皇后 92 个解，86.9% 的尝试在落子前就被否掉">
+<meta property="og:url" content="https://sbti.love/zh/backtracking-and-tree-traversal/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="6.7 把回溯法解释成”对解空间树做一次先序遍历”：树上的每个结点是一个部分解，往下走是”再做一个选择”，走不通就退回上一层换另一个选择。 道理不复杂，但”走不通就退回”这一步在代码里到底长什么样，得真写一遍才知道。八皇后是最好的例子：规则一句话说完，代码二十行，结果 92 个解能和已知答案对上——能对上标准答案，才有资格谈论剪枝效率。 解空间树长什么样8 行棋盘，逐行放子。第 0 行有 8 种放">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/backtracking-and-tree-traversal/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/backtracking-and-tree-traversal/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-16T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="八皇后">
+<meta property="article:tag" content="回溯法">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/backtracking-and-tree-traversal/01-terminal-code.png">
+  
+  
+  
+  <title>6.7 回溯法与树的遍历：八皇后 92 个解，86.9% 的尝试在落子前就被否掉 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/backtracking-and-tree-traversal/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/backtracking-and-tree-traversal/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/backtracking-and-tree-traversal/"><link rel="canonical" href="https://sbti.love/zh/backtracking-and-tree-traversal/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="6.7 回溯法与树的遍历：八皇后 92 个解，86.9% 的尝试在落子前就被否掉"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-16 06:40" pubdate>
+          2026年12月16日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          23 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">6.7 回溯法与树的遍历：八皇后 92 个解，86.9% 的尝试在落子前就被否掉</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>6.7 把回溯法解释成”对解空间树做一次先序遍历”：树上的每个结点是一个部分解，往下走是”再做一个选择”，走不通就退回上一层换另一个选择。</p>
+<p>道理不复杂，但”走不通就退回”这一步在代码里到底长什么样，得真写一遍才知道。八皇后是最好的例子：规则一句话说完，代码二十行，结果 92 个解能和已知答案对上——<strong>能对上标准答案，才有资格谈论剪枝效率</strong>。</p>
+<h2 id="解空间树长什么样"><a href="#解空间树长什么样" class="headerlink" title="解空间树长什么样"></a>解空间树长什么样</h2><p>8 行棋盘，逐行放子。第 0 行有 8 种放法，第 1 行也有 8 种，……理论上是一棵 8 叉树，深度 8，叶子 <code>8^8 = 16,777,216</code> 个。</p>
+<p>回溯做的事情就是：<strong>一边往下长，一边把明显不可能的分支整枝剪掉</strong>。剪枝发生在”放下之前”——第 <code>k</code> 行放在第 <code>j</code> 列，先检查它和前 <code>k-1</code> 行有没有冲突；冲突的话这一枝根本不用展开。这棵树的实际展开规模，就是程序里 <code>cnt_put</code> 的值。</p>
+<h2 id="判断冲突的一行"><a href="#判断冲突的一行" class="headerlink" title="判断冲突的一行"></a>判断冲突的一行</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (col[i] == col[k] || col[i] - col[k] == k - i || col[k] - col[i] == k - i)<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br></code></pre></td></tr></table></figure>
+
+<p>三个条件分别排除：同列、主对角线、副对角线。写成绝对值更清楚：<code>abs(col[i] - col[k]) == abs(k - i)</code>，两个方向合成一句，漏不掉。多一次函数调用，编译器会内联，性能上无所谓。</p>
+<p>我试过只判一个方向的版本——把 <code>col[k] - col[i] == k - i</code> 删掉：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">八皇后：解<span class="hljs-number"> 2113 </span>个，放子<span class="hljs-number"> 85152 </span>次，剪枝（回溯）72396 次<br>第一组解（每行一个 Q，列号从<span class="hljs-number"> 0 </span>起）：<span class="hljs-number"> 0 </span>1<span class="hljs-number"> 2 </span>3<span class="hljs-number"> 4 </span>5<span class="hljs-number"> 6 </span>7<br></code></pre></td></tr></table></figure>
+
+<p>第一组解就是整条主对角线，八个皇后排成一斜线——这种布局本该第一个被否掉。解的数量从 92 涨到 2113，程序不崩、不报错，只是答案全错。<strong>这就是”漏一个条件”的典型后果：不是随机错，而是系统性地多出一批非法解。</strong></p>
+<h2 id="实测"><a href="#实测" class="headerlink" title="实测"></a>实测</h2><figure class="highlight lasso"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs lasso">八皇后：解 <span class="hljs-number">92</span> 个，放子 <span class="hljs-number">15720</span> 次，剪枝（回溯）<span class="hljs-number">13664</span> 次<br>第一组解（每行一个 Q，列号从 <span class="hljs-number">0</span> 起）： <span class="hljs-number">0</span> <span class="hljs-number">4</span> <span class="hljs-number">7</span> <span class="hljs-number">5</span> <span class="hljs-number">2</span> <span class="hljs-number">6</span> <span class="hljs-number">1</span> <span class="hljs-number">3</span><br><br>Q<span class="hljs-params">...</span><span class="hljs-params">...</span>.<br><span class="hljs-params">...</span>.Q<span class="hljs-params">...</span><br><span class="hljs-params">...</span><span class="hljs-params">...</span>.Q<br><span class="hljs-params">...</span>..Q..<br>..Q<span class="hljs-params">...</span>..<br><span class="hljs-params">...</span><span class="hljs-params">...</span>Q.<br>.Q<span class="hljs-params">...</span><span class="hljs-params">...</span><br><span class="hljs-params">...</span>Q<span class="hljs-params">...</span>.<br><br>剪枝比例：<span class="hljs-number">86.9</span>% 的尝试在放下去之前就被否掉<br></code></pre></td></tr></table></figure>
+
+<p>92 是标准答案（8 皇后的解数在 1848 年就被高斯等人算过）。15720 次”尝试放子”里，13664 次在放下去的那一刻就被判不合格——<strong>只有 2056 次真正往下走了一层</strong>。</p>
+<p>把 2056 按层拆开看，能看出搜索树到底长成了什么样：</p>
+<table>
+<thead>
+<tr>
+<th>行 k</th>
+<th>尝试放子</th>
+<th>被否</th>
+<th>通过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>8</td>
+<td>0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1</td>
+<td>64</td>
+<td>22</td>
+<td>42</td>
+</tr>
+<tr>
+<td>2</td>
+<td>336</td>
+<td>196</td>
+<td>140</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1120</td>
+<td>776</td>
+<td>344</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2752</td>
+<td>2184</td>
+<td>568</td>
+</tr>
+<tr>
+<td>5</td>
+<td>4544</td>
+<td>3994</td>
+<td>550</td>
+</tr>
+<tr>
+<td>6</td>
+<td>4400</td>
+<td>4088</td>
+<td>312</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2496</td>
+<td>2404</td>
+<td>92</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>15720</td>
+<td>13664</td>
+<td>2056</td>
+</tr>
+</tbody></table>
+<p>三处值得注意：<strong>第 0 行完全没有冲突</strong>（它没有任何前驱，8 次全过）；<strong>通过数在第 4 行达到峰值 568 后开始下降</strong>，因为越深的层能合法放下的位置越少；<strong>第 7 行的”通过”恰好是 92</strong>，因为通过第 7 行就等于走完了整条路径、凑成一个解。前面 7 层累计 1964 个部分解（8+42+140+344+568+550+312），最后一行收束成 92 个完整解——这就是”剪枝把 1677 万个叶子打成了 92 个答案”的具体过程。</p>
+<p>从 1677 万到 1.5 万，剪枝省掉了 99.9% 的搜索空间。<strong>这就是回溯法存在的全部理由：不加剪枝的穷举是不可用的。</strong></p>
+<p><img src="/zh/images/c-ds/backtracking-and-tree-traversal/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：三行冲突判断 + 一行递归"></p>
+<h2 id="回溯法的三个固定零件"><a href="#回溯法的三个固定零件" class="headerlink" title="回溯法的三个固定零件"></a>回溯法的三个固定零件</h2><p>写完八皇后再回头看 6.7 那一节，回溯法的骨架其实只有三块，任何回溯题都一样：</p>
+<ol>
+<li><strong>状态</strong>：用 <code>col[k]</code> 表示第 <code>k</code> 行放在哪一列，一维数组就够了。不要一上来就开 <code>int board[8][8]</code>——棋盘是 8×8，但真正会变的只有”每行选了哪一列”，存多余信息只会让判断变慢。</li>
+<li><strong>约束</strong>：<code>ok(k)</code> 只检查”新放的这一行”和前面所有行是否冲突。它不需要检查整张棋盘，因为前面的行在放的时候已经检查过了——<strong>这是回溯能省时间的关键：约束的验证是增量的</strong>。</li>
+<li><strong>收尾</strong>：<code>k == N</code> 时统计解，**必须立刻 <code>return</code>**。漏了这一句，<code>col[8]</code> 就越界写——栈上的 <code>sol</code>、<code>first</code> 都可能被改成随机值，输出”解的数量”变成每跑一次都不一样的数字。</li>
+</ol>
+<h2 id="n-不是-8-的时候"><a href="#n-不是-8-的时候" class="headerlink" title="n 不是 8 的时候"></a>n 不是 8 的时候</h2><p>改一行 <code>#define N</code> 就能跑其它规模的 n 皇后：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">n</span>=<span class="hljs-number">4</span>： 解 <span class="hljs-number">2</span> 个，放子 <span class="hljs-number">60</span> 次，剪枝率 <span class="hljs-number">73</span>.<span class="hljs-number">3</span>%<br><span class="hljs-attribute">n</span>=<span class="hljs-number">5</span>： 解 <span class="hljs-number">10</span> 个，放子 <span class="hljs-number">220</span> 次，剪枝率 <span class="hljs-number">75</span>.<span class="hljs-number">9</span>%<br><span class="hljs-attribute">n</span>=<span class="hljs-number">6</span>： 解 <span class="hljs-number">4</span> 个，放子 <span class="hljs-number">894</span> 次，剪枝率 <span class="hljs-number">83</span>.<span class="hljs-number">0</span>%<br><span class="hljs-attribute">n</span>=<span class="hljs-number">7</span>： 解 <span class="hljs-number">40</span> 个，放子 <span class="hljs-number">3584</span> 次，剪枝率 <span class="hljs-number">84</span>.<span class="hljs-number">6</span>%<br><span class="hljs-attribute">n</span>=<span class="hljs-number">8</span>： 解 <span class="hljs-number">92</span> 个，放子 <span class="hljs-number">15720</span> 次，剪枝率 <span class="hljs-number">86</span>.<span class="hljs-number">9</span>%<br></code></pre></td></tr></table></figure>
+
+<p>数字跳来跳去不是程序错——n 皇后解的数量没有简单公式，<strong>6 反而比 5 少</strong>（4 个对 10 个），是因为 n 增大后约束更紧、每行可选的位置更少。这类”结果不单调”的现象，只有真跑一遍才会相信；也提醒我们别把”n 越大解越多”当常识。</p>
+<p><img src="/zh/images/c-ds/backtracking-and-tree-traversal/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：92 个解、15720 次放子、86.9% 剪枝率"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 树是思考工具，不一定非要在内存里存在。</strong> 代码里没有真的建解空间树——<code>try_row</code> 的递归调用栈就是那棵树。真建树反而要额外分配上千万个结点。这是树这一章反复出现的主题：6.3 的递归遍历、6.5 的并查集、7.4 的最小生成树，都没有显式的树结构，但都在用树的性质。</p>
+<p><strong>2. 剪枝率是评价回溯算法的唯一硬指标。</strong> 86.9% 的尝试被否、2056 个部分解撑起 92 个答案——把这两个数印出来，才能回答”这个剪枝到底有没有用”。没有计数器的回溯代码，优化与否全靠感觉。</p>
+<p><strong>3. 约束判断必须写成”对新结点增量检查”。</strong> 如果每放一个子都全盘扫一遍 <code>board[8][8]</code>，单次判断从 O(k) 变 O(64)，而正确写法只需要扫 <code>col[0..k-1]</code> 这 <code>k</code> 个位置。</p>
+<p><strong>4. 漏掉一个约束条件不会崩溃，只会多出非法解。</strong> 单向对角线判断让解数从 92 变 2113，而且第一组解就摆在主对角线上。<strong>这类错误没法靠”程序能跑”发现，只能靠已知标准答案比对。</strong></p>
+<p><strong>5. 递归出口的 <code>return</code> 是安全线。</strong> <code>k == N</code> 时写完就去访问 <code>col[8]</code>，会踩坏栈上别的变量——这种越界是无声的，结果每次运行都可能不同。</p>
+<p><strong>6. 小 n 也能说明问题。</strong> n&#x3D;4 的 2 个解、n&#x3D;6 比 n&#x3D;5 少，这些反直觉的数据比任何文字都有说服力。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 6.7 用”迷宫求解”和”八皇后”两个例子讲回溯，强调回溯法本质是”深度优先遍历一棵隐式的树”；我在代码里没有真的建这棵树——递归调用栈就是那棵树</li>
+<li>课本的 <code>ok</code> 检查思路是用数组记录列与两条对角线的占用（课本没给八皇后的完整代码，只讲了回溯框架）；我用的是逐行比较，单次 O(N)，N&#x3D;8 时没有区别，但写法更短</li>
+<li>加了 <code>cnt_put</code> &#x2F; <code>cnt_back</code> 两个计数器和按层统计表，课本没有——<strong>这是把”剪枝有多有效”变成数字的唯一办法</strong></li>
+<li>第一组解用数组存下来再打印棋盘，避免第二次搜索；课本的示例直接打印</li>
+<li>补了 n&#x3D;4..8 的解数对照，以及”删掉一个对角线条件后解数变成 2113”的反例实验</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%9B%9E%E6%BA%AF%E6%B3%95/" class="print-no-link">#回溯法</a>
+      
+        <a href="/zh/tags/%E5%85%AB%E7%9A%87%E5%90%8E/" class="print-no-link">#八皇后</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>6.7 回溯法与树的遍历：八皇后 92 个解，86.9% 的尝试在落子前就被否掉</div>
+      <div>https://sbti.love/zh/backtracking-and-tree-traversal/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月16日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/minimum-spanning-tree/" title="7.4 最小生成树：Prim 和 Kruskal 都给出 15，而且这张图的 MST 是唯一的">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">7.4 最小生成树：Prim 和 Kruskal 都给出 15，而且这张图的 MST 是唯一的</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/union-find-equivalence/" title="6.5 树与等价问题：8 个结点并成一个根，12 次上溯压到 7 次">
+                        <span class="hidden-mobile">6.5 树与等价问题：8 个结点并成一个根，12 次上溯压到 7 次</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/backtracking-and-tree-traversal/" hreflang="en" lang="en">EN</a><a href="/zh/backtracking-and-tree-traversal/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

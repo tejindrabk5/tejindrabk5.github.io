@@ -1,0 +1,1078 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="The buddy system of 8.2 rounds every block up to a power of two — simple, but wasteful. The boundary-tag method of 8.3 puts no constraint on block size; the price is one extra “tail” stored in every b">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8.3 Boundary tags: the size at the tail of a block is the only signpost on free">
+<meta property="og:url" content="https://sbti.love/boundary-tag-method/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="The buddy system of 8.2 rounds every block up to a power of two — simple, but wasteful. The boundary-tag method of 8.3 puts no constraint on block size; the price is one extra “tail” stored in every b">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/boundary-tag-method/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/boundary-tag-method/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-18T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="boundary tag">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="dynamic storage management">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/boundary-tag-method/01-terminal-code.png">
+  
+  
+  
+  <title>8.3 Boundary tags: the size at the tail of a block is the only signpost on free - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/boundary-tag-method/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/boundary-tag-method/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/boundary-tag-method/"><link rel="canonical" href="https://sbti.love/boundary-tag-method/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="8.3 Boundary tags: the size at the tail of a block is the only signpost on free"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-18 06:40" pubdate>
+          December 18, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.4k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          70 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">8.3 Boundary tags: the size at the tail of a block is the only signpost on free</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>The buddy system of 8.2 rounds every block up to a power of two — simple, but wasteful. The boundary-tag method of 8.3 puts no constraint on block size; <strong>the price is one extra “tail” stored in every block</strong>.</p>
+<figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><code class="hljs clean">初始堆 <span class="hljs-number">40</span> 单位（头 <span class="hljs-number">2</span> 格 + 脚 <span class="hljs-number">1</span> 格）<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">40</span>).<br>  带:........................................<br><br>四次分配，每次都切开第一块够大的空闲块：<br>  分配  <span class="hljs-number">8</span> → [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)，切下 <span class="hljs-number">32</span> 留给后面<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">40</span>).<br>  带:########................................<br>  分配  <span class="hljs-number">6</span> → [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>)，切下 <span class="hljs-number">26</span> 留给后面<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>)# [<span class="hljs-number">14</span>,<span class="hljs-number">40</span>).<br>  带:##############..........................<br>  分配  <span class="hljs-number">9</span> → [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>)，切下 <span class="hljs-number">17</span> 留给后面<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>)# [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>)# [<span class="hljs-number">23</span>,<span class="hljs-number">40</span>).<br>  带:#######################.................<br>  分配  <span class="hljs-number">7</span> → [<span class="hljs-number">23</span>,<span class="hljs-number">30</span>)，切下 <span class="hljs-number">10</span> 留给后面<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>)# [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>)# [<span class="hljs-number">23</span>,<span class="hljs-number">30</span>)# [<span class="hljs-number">30</span>,<span class="hljs-number">40</span>).<br>  带:##############################..........<br></code></pre></td></tr></table></figure>
+
+<h2 id="The-physical-layout-of-a-block"><a href="#The-physical-layout-of-a-block" class="headerlink" title="The physical layout of a block"></a>The physical layout of a block</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> mem[HEAP];   <span class="hljs-comment">/* 用 int 数组当堆：头占 2 格（tag,size），脚占 1 格 */</span><br></code></pre></td></tr></table></figure>
+
+<p>A block looks like this in memory:</p>
+<figure class="highlight less"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs less"><span class="hljs-selector-attr">[tag]</span><span class="hljs-selector-attr">[size]</span><span class="hljs-selector-attr">[  ...data...  ]</span><span class="hljs-selector-attr">[size]</span><br> ↑     ↑                    ↑<br> <span class="hljs-selector-tag">header</span> <span class="hljs-selector-tag">header</span>              <span class="hljs-selector-tag">footer</span> (the block<span class="hljs-string">&#x27;s last cell, same value as the header&#x27;</span>s size)<br></code></pre></td></tr></table></figure>
+
+<p>After the four allocations, <code>mem[0..39]</code> actually contains:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">mem:<span class="hljs-number"> 1 </span>8<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>8 |<span class="hljs-number"> 1 </span>6<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>6 |<span class="hljs-number"> 1 </span>9<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 9 </span>|<span class="hljs-number"> 1 </span>7<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 7 </span>|<span class="hljs-number"> 0 </span>10<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>0<span class="hljs-number"> 0 </span>10<br>     [0,8)             [8,14)          [14,23)             [23,30)         [30,40)<br></code></pre></td></tr></table></figure>
+
+<p>The bars are mine, added to show block boundaries. Each block’s first cell is a <code>tag</code> (1 allocated, 0 free), the second is its <code>size</code>, and the last cell repeats the same <code>size</code>. For instance <code>[8,14)</code> has <code>tag=1</code>, <code>size=6</code>, footer <code>mem[13]=6</code>; the free block <code>[30,40)</code> has <code>tag=0</code>, <code>size=10</code>, footer <code>mem[39]=10</code>.</p>
+<p><strong>Why write the size twice?</strong> Because when freeing, all you receive is the block’s <strong>start address</strong> (that is what <code>free(p)</code> hands you). To learn where the previous block is and how large it is, the only tool you have is reading the previous block’s footer at <code>p - 1</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (off &gt; <span class="hljs-number">0</span>) &#123;<br>    prev = mem[off - <span class="hljs-number">1</span>];              <span class="hljs-comment">/* footer: the previous block&#x27;s size */</span><br>    <span class="hljs-keyword">if</span> (mem[off - prev] == FREE) &#123;    <span class="hljs-comment">/* previous block starts at off - prev */</span><br>        total += prev;<br>        off -= prev;<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>Without that footer you would have to scan from the head of the heap to find the preceding block.</strong> One <code>free</code> turns from O(1) into O(n). That is the entire justification for boundary tags.</p>
+<h2 id="Four-releases-0-1-2-1-merges"><a href="#Four-releases-0-1-2-1-merges" class="headerlink" title="Four releases: 0, 1, 2, 1 merges"></a>Four releases: 0, 1, 2, 1 merges</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><code class="hljs clean">回收（b 夹在两块占用中间，先只还自己）：<br>  回收 [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>) → 合并 <span class="hljs-number">0</span> 次，变成 [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>)，共 <span class="hljs-number">6</span> 单位<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>). [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>)# [<span class="hljs-number">23</span>,<span class="hljs-number">30</span>)# [<span class="hljs-number">30</span>,<span class="hljs-number">40</span>).<br>  带:########......################..........<br><br>回收 d（后邻是空闲的 [<span class="hljs-number">30</span>,<span class="hljs-number">40</span>)，能并）：<br>  回收 [<span class="hljs-number">23</span>,<span class="hljs-number">30</span>) → 合并 <span class="hljs-number">1</span> 次，变成 [<span class="hljs-number">23</span>,<span class="hljs-number">40</span>)，共 <span class="hljs-number">17</span> 单位<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">14</span>). [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>)# [<span class="hljs-number">23</span>,<span class="hljs-number">40</span>).<br>  带:########......#########.................<br><br>回收 c（前后都是空闲，两边一起并）：<br>  回收 [<span class="hljs-number">14</span>,<span class="hljs-number">23</span>) → 合并 <span class="hljs-number">2</span> 次，变成 [<span class="hljs-number">8</span>,<span class="hljs-number">40</span>)，共 <span class="hljs-number">32</span> 单位<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>)# [<span class="hljs-number">8</span>,<span class="hljs-number">40</span>).<br>  带:########................................<br><br>回收 a（和 [<span class="hljs-number">8</span>,<span class="hljs-number">40</span>) 并成整块）：<br>  回收 [<span class="hljs-number">0</span>,<span class="hljs-number">8</span>) → 合并 <span class="hljs-number">1</span> 次，变成 [<span class="hljs-number">0</span>,<span class="hljs-number">40</span>)，共 <span class="hljs-number">40</span> 单位<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">40</span>).<br>  带:........................................<br></code></pre></td></tr></table></figure>
+
+<p>Here is which signpost each step reads:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Block freed</th>
+<th>Successor</th>
+<th>Predecessor (reads <code>mem[off-1]</code>)</th>
+<th>Merges</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>[8,14)</code> (b)</td>
+<td><code>[14,23)</code> c, allocated</td>
+<td><code>mem[7]=8</code> → <code>[0,8)</code> a, allocated</td>
+<td>0</td>
+<td><code>[8,14)</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>[23,30)</code> (d)</td>
+<td><code>[30,40)</code> free, size 10</td>
+<td><code>mem[22]=9</code> → <code>[14,23)</code> c, allocated</td>
+<td>1</td>
+<td><code>[23,40)</code> 17</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>[14,23)</code> (c)</td>
+<td><code>[23,40)</code> free, size 17</td>
+<td><code>mem[13]=6</code> → <code>[8,14)</code> free</td>
+<td>2</td>
+<td><code>[8,40)</code> 32</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>[0,8)</code> (a)</td>
+<td><code>[8,40)</code> free, size 32</td>
+<td>none (off &#x3D; 0)</td>
+<td>1</td>
+<td><code>[0,40)</code> 40</td>
+</tr>
+</tbody></table>
+<p>All four cases show up: step 1 has neighbours on both sides (0 merges), step 2 has only a free successor (1), step 3 has free neighbours on both sides (2), step 4 has only a free successor (1). Four merges in total.</p>
+<p><strong>Watch step 3: after two merges the start moved from 14 to 8 and the size grew from 9 to 32.</strong> When merging, <strong>save the original <code>off</code> and <code>size</code> first</strong> (the code keeps them in <code>orig</code> and <code>origsize</code>); otherwise you print nonsense like “freed [8,17)” — a mistake I made on my first try by pairing the merged <code>off</code> with the original <code>size</code>.</p>
+<p>Does the release order matter? I changed the order in a scratch copy (a first, then b, c, d): the per-step merge counts became 0, 1, 1, 2, but <strong>the total is still 4</strong> and the final state is again one free <code>[0,40)</code>. Order changes who merges with whom at which step, not where the heap ends up.</p>
+<h2 id="External-fragmentation-and-the-split-threshold"><a href="#External-fragmentation-and-the-split-threshold" class="headerlink" title="External fragmentation and the split threshold"></a>External fragmentation and the split threshold</h2><p>After the four allocations, the only free block is <code>[30,40)</code>, ten units. <strong>A request for 12 would fail now</strong>: scanning from the head reaches <code>[30,40)</code>, finds <code>tag == FREE</code> but <code>size = 10 &lt; 12</code>, and falls out of the loop printing 「分配 12 → 失败」. The <code>main</code> function does not actually issue that request; it only prints the conclusion as a remark. Ten free units, and a request for 12 cannot be served — one unit past what is free and fragmentation has already appeared.</p>
+<p>On the other hand, asking for 9 at this moment would <strong>hand out the whole block</strong>: <code>rest = 10 - 9 = 1</code>, below the threshold of 2, so nothing is split; <code>size</code> stays 10 and the internal waste is one cell. That is what the <code>rest &gt;= 2</code> threshold does.</p>
+<p>Why 2 and not 1? Draw the layout of a block. A valid block needs at least two cells, <code>[tag][size]</code>. When <code>rest == 2</code>, the new block is <code>[tag][size]</code> — the header’s size cell and the footer are the same cell (<code>mem[off+1]</code> is also <code>mem[off + 2 - 1]</code>), the value agrees with itself, and the block survives. When <code>rest == 1</code> there is only one cell: put the tag there and there is nowhere for the size, so a later <code>mem[off-1]</code> reads stale payload data and the chain breaks. <strong>“Is what is left enough for a block?” has to be answered by drawing the layout on paper before picking the threshold.</strong></p>
+<p>Following that reasoning exposes a missing guard in the program: <code>alloc</code> checks the leftover <code>rest</code> but never checks that <strong>the block being cut out</strong> is at least two cells. I inserted <code>alloc(1)</code> at the start of a scratch copy:</p>
+<figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs clean">测试 alloc(<span class="hljs-number">1</span>)：<br>  分配  <span class="hljs-number">1</span> → [<span class="hljs-number">0</span>,<span class="hljs-number">1</span>)，切下 <span class="hljs-number">39</span> 留给后面<br>  块: [<span class="hljs-number">0</span>,<span class="hljs-number">1</span>)# [<span class="hljs-number">1</span>,<span class="hljs-number">40</span>)#<br>  带:########################################<br></code></pre></td></tr></table></figure>
+
+<p>The returned range is <code>[0,1)</code> and the very next block is reported as <code>[1,40)</code> — header and tail overlap. Writing <code>mem[off+need-1] = need</code> (that is, <code>mem[0]</code>) overwrites the tag with the size value 1, then <code>mem[off] = USED</code> writes 1 over it again, and the block has nowhere to store its own size. All four allocations afterwards fail; the release phase takes the <code>-1</code> returned by failure as an offset and reads <code>mem[off+1]</code> out of bounds, and a normal build dies with SIGBUS. The fix is one line at the top of <code>alloc</code>: <code>if (need &lt; 2) return -1;</code>.</p>
+<h2 id="The-boundary-tag-ledger-three-cells-per-block"><a href="#The-boundary-tag-ledger-three-cells-per-block" class="headerlink" title="The boundary-tag ledger: three cells per block"></a>The boundary-tag ledger: three cells per block</h2><p>Two header cells plus one footer cell make a fixed overhead of three cells per block (one cell is one <code>int</code> here, four bytes, so 12 bytes per block). The payload of an allocated block is <code>size - 3</code> cells:</p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>size</th>
+<th>header + footer</th>
+<th>usable payload</th>
+<th>overhead rate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>[0,8)</code></td>
+<td>8</td>
+<td>3</td>
+<td>5</td>
+<td>37.5%</td>
+</tr>
+<tr>
+<td><code>[8,14)</code></td>
+<td>6</td>
+<td>3</td>
+<td>3</td>
+<td>50.0%</td>
+</tr>
+<tr>
+<td><code>[14,23)</code></td>
+<td>9</td>
+<td>3</td>
+<td>6</td>
+<td>33.3%</td>
+</tr>
+<tr>
+<td><code>[23,30)</code></td>
+<td>7</td>
+<td>3</td>
+<td>4</td>
+<td>42.9%</td>
+</tr>
+<tr>
+<td>Total</td>
+<td>30</td>
+<td>12</td>
+<td>18</td>
+<td>40.0%</td>
+</tr>
+</tbody></table>
+<p>Note that <code>alloc(n)</code>‘s n is the <strong>block’s total cell count</strong>, header and tail included; the payload is only <code>n-3</code>. The smaller the block, the heavier the three-cell tax — a six-cell block spends half its space on metadata, which is the Achilles heel of boundary tags for small blocks.</p>
+<p><img src="/images/c-ds/boundary-tag-method/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: a two-cell header, a one-cell footer, and four-way coalescing"></p>
+<p><img src="/images/c-ds/boundary-tag-method/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: merge counts and the free-block landscape across four releases"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Boundary tags are redundancy bought to get O(1).</strong> One extra cell per block buys a free that never scans. <strong>The smaller the block, the bigger the share that cell takes</strong> — a six-cell block with three cells of metadata is half overhead. Real allocators therefore keep the footer only for large blocks; small blocks get their metadata elsewhere (a bitmap) or share one.</p>
+<p><strong>2. Packing <code>tag</code> and <code>size</code> into one word is a standard trick.</strong> On a 64-bit system the size rarely exceeds <code>2^48</code>, leaving low bits free for the tag (0 free, 1 allocated, 2 for a heap-end sentinel). <strong>glibc’s <code>malloc_chunk</code> does exactly this: the low three bits of <code>size</code> are flag bits.</strong> I keep tag and size as two separate ints because it prints more clearly, at the cost of one extra cell per block.</p>
+<p><strong>3. First fit, best fit, worst fit — there is no outright winner.</strong> First fit is fast but piles fragments up at low addresses; best fit wastes least per allocation but scans the whole list each time; worst fit chops the big blocks and exhausts them sooner. <strong>In practice first fit with boundary-tag coalescing is usually the best balance</strong>, which is why most allocators pick it.</p>
+<p><strong>4. Merge order (successor first, then predecessor) affects how pointers are updated.</strong> I handle the successor first, accumulating <code>total</code>, then handle the predecessor and move <code>off</code>. <strong>If you reverse that, <code>off</code> changes before the successor is located, so the position <code>off+size</code> has to be recomputed.</strong> I tried a different release order: freeing from the low end first means each later release may trigger a chain of backward merges, so per-step merge counts differ, while the total stays the same. That “which one to update first” problem shows up everywhere in linked-list insertion and deletion.</p>
+<p><strong>5. Compare this with the buddy system in 8.2.</strong> Buddy system: block sizes must be powers of two, only same-size buddies merge, the merge rule is simple but wasteful. Boundary tags: any block size, merge with physical neighbours, much better space utilisation, but a more tangled merge procedure and three cells of metadata per block. Which one wins depends on whether your workload is many small blocks or fewer large ones.</p>
+<p><strong>6. Derive the split threshold and the entry validation on paper.</strong> <code>rest &gt;= 2</code> follows from the <code>[tag][size][data][footer]</code> layout, it was not guessed. And the <code>alloc(1)</code> hole found along the way is a reminder that once you know the lower bound, you still have to reject invalid requests at the door.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook uses a <code>WORD</code> structure (<code>tag</code> + <code>size</code> + pointers linking the free list); I use an int array with indices, dropping the list pointers but keeping the full semantics</li>
+<li>The textbook hangs free blocks on an available-space list; I scan linearly because the heap is only 40 cells</li>
+<li>The textbook gives no “how many merges did free do” statistic; I count merges (four releases: 0, 1, 2, 1, total 4)</li>
+<li>The textbook puts <code>tag</code> in low bits of <code>size</code>; I split them into two ints for readable printing</li>
+<li>Added the actual <code>mem[0..39]</code> snapshot, the three-cell overhead table (40% overall), the layout derivation of <code>rest &gt;= 2</code>, and the scratch-copy test showing <code>alloc(1)</code> corrupts the block layout (the published program is unchanged)</li>
+<li>Tried an alternative release order to show that order changes per-step merge counts (0&#x2F;1&#x2F;1&#x2F;2) but changes neither the total nor the final state</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/dynamic-storage-management/" class="print-no-link">#dynamic storage management</a>
+      
+        <a href="/tags/boundary-tag/" class="print-no-link">#boundary tag</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>8.3 Boundary tags: the size at the tail of a block is the only signpost on free</div>
+      <div>https://sbti.love/boundary-tag-method/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 18, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/static-search-table/" title="9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/dynamic-storage-management/" title="8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together">
+                        <span class="hidden-mobile">8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/boundary-tag-method/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/boundary-tag-method/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

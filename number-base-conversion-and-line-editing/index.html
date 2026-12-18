@@ -1,0 +1,1014 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 3.2 crowds five examples into one section: base conversion, bracket matching, line editing, mazes, and expression evaluation. Bracket matching and mazes got their own posts, so this one takes">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits">
+<meta property="og:url" content="https://sbti.love/number-base-conversion-and-line-editing/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 3.2 crowds five examples into one section: base conversion, bracket matching, line editing, mazes, and expression evaluation. Bracket matching and mazes got their own posts, so this one takes">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/number-base-conversion-and-line-editing/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/number-base-conversion-and-line-editing/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-12T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.021Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="base conversion">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="line editing">
+<meta property="article:tag" content="stack">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/number-base-conversion-and-line-editing/01-terminal-code.png">
+  
+  
+  
+  <title>3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/number-base-conversion-and-line-editing/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/number-base-conversion-and-line-editing/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/number-base-conversion-and-line-editing/"><link rel="canonical" href="https://sbti.love/number-base-conversion-and-line-editing/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 06:40" pubdate>
+          December 12, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          51 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 3.2 crowds five examples into one section: base conversion, bracket matching, line editing, mazes, and expression evaluation. Bracket matching and mazes got their own posts, so this one takes the two smallest — <strong>small enough to skip, and yet the two purest answers to “why does a stack exist at all”.</strong></p>
+<figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs clean">== <span class="hljs-number">3.2</span><span class="hljs-number">.1</span> Base conversion (the stack: remainders come out backwards, hence a stack) ==<br>  <span class="hljs-number">1348</span> -&gt; octal:     <span class="hljs-number">2504</span><br>  <span class="hljs-number">1348</span> -&gt; binary:    <span class="hljs-number">10101000100</span> (<span class="hljs-number">11</span> digits)<br>  <span class="hljs-number">1348</span> -&gt; hex:       <span class="hljs-number">544</span><br>  <span class="hljs-number">255</span>  -&gt; base <span class="hljs-number">36</span>:   <span class="hljs-number">73</span><br>  <span class="hljs-number">-97</span>  -&gt; base <span class="hljs-number">4</span>:    <span class="hljs-number">-1201</span><br><br>== <span class="hljs-number">3.2</span><span class="hljs-number">.3</span> Line editing (# backspace, @ kill line, both are stack <span class="hljs-string">&quot;undo&quot;</span>) ==<br>  input whli##ilr#e(s#*s)        -&gt; while(*s)     (# <span class="hljs-number">4</span> times, @ <span class="hljs-number">0</span>, <span class="hljs-number">9</span> effective chars)<br>  input outcha@putchar(*s=#++)   -&gt; putchar(*s++) (# <span class="hljs-number">1</span> time,  @ <span class="hljs-number">1</span>, <span class="hljs-number">13</span> effective chars)<br>  input abc##de#f#g              -&gt; adg           (# <span class="hljs-number">4</span> times, @ <span class="hljs-number">0</span>, <span class="hljs-number">3</span> effective chars)<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/number-base-conversion-and-line-editing/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: modulo-push conversion plus the backspace stack"></p>
+<h2 id="Base-conversion-why-a-stack-is-unavoidable"><a href="#Base-conversion-why-a-stack-is-unavoidable" class="headerlink" title="Base conversion: why a stack is unavoidable"></a>Base conversion: why a stack is unavoidable</h2><p>Everyone can write decimal to octal by hand: <code>1348 % 8 = 4</code>, <code>168 % 8 = 0</code>, <code>21 % 8 = 5</code>, <code>2 % 8 = 2</code>, <code>0</code>. <strong>The remainders come out as 4, 0, 5, 2, but the answer reads 2504 — the order is reversed.</strong></p>
+<p>That is the stack’s only job here: <strong>flip the order of production.</strong> No searching, no matching, just a pure reversal buffer. The simplest possible form of a stack.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">convert</span><span class="hljs-params">(<span class="hljs-type">long</span> n, <span class="hljs-type">int</span> base, <span class="hljs-type">char</span> *out)</span> &#123;<br>    SqStack s; <span class="hljs-type">int</span> neg = <span class="hljs-number">0</span>, i = <span class="hljs-number">0</span>; <span class="hljs-type">long</span> m = n;<br>    init(&amp;s);<br>    <span class="hljs-keyword">if</span> (n &lt; <span class="hljs-number">0</span>) &#123; neg = <span class="hljs-number">1</span>; m = -n; &#125;<br>    <span class="hljs-keyword">if</span> (m == <span class="hljs-number">0</span>) push(&amp;s, <span class="hljs-number">0</span>);                 <span class="hljs-comment">/* 0 must push one zero, or the output is empty */</span><br>    <span class="hljs-keyword">while</span> (m &gt; <span class="hljs-number">0</span>) &#123; push(&amp;s, (<span class="hljs-type">int</span>)(m % base)); m /= base; &#125;<br>    <span class="hljs-keyword">if</span> (neg) out[i++] = <span class="hljs-string">&#x27;-&#x27;</span>;<br>    <span class="hljs-keyword">while</span> (s.top &gt; <span class="hljs-number">0</span>) out[i++] = DIGITS[pop(&amp;s)];<br>    out[i] = <span class="hljs-string">&#x27;\0&#x27;</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Three details worth remembering:</p>
+<ol>
+<li><strong><code>m == 0</code> needs its own branch.</strong> Without it, <code>while (m &gt; 0)</code> never executes and the output is an empty string. Input 0, output “”. It is the archetypal boundary bug, and it survives testing because nobody thinks to test zero.</li>
+<li><strong>Write the sign first, then drain the stack.</strong> <code>-97</code> in base 4 is <code>-1201</code> with the minus on the far left, so it cannot be appended inside the loop. This is also why the fixed pattern is “take the absolute value, remember the sign”: C’s <code>%</code> returns a negative remainder for negative operands (<code>-97 % 4 = -1</code>), so pushing directly yields a negative “digit” and <code>DIGITS[-1]</code> is an out-of-bounds read.</li>
+<li><strong><code>DIGITS</code> covers bases 2 through 36.</strong> The textbook stops at octal; I generalised to base 36, verified by <code>255 -&gt; 73</code> since 7×36 + 3 &#x3D; 255.</li>
+</ol>
+<p><code>1348</code> in binary is 11 digits, so a 64-slot <code>int</code> stack covers anything up to 2^64 — <strong>the depth is the digit count, it cannot overflow.</strong> That is safer than the recursive form: <code>conversion(n/8)</code> burns one call frame per digit, eleven frames for a 32-bit value, and with 64-bit values plus a few layers of business logic the call stack gets tight. <strong>When a recursion can become a loop, make it a loop — not for style, but to avoid stacking ten frames on top of someone else’s stack.</strong></p>
+<h2 id="Line-editing-is-pop-is-clear"><a href="#Line-editing-is-pop-is-clear" class="headerlink" title="Line editing: # is pop, @ is clear"></a>Line editing: <code>#</code> is pop, <code>@</code> is clear</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; src[i]; i++) &#123;<br>    <span class="hljs-keyword">if</span> (src[i] == <span class="hljs-string">&#x27;#&#x27;</span>) &#123; (*bs)++; <span class="hljs-keyword">if</span> (n &gt; <span class="hljs-number">0</span>) n--; &#125;      <span class="hljs-comment">/* backspace: drop the previous character */</span><br>    <span class="hljs-keyword">else</span> <span class="hljs-keyword">if</span> (src[i] == <span class="hljs-string">&#x27;@&#x27;</span>) &#123; (*at)++; n = <span class="hljs-number">0</span>; &#125;          <span class="hljs-comment">/* kill line: empty the buffer */</span><br>    <span class="hljs-keyword">else</span> dst[n++] = src[i];<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>A character array plus a top index <code>n</code> does the job, and <strong>nothing is actually popped — <code>n</code> just decrements</strong>, because the discarded character is never read back and will be overwritten anyway. Small trick, worth knowing: <strong>if the popped value is unused, do not pop it, move the index.</strong></p>
+<p>Checking the three cases:</p>
+<ul>
+<li><code>whli##ilr#e(s#*s)</code>: <code>whli</code> loses two characters to the <code>#</code>s, giving <code>wh</code>; then <code>ilr</code> minus one gives <code>whil</code>; <code>e</code> makes <code>while</code>; <code>(s</code> loses <code>s</code> to another <code>#</code>; <code>*s)</code> completes it → <code>while(*s)</code>. <strong>The most ordinary line in all of C.</strong></li>
+<li><code>outcha@putchar(*s=#++)</code>: <code>outcha</code> is wiped by <code>@</code>, then <code>putchar(*s=</code>, then <code>#</code> deletes the <code>=</code>, then <code>++)</code> → <code>putchar(*s++)</code>. <strong>The textbook picks these because they look like someone actually typing code</strong>, which makes the effect obvious at a glance.</li>
+<li><code>abc##de#f#g</code>: <code>abc</code> loses two, leaving <code>a</code>; <code>de</code> gives <code>ade</code>; <code>#</code> gives <code>ad</code>; <code>f</code> gives <code>adf</code>; <code>#</code> gives <code>ad</code>; <code>g</code> gives <code>adg</code>.</li>
+</ul>
+<p><strong>The easiest thing to break is backspace on an empty line.</strong> Write <code>n--</code> without the <code>n &gt; 0</code> guard and a leading <code>#</code> drives <code>n</code> to -1, after which <code>dst[n++]</code> writes to <code>dst[-1]</code> and tramples the stack. <strong>With the guard, backspace on an empty line is harmless — which is exactly why every editor refuses to delete past the start of the line.</strong></p>
+<p>Taken together, the three cases are a complete model of “describe editing as a stream of characters”: <code>#</code> and <code>@</code> are instructions, <code>dst</code> is the document state, and the loop is a tiny interpreter.</p>
+<p><img src="/images/c-ds/number-base-conversion-and-line-editing/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: 1348 to 2504, whli##ilr#e(s#*s) to while(*s)"></p>
+<h2 id="One-at-the-bottom-one-at-the-top"><a href="#One-at-the-bottom-one-at-the-top" class="headerlink" title="One at the bottom, one at the top"></a>One at the bottom, one at the top</h2><p>Put the two examples side by side and you get two directions of stack use:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Base conversion</th>
+<th>Line editing</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where the top is</td>
+<td>least significant digit (computed last)</td>
+<td>most recently typed character</td>
+</tr>
+<tr>
+<td>When popping</td>
+<td>once, after all computation</td>
+<td>continuously, while typing</td>
+</tr>
+<tr>
+<td>What the popped value is for</td>
+<td>output (the value is wanted)</td>
+<td>discard (the value is not)</td>
+</tr>
+<tr>
+<td>Depth</td>
+<td>digit count, predictable</td>
+<td>line length, bounded</td>
+</tr>
+</tbody></table>
+<p><strong>The first is deferred output; the second is in-place undo.</strong> One must genuinely pop because the value gets printed; the other can just move a pointer because the value is thrown away. That single difference decides whether you need a real stack or an array and an index.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. A stack’s value is not storage, it is reversal.</strong> Base conversion, postfix expressions, function return addresses, browser back — all are cases where production order and consumption order are opposite. <strong>To decide whether you need a stack, ask whether later results must be handled first.</strong></p>
+<p><strong>2. Line editing is the canonical “stack without pushes”.</strong> No explicit push or pop, just an index moving. <strong>This implicit stack is faster than calling push&#x2F;pop but much harder to read</strong> — in team code, wrap it in a <code>Stack</code> anyway, because in six months nobody remembers whether <code>n</code> is a length or a top.</p>
+<p><strong>3. <code>#</code> and <code>@</code> are the line-editing language of ed and sed.</strong> After this section you can see why <code>sed</code>‘s <code>d</code> (delete line) and <code>s/x/y/</code> (substitute) are shaped the way they are — <strong>they describe edits as a character stream rather than modifying a file directly.</strong></p>
+<p><strong>4. Base conversion’s depth equals the digit count, so it is bounded.</strong> Use an array stack, not a linked one; <code>MAXS = 64</code> covers a 64-bit integer. <strong>Any recursion or stack with a predictable depth gets an array.</strong> A <code>malloc</code> per operation is pure waste in a hot loop this small.</p>
+<p><strong>5. Handle the sign separately; never trust the sign of <code>%</code>.</strong> C’s <code>%</code> returns a negative remainder for negative operands (<code>-97 % 4 = -1</code>), so pushing directly produces a negative “digit” and <code>DIGITS[-1]</code> reads out of bounds. <strong>Absolute value first, remember the sign — that is the fixed pattern.</strong></p>
+<p><strong>6. Zero is the input everyone forgets.</strong> <code>while (m &gt; 0)</code> never runs at <code>m = 0</code> and the output is empty. <strong>Test zero, the empty string, and the single element separately.</strong> None of them occur in “normal use”, which is why they are always found in production.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>Section 3.2.1 stops at decimal to octal; I extended it to bases 2 through 36 and added negative numbers</li>
+<li>The textbook’s <code>conversion</code> uses <code>InitStack</code>&#x2F;<code>Push</code>&#x2F;<code>Pop</code>; I folded them into one struct to keep the listing short</li>
+<li>Section 3.2.3’s <code>LineEdit</code> processes one character at a time; mine processes a whole line and counts <code>#</code> and <code>@</code></li>
+<li>The third example, <code>abc##de#f#g</code>, is mine, added specifically to show consecutive backspaces</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/stack/" class="print-no-link">#stack</a>
+      
+        <a href="/tags/base-conversion/" class="print-no-link">#base conversion</a>
+      
+        <a href="/tags/line-editing/" class="print-no-link">#line editing</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits</div>
+      <div>https://sbti.love/number-base-conversion-and-line-editing/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 12, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/string-representation/" title="4.1 / 4.2 String representation: the length byte says 14, strlen says 15">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">4.1 / 4.2 String representation: the length byte says 14, strlen says 15</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/maze-and-expression-evaluation/" title="3.2.4–3.2.5 Two stack applications: a maze solved in 15 backtracking steps, and why 3+4*2 is 11">
+                        <span class="hidden-mobile">3.2.4–3.2.5 Two stack applications: a maze solved in 15 backtracking steps, and why 3+4*2 is 11</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/number-base-conversion-and-line-editing/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/number-base-conversion-and-line-editing/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

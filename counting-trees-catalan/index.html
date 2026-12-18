@@ -1,0 +1,1018 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 6.8 closes the tree chapter and answers exactly one question: how many distinct shapes can a binary tree with n nodes take? The answer is the n-th Catalan number: C_n &#x3D; Σ(i&#x3D;0..n-1) C_i · C_{n-">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last">
+<meta property="og:url" content="https://sbti.love/counting-trees-catalan/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 6.8 closes the tree chapter and answers exactly one question: how many distinct shapes can a binary tree with n nodes take? The answer is the n-th Catalan number: C_n &#x3D; Σ(i&#x3D;0..n-1) C_i · C_{n-">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/counting-trees-catalan/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/counting-trees-catalan/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-17T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="Catalan numbers">
+<meta property="article:tag" content="binary trees">
+<meta property="article:tag" content="counting">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/counting-trees-catalan/01-terminal-code.png">
+  
+  
+  
+  <title>6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/counting-trees-catalan/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/counting-trees-catalan/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/counting-trees-catalan/"><link rel="canonical" href="https://sbti.love/counting-trees-catalan/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-17 06:40" pubdate>
+          December 17, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          58 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 6.8 closes the tree chapter and answers exactly one question: <strong>how many distinct shapes can a binary tree with n nodes take?</strong> The answer is the n-th Catalan number:</p>
+<p><code>C_n = Σ(i=0..n-1) C_i · C_{n-1-i} = C(2n, n) / (n + 1)</code></p>
+<p>The textbook spends half a page on the formula, but the word “shape” stays fuzzy until you print the shapes out. I wrote an enumerator that dumps every shape of a 4-node binary tree as a parenthesised string, and only then did the count make sense: a shape says nothing about stored values, only which child is the left one and which is the right one.</p>
+<h2 id="Recurrence-and-closed-form-must-agree-first"><a href="#Recurrence-and-closed-form-must-agree-first" class="headerlink" title="Recurrence and closed form must agree first"></a>Recurrence and closed form must agree first</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs dns">递推 C<span class="hljs-punctuation">(</span>n<span class="hljs-punctuation">)</span> = Σ C<span class="hljs-punctuation">(</span>i<span class="hljs-punctuation">)</span>·C<span class="hljs-punctuation">(</span>n-<span class="hljs-number">1</span>-i<span class="hljs-punctuation">)</span>：<br>  <span class="hljs-number">1</span> <span class="hljs-number">1</span> <span class="hljs-number">2</span> <span class="hljs-number">5</span> <span class="hljs-number">14</span> <span class="hljs-number">42</span> <span class="hljs-number">132</span> <span class="hljs-number">429</span> <span class="hljs-number">1430</span><br><br>公式 C<span class="hljs-punctuation">(</span><span class="hljs-number">2</span>n,n<span class="hljs-punctuation">)</span>/<span class="hljs-punctuation">(</span>n+<span class="hljs-number">1</span><span class="hljs-punctuation">)</span>：n=<span class="hljs-number">4</span> → <span class="hljs-number">70</span>/<span class="hljs-number">5</span> = <span class="hljs-number">14</span><br></code></pre></td></tr></table></figure>
+
+<p>Four nodes give 14 shapes, five give 42, six give 132. The array is declared <code>cat[13]</code>, though the loop only goes to n &#x3D; 8 (1430); slots 0..12 are all there, and C_10 &#x3D; 16796 and C_12 &#x3D; 208012 both fit in a long. Nobody would print two hundred thousand lines to a terminal anyway.</p>
+<p>The recurrence is easy to picture: the root takes one node, and the remaining n−1 nodes go to the left and right subtrees. Let the left take i nodes and the right take n−1−i; i runs from 0 to n−1, giving n ways to split. For each split the number of shapes is the product of the two subtree counts, and the sum is the total. <strong>Note that i starts at 0</strong> — the left subtree may hold zero nodes, meaning “right child only”. That sounds obvious, and it is exactly where my first attempt went wrong.</p>
+<p>For the closed form <code>C(2n,n)/(n+1)</code>: at n &#x3D; 4, <code>C(8,4) = 70</code>, and 70 &#x2F; 5 &#x3D; 14. The helper <code>binom</code> computes it iteratively as <code>r = r*(n-k+i)/i</code>. After step i the running value is exactly <code>C(n-k+i, i)</code>, so the division is exact at every step and there is no risk of overflow or lost precision from multiplying everything first. At n &#x3D; 12, <code>C(24,12) = 2704156</code>, divided by 13 gives 208012 — comfortably inside a long.</p>
+<h2 id="Enumeration-what-the-14-shapes-look-like"><a href="#Enumeration-what-the-14-shapes-look-like" class="headerlink" title="Enumeration: what the 14 shapes look like"></a>Enumeration: what the 14 shapes look like</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><code class="hljs dns">枚举 <span class="hljs-number">4</span> 个结点的全部 <span class="hljs-number">14</span> 种形态（* 是叶子，空括号代表空子树）：<br>  <span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>*,*<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span>,*<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span>,*<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>,<span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>*,*<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>,*<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><br>  <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>*,<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span>,<span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>The notation is <code>(left,right)</code>: <code>*</code> is a leaf and an empty string is an empty subtree. So a line beginning with <code>(,</code> has no left child, and a line ending in <code>,)</code> has no right child. The loop runs <code>L</code> from 0 up to <code>n-1</code>, so <strong>shapes with an empty left subtree come first and the largest left subtree comes last</strong>:</p>
+<ul>
+<li>Line 1, <code>(,(,(,*)))</code>: the root has no left child, its right child has no left child, and so on — a <strong>pure right chain</strong></li>
+<li>The last line, <code>(((*,),),)</code>: every node has only a left child — a <strong>pure left chain</strong></li>
+<li>The twelve in between are the mixed shapes</li>
+</ul>
+<p>(I had the two lines swapped in my first draft of these notes. Splitting the strings on <code>(left,right)</code> one bracket at a time settled it: the comma comes first only when the left side is empty.)</p>
+<p>Sorting the 14 shapes by structure turns up more than the bare count:</p>
+<ul>
+<li><strong>Leaf count</strong>: 8 shapes have one leaf, 6 have two. One leaf means all three internal nodes have exactly one child, and each node independently chooses left or right, so <code>2³ = 8</code> — the two pure chains are just two of those eight. Two leaves matches the identity <code>n0 = n2 + 1</code> from 6.2: with n &#x3D; 4, <code>n0 = 2, n2 = 1, n1 = 1</code>. Place the single binary node in one of the three internal positions and hang the single-child node off it — six ways.</li>
+<li><strong>Height</strong>: 6 shapes have height 3 and 8 have height 4. The minimum height for four nodes is 3 (<code>2²-1 = 3 &lt; 4 ≤ 2³-1 = 7</code>), and six shapes reach it, including the balanced “full left, single right” arrangement. The same tally for n &#x3D; 3 is one shape of height 2 and four of height 3; for n &#x3D; 5 it is 6 &#x2F; 20 &#x2F; 16 at heights 3 &#x2F; 4 &#x2F; 5.</li>
+<li><strong>Empty slots</strong>: each <code>*</code> really stands for two empty child slots. Rewrite every leaf as <code>(,)</code> and each shape has exactly <code>n + 1 = 5</code> empty slots (8 child slots minus 3 edges) — the string version of the statement from 6.2 that a binary linked tree with n nodes has n + 1 null pointers.</li>
+</ul>
+<p>That is what “shape” means: <strong>nothing about stored values, only who is the left child and who is the right child.</strong> It is also why the claim in 6.3 holds — preorder plus inorder uniquely determines a binary tree, because preorder pins the root and inorder splits left from right, and together they nail down one shape.</p>
+<p><img src="/images/c-ds/counting-trees-catalan/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: string-concatenation enumeration"></p>
+<p><img src="/images/c-ds/counting-trees-catalan/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: all 14 shapes printed and checked against the recurrence"></p>
+<h2 id="The-batch-I-dropped-14-shapes-become-9"><a href="#The-batch-I-dropped-14-shapes-become-9" class="headerlink" title="The batch I dropped: 14 shapes become 9"></a>The batch I dropped: 14 shapes become 9</h2><p>In the first version the loop insisted on a non-empty left subtree:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n - <span class="hljs-number">1</span>; i++) &#123;      <span class="hljs-comment">/* 左边 i+1 个，右边 n-1-i 个 */</span><br></code></pre></td></tr></table></figure>
+
+<p>Nothing looks wrong with that line, yet the output disagreed with the recurrence: only 9 shapes came out, five short of 14.</p>
+<p>Those five are exactly the lines starting with <code>(,</code> — an empty left subtree over a right subtree of three nodes, which gives <code>C_3 = 5</code> shapes. The arithmetic confirms it: left subtree non-empty &#x3D; total − left subtree empty &#x3D; <code>C_4 − C_3 = 14 − 5 = 9</code>. (Allowing only an empty left subtree would give exactly the 5, which is where the “14 becomes 5” mix-up comes from. The correct statement is “14 becomes 9, and the missing 5 all have an empty left subtree”.)</p>
+<p>Fix: let <code>L</code> run from 0 to n−1, size the right subtree as n−1−L, and handle <code>n == 0</code> (emit the empty string) and <code>n == 1</code> (emit <code>*</code>) explicitly. Then all 14 show up.</p>
+<p>The mistake is a common one: in recursive counting, <strong>“empty” is a boundary that has to be spelled out</strong>. Omit it and the count quietly shrinks — by 5 at n &#x3D; 4, and by 14 at n &#x3D; 5 (leaving <code>C_5 − C_4 = 42 − 14 = 28</code>). The check is trivial: the enumerator’s total must equal the recurrence’s total; if it does not, look at the base cases first.</p>
+<h2 id="A-trap-hiding-in-the-output-buffer"><a href="#A-trap-hiding-in-the-output-buffer" class="headerlink" title="A trap hiding in the output buffer"></a>A trap hiding in the output buffer</h2><p>The enumerator collects shapes into <code>char out[64][96]</code>, capped at 64 entries. n &#x3D; 4 fits in 14, and n &#x3D; 5 (42 shapes, each under 20 characters, well inside 96) still fits — but n &#x3D; 6 has 132 shapes, and <code>collect</code> would write into <code>out[64..131]</code>, stomping on whatever else lives on the stack. The program only calls it with n &#x3D; 4, so the bug never fires; change one digit to 6 and it will.</p>
+<p>Two ways out: size the array from <code>C_n</code> (allocate dynamically), or skip the array entirely and invoke a callback for each shape as it is produced. <strong>In a recursive enumerator the part that bites is not the recurrence but the exponential growth of the output</strong> — the Catalan numbers roughly quadruple per added node, so bumping n by 2 takes the size from 14 to 132.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p>The Catalan numbers show up in data structures with almost embarrassing frequency, and always for the same reason: <strong>they count ways to pair n elements under a binary structure.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>At n &#x3D; 4</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Shapes of a binary tree with n nodes</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Valid pop sequences for n pushes</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Balanced pairings of n pairs of parentheses</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Ways to parenthesise a product of n + 1 numbers</td>
+<td>14</td>
+</tr>
+</tbody></table>
+<p>They are the same object: a push is an opening bracket, a pop is a closing bracket, and a pop can never outnumber the pushes so far — the same rule as “no prefix has more closing brackets than opening ones”. I also brute-forced all permutations for n &#x3D; 1..5 through a stack simulator, and the valid pop-sequence counts came out <code>1, 2, 5, 14, 42</code>, matching the enumerator row for row.</p>
+<p>Three things worth keeping:</p>
+<ol>
+<li><strong>In any counting recurrence, ask whether “empty” counts.</strong> Binary trees, forests, empty strings, empty stacks — any recursively defined family starts with <code>f(0) = 1</code>.</li>
+<li><strong>Reconcile the enumerator against the closed form.</strong> <code>C(2n,n)/(n+1)</code> is a ready-made checksum; if your count misses it, a boundary condition is almost always the reason.</li>
+<li><strong>When a counting problem smells like Catalan, check that first</strong> rather than deriving a recurrence on the spot. The flip side: if your derivation lands below the Catalan number, check for a missing empty case before anything else.</li>
+</ol>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook builds toward the count via “similar” and “equivalent” binary trees and then gives the binomial closed form; I went straight to recurrence plus enumeration and turned the abstract definition into visible strings</li>
+<li>There is no enumerator in the textbook (printing was not practical then); the <code>(left,right)</code> notation is mine, added so the eye can compare shapes</li>
+<li>The textbook stops at the total C_n; I added breakdowns by leaf count and height, plus the <code>out[64]</code> capacity hazard</li>
+<li>The enumeration stops at n &#x3D; 4 because n &#x3D; 5 already takes 42 lines, n &#x3D; 6 takes 132, and n &#x3D; 12 takes 208012</li>
+<li>I corrected my own first draft, which swapped the pure left and pure right chains: the loop starts at L &#x3D; 0, so the right chain comes first</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/binary-trees/" class="print-no-link">#binary trees</a>
+      
+        <a href="/tags/Catalan-numbers/" class="print-no-link">#Catalan numbers</a>
+      
+        <a href="/tags/counting/" class="print-no-link">#counting</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last</div>
+      <div>https://sbti.love/counting-trees-catalan/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 17, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/topological-sort-and-critical-path/" title="7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/graph-storage-structures/" title="7.2 Graph storage: a 36-cell matrix is 144 bytes; 16 arc nodes plus 6 heads come to 352">
+                        <span class="hidden-mobile">7.2 Graph storage: a 36-cell matrix is 144 bytes; 16 arc nodes plus 6 heads come to 352</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/counting-trees-catalan/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/counting-trees-catalan/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

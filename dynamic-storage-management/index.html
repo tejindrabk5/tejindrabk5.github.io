@@ -1,0 +1,1063 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Chapter 8 is the least data-structure-looking chapter in the book: no linked lists, no trees, just how a heap gets carved up, returned, and stitched back together. I used to think I could skip it unti">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together">
+<meta property="og:url" content="https://sbti.love/dynamic-storage-management/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Chapter 8 is the least data-structure-looking chapter in the book: no linked lists, no trees, just how a heap gets carved up, returned, and stitched back together. I used to think I could skip it unti">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/dynamic-storage-management/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/dynamic-storage-management/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-18T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="buddy system">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="dynamic storage management">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/dynamic-storage-management/01-terminal-code.png">
+  
+  
+  
+  <title>8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/dynamic-storage-management/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/dynamic-storage-management/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/dynamic-storage-management/"><link rel="canonical" href="https://sbti.love/dynamic-storage-management/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-18 06:40" pubdate>
+          December 18, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.4k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          70 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Chapter 8 is the least data-structure-looking chapter in the book: no linked lists, no trees, just how a heap gets carved up, returned, and stitched back together.</p>
+<p>I used to think I could skip it until I wrote a small buddy-system simulator and realised that what <code>malloc</code> does for small objects is basically this chapter in production clothing. The program here uses a heap of only 64 “units” and still manages to show internal fragmentation, external fragmentation, buddy coalescing, and a cascade merge.</p>
+<h2 id="What-the-program-does"><a href="#What-the-program-does" class="headerlink" title="What the program does"></a>What the program does</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs clean">堆大小 <span class="hljs-number">64</span> 单位，. 空闲 # 占用<br>初始：<br>  |................................................................|<br><br>分配：<br>  申请  <span class="hljs-number">5</span> 单位 → 向上取整  <span class="hljs-number">8</span>，落在 [ <span class="hljs-number">0</span>,  <span class="hljs-number">8</span>)<br>  |########........................................................|<br>  申请 <span class="hljs-number">10</span> 单位 → 向上取整 <span class="hljs-number">16</span>，落在 [<span class="hljs-number">16</span>, <span class="hljs-number">32</span>)<br>  |########........################................................|<br>  申请 <span class="hljs-number">20</span> 单位 → 向上取整 <span class="hljs-number">32</span>，落在 [<span class="hljs-number">32</span>, <span class="hljs-number">64</span>)<br>  |########........################################################|<br>  申请  <span class="hljs-number">3</span> 单位 → 向上取整  <span class="hljs-number">4</span>，落在 [ <span class="hljs-number">8</span>, <span class="hljs-number">12</span>)<br>  |############....################################################|<br>  申请 <span class="hljs-number">12</span> 单位失败（没有连续空间）<br></code></pre></td></tr></table></figure>
+
+<p><code>used[64]</code> is a byte array standing for the entire heap, 0 free and 1 allocated. <code>alloc(n)</code> first rounds n up to a power of two — <strong>the core constraint of a buddy system</strong>: block sizes are always <code>2^k</code>, and addresses are aligned to <code>2^k</code> — then scans from low to high for the first aligned, completely free span.</p>
+<p>Put the four requests on a ledger:</p>
+<table>
+<thead>
+<tr>
+<th>Request</th>
+<th>Rounded up</th>
+<th>Placement</th>
+<th>Internal waste (taken − asked)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>8</td>
+<td><code>[0, 8)</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>10</td>
+<td>16</td>
+<td><code>[16, 32)</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>20</td>
+<td>32</td>
+<td><code>[32, 64)</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td><code>[8, 12)</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>Total</td>
+<td><strong>60</strong></td>
+<td></td>
+<td><strong>22</strong></td>
+</tr>
+</tbody></table>
+<p>The caller asked for <code>5+10+20+3 = 38</code> units; the <code>#</code> cells cover <code>8+16+32+4 = 60</code>. That is 22 units of internal fragmentation, <code>22/60 = 36.7%</code> of everything allocated. <strong>Internal fragmentation is the price the buddy system quotes up front</strong>: request 5 and you get 8, request 20 and you get 32.</p>
+<p>Two numbers in my first draft of these notes were wrong, and I only caught them by counting the program’s own output cell by cell. The draft said “after four requests, <code>#</code> occupies 52 units” and “the remaining free space is <code>[8,12)</code> and <code>[12,16)</code>, four units each, eight in total”. Neither holds. The final bar has 12 <code>#</code>, 4 <code>.</code>, 48 <code>#</code>: 60 allocated, not 52. And <code>[8,12)</code> is the fourth request d itself — the only free span left is <code>[12,16)</code>, four units, not two spans of four. Four free units cannot satisfy a 12-unit request, of course.</p>
+<p>As for why the 10-unit request did not land in <code>[8,16)</code>: that span is only 8 units long and cannot hold 16. A buddy system does not “cut half a 16-unit block and give it back” after the fact; it splits during allocation, and <strong>addresses must be aligned to the block size</strong>, so a 16-unit block can only start at 0, 16, 32, or 48. That alignment rule is the sole foundation on which merging later works.</p>
+<h2 id="Fragmentation-four-free-units-nobody-can-use"><a href="#Fragmentation-four-free-units-nobody-can-use" class="headerlink" title="Fragmentation: four free units nobody can use"></a>Fragmentation: four free units nobody can use</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs clean">此刻再申请 <span class="hljs-number">16</span> 单位：  申请 <span class="hljs-number">16</span> 单位失败（没有连续空间）<br>  |############....################################################|<br></code></pre></td></tr></table></figure>
+
+<p>After the four allocations the only free span is <code>[12,16)</code>, four units. The program tries <code>alloc(12)</code> (which rounds to 16) and then <code>alloc(16)</code>; both fail. To be precise, this particular failure is about total free space and alignment rather than about contiguity: four units can never satisfy a 16-unit request even if you glued them to something else.</p>
+<p>The “enough total, not enough contiguous” version shows up after the releases below. Once c, a, and b have been freed, the heap holds 60 free units in <code>[0,8)</code>, <code>[12,16)</code>, <code>[16,32)</code>, and <code>[32,64)</code>. A 16-unit request succeeds now (the span <code>[16,32)</code> is exactly one block) and a 32-unit request succeeds (<code>[32,64)</code>), but the allocator cannot hand you a 32-unit block “starting at 12 and ending at 44”, because 12 is not a multiple of 32. <strong>Alignment is simultaneously the basis of merging and the source of fragmentation.</strong></p>
+<p>If your code just says <code>if (!p) { /* retry or bail */ }</code> you are done; real systems have more work to do. They either move blocks around (compaction, which requires relocating every pointer) or keep free blocks in size buckets so that pieces can be combined again.</p>
+<h2 id="Merging-the-off-size-line-is-the-whole-trick"><a href="#Merging-the-off-size-line-is-the-whole-trick" class="headerlink" title="Merging: the off ^ size line is the whole trick"></a>Merging: the <code>off ^ size</code> line is the whole trick</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs clean">回收 c（<span class="hljs-number">20</span> 单位，实际占 <span class="hljs-number">32</span>）与 a（<span class="hljs-number">5</span> 单位，实际占 <span class="hljs-number">8</span>）：<br>  释放 [<span class="hljs-number">32</span>, <span class="hljs-number">64</span>)<br>  |############....################................................|<br>  释放 [ <span class="hljs-number">0</span>,  <span class="hljs-number">8</span>)<br>  |........####....################................................|<br><br>回收 b（<span class="hljs-number">10</span> 单位，实际占 <span class="hljs-number">16</span>）：<br>  释放 [<span class="hljs-number">16</span>, <span class="hljs-number">32</span>)<br>  |........####....................................................|<br></code></pre></td></tr></table></figure>
+
+<p><code>release(off, size)</code> first marks the range free again, then loops looking for its buddy:</p>
+<ul>
+<li><code>buddy = off ^ size</code>: the buddy’s address is the block’s address with bit k flipped (<code>size = 2^k</code>)</li>
+<li><code>off = off &amp; ~size</code>: the merged block’s new start is the address with bit k cleared</li>
+<li><code>size &lt;&lt;= 1</code>: the block doubles in size and looks for the next-level buddy</li>
+</ul>
+<p>Why XOR? A <code>2^k</code> block’s buddy is the other half of their parent, i.e. the same address with <strong>bit k flipped</strong>. <code>16 ^ 16 = 0</code> (the buddy of <code>[16,32)</code> is <code>[0,16)</code>), <code>32 ^ 32 = 0</code> (the buddy of <code>[32,64)</code> is <code>[0,32)</code>) — the same formula because the size differs. Clearing the bit after merging puts the start address back on the parent boundary: <code>16 &amp; ~16 = 0</code>, <code>32 &amp; ~32 = 0</code>.</p>
+<p>Release by release:</p>
+<table>
+<thead>
+<tr>
+<th>Release</th>
+<th>Block</th>
+<th>Buddy</th>
+<th>Buddy completely free?</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>[32,64)</code> (32)</td>
+<td><code>[0,32)</code></td>
+<td>no (a, b live there)</td>
+<td>stays a 32-block</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>[0,8)</code> (8)</td>
+<td><code>[8,16)</code></td>
+<td>no (d occupies <code>[8,12)</code>)</td>
+<td>stays an 8-block</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>[16,32)</code> (16)</td>
+<td><code>[0,16)</code></td>
+<td>no (still d)</td>
+<td>stays a 16-block</td>
+</tr>
+</tbody></table>
+<p>None of the three releases merges anything; only d’s <code>[8,12)</code> remains allocated. Notice that when <code>[32,64)</code> is freed its buddy is <code>[0,32)</code>, not the physically adjacent <code>[16,32)</code>. <strong>A buddy is not “the neighbour” — it is the other half of the same parent block.</strong> Different parent, no merge.</p>
+<p>So what does a cascade look like? In a scratch copy I also freed the last remaining block d:</p>
+<figure class="highlight lasso"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs lasso">再释放 d（<span class="hljs-meta">[</span> <span class="hljs-number">8</span>, <span class="hljs-number">12</span>)，<span class="hljs-number">4</span> 单位）：<br>  释放 <span class="hljs-meta">[</span> <span class="hljs-number">8</span>, <span class="hljs-number">12</span>) → 与伙伴合并，扩到 <span class="hljs-number">8</span> → 与伙伴合并，扩到 <span class="hljs-number">16</span> → 与伙伴合并，扩到 <span class="hljs-number">32</span> → 与伙伴合并，扩到 <span class="hljs-number">64</span><br>  |<span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span>.|<br></code></pre></td></tr></table></figure>
+
+<p>One release climbs four levels: 4+4 into 8 (<code>[8,16)</code>), 8+8 into 16 (<code>[0,16)</code>), 16+16 into 32 (<code>[0,32)</code>), 32+32 into 64. That is why a buddy system never leaves malformed blocks behind: it only recognises two blocks as buddies when they are the same size and their addresses differ by exactly that size.</p>
+<p><img src="/images/c-ds/dynamic-storage-management/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: power-of-two allocation and the used bitmap"></p>
+<p><img src="/images/c-ds/dynamic-storage-management/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: allocations, releases, and buddy coalescing"></p>
+<h2 id="How-8-2’s-free-space-table-relates-to-8-4’s-buddy-system"><a href="#How-8-2’s-free-space-table-relates-to-8-4’s-buddy-system" class="headerlink" title="How 8.2’s free-space table relates to 8.4’s buddy system"></a>How 8.2’s free-space table relates to 8.4’s buddy system</h2><p>Section 8.2 is about how free blocks are organised. All free blocks hang on one available-space list and allocation picks them by policy:</p>
+<ul>
+<li><strong>First fit</strong>: scan from the start and take the first block that is big enough. Fast, but low addresses get chopped into ever-smaller pieces.</li>
+<li><strong>Best fit</strong>: take the smallest block that fits. Leaves the least waste, but every allocation scans the whole list.</li>
+<li><strong>Worst fit</strong>: take the largest block instead. What remains is still large, but the big blocks disappear quickly.</li>
+</ul>
+<p>The buddy system of 8.4 is what you get when that single list is split into seven buckets by power-of-two size (<code>1, 2, 4, 8, 16, 32, 64</code> for a 64-unit heap). To allocate, take the smallest bucket that is large enough; if it is empty, borrow from the next size up, split the larger block in half, and return the other half to the lower bucket. Requesting 8 units from an empty 64-unit heap, the textbook’s <code>AllocBuddy</code> makes three cuts: 64→32+32, 32→16+16, 16→8+8, then hands over one 8 while parking the 32, 16, and 8 halves in their buckets.</p>
+<p>My <code>used[]</code> bitmap has no explicit buckets, and because the heap is only 64 cells it just scans for an aligned free span. Behaviourally it is equivalent to splitting larger blocks down: it can never produce an unaligned block. A real allocator, however, needs the buckets (free lists), or every allocation scans the whole heap and the cost grows with heap size.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. The buddy system trades alignment for fast merging.</strong> The price is up to 50% internal fragmentation (ask for <code>2^k + 1</code> units, receive <code>2^(k+1)</code>). Within this 64-cell heap: asking 5 gives 8 (3 wasted, 37.5%), 9 gives 16 (7 wasted, 43.75%), 17 gives 32 (15 wasted, 46.9%), 33 gives 64 (31 wasted, 48.4%) — approaching 50% from below, never reaching it. The Linux kernel’s buddy allocator follows the same idea at page granularity, with slab allocators subdividing pages for small objects; the two layers together push internal fragmentation down.</p>
+<p><strong>2. A bitmap shows cells, not blocks.</strong> After the three releases the bitmap reads <code>........####....................................................</code>: from 12 to 64 there are 52 free cells, which looks like one huge block. In buddy terms it is <code>[12,16)</code> (4), <code>[16,32)</code> (16), and <code>[32,64)</code> (32): the buddy of <code>[16,32)</code> is <code>[0,16)</code>, which is not free, and the buddy of <code>[32,64)</code> is <code>[0,32)</code>, which is not free either, so none of them can merge. A bitmap is great for showing state; to reason about allocation you must still know which free cells actually form a block.</p>
+<p><strong>3. Garbage collection (8.5) gets a few paragraphs here, but it is the ancestor of every GC later.</strong> Mark everything reachable from the roots, and whatever is unmarked is garbage. The cost is pausing the program and being able to walk every pointer — two preconditions C cannot really satisfy, which is why C asks you to call <code>free</code> yourself.</p>
+<p><strong>4. Simulator trick: always print state as a one-line character bar.</strong> <code>|####....####|</code> beats any table of numbers; fragmentation and coalescing jump off the screen. I have used the same pattern for buffer managers and page-table simulations since.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s 8.4 buddy system keeps a doubly-linked free list per level; I simulate it with a single <code>used[]</code> array, dropping the pointers but keeping the semantics</li>
+<li>The textbook’s <code>AllocBuddy</code> returns a block pointer; mine returns an offset, since the array is the whole heap</li>
+<li>The textbook gives no “allocation fails” example; I deliberately leave the 12- and 16-unit failures in to illustrate fragmentation and alignment</li>
+<li>The textbook never balances the internal-fragmentation ledger; I added the four-request reconciliation (asked 38, took 60, wasted 22 &#x3D; 36.7%) and corrected two mistakes in my draft (“52 allocated” and “two free spans of 4 each”)</li>
+<li>The textbook does not demonstrate a cascade; I freed the last live block in a scratch copy and produced the 4→8→16→32→64 chain</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/dynamic-storage-management/" class="print-no-link">#dynamic storage management</a>
+      
+        <a href="/tags/buddy-system/" class="print-no-link">#buddy system</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>8.2 Dynamic storage management: four requests take 60 cells for 38, and the buddy formula that puts them back together</div>
+      <div>https://sbti.love/dynamic-storage-management/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 18, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/boundary-tag-method/" title="8.3 Boundary tags: the size at the tail of a block is the only signpost on free">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">8.3 Boundary tags: the size at the tail of a block is the only signpost on free</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/topological-sort-and-critical-path/" title="7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths">
+                        <span class="hidden-mobile">7.5 Topological sorting and critical paths: a 9-day schedule, three critical activities, and the longest of four paths</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/dynamic-storage-management/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/dynamic-storage-management/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

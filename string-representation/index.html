@@ -1,0 +1,1036 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 4.1 defines the string ADT; 4.2 gives three storage schemes: fixed-length sequential, heap-allocated, and chunked linked. Of the three, only the fixed-length scheme is used throughout the rest">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4.1 &#x2F; 4.2 String representation: the length byte says 14, strlen says 15">
+<meta property="og:url" content="https://sbti.love/string-representation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 4.1 defines the string ADT; 4.2 gives three storage schemes: fixed-length sequential, heap-allocated, and chunked linked. Of the three, only the fixed-length scheme is used throughout the rest">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/string-representation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/string-representation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-13T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.022Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="storage representation">
+<meta property="article:tag" content="strings">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/string-representation/01-terminal-code.png">
+  
+  
+  
+  <title>4.1 / 4.2 String representation: the length byte says 14, strlen says 15 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/string-representation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/string-representation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/string-representation/"><link rel="canonical" href="https://sbti.love/string-representation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="4.1 / 4.2 String representation: the length byte says 14, strlen says 15"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-13 06:40" pubdate>
+          December 13, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.9k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          66 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">4.1 / 4.2 String representation: the length byte says 14, strlen says 15</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 4.1 defines the string ADT; 4.2 gives three storage schemes: fixed-length sequential, heap-allocated, and chunked linked. Of the three, only the fixed-length scheme is used throughout the rest of the book — <code>Index</code> and <code>SubString</code> in 4.3 are all written against <code>SString</code>.</p>
+<p>That definition is <code>typedef unsigned char SString[MAXSTRLEN + 1]</code>, <strong>with the length in <code>ch[0]</code> and characters starting at <code>ch[1]</code>.</strong> Which puts it exactly one slot out of phase with the C strings I write every day, and that one slot is where every surprise lives.</p>
+<h2 id="Fixed-length-strings-the-length-hides-in-byte-zero"><a href="#Fixed-length-strings-the-length-hides-in-byte-zero" class="headerlink" title="Fixed-length strings: the length hides in byte zero"></a>Fixed-length strings: the length hides in byte zero</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> MAXSTRLEN 16</span><br><span class="hljs-keyword">typedef</span> <span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> SString[MAXSTRLEN + <span class="hljs-number">1</span>];<br></code></pre></td></tr></table></figure>
+
+<p>Why <code>MAXSTRLEN + 1</code> and not <code>MAXSTRLEN</code>? Because one slot has to hold the length. <strong>Sixteen character slots, fifteen usable characters.</strong></p>
+<p>The textbook’s <code>Concat</code> is straightforward: if the two pieces fit, join them whole; if not, take the first piece plus as much of the second as fits, and return 0 to signal truncation.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">Concat</span><span class="hljs-params">(SString T, SString S1, SString S2)</span> &#123;<br>    <span class="hljs-type">int</span> i, uncut = <span class="hljs-number">1</span>;<br>    <span class="hljs-keyword">if</span> (S1[<span class="hljs-number">0</span>] + S2[<span class="hljs-number">0</span>] &lt;= MAXSTRLEN) &#123;<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S1[<span class="hljs-number">0</span>]; i++) T[i] = S1[i];<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S2[<span class="hljs-number">0</span>]; i++) T[S1[<span class="hljs-number">0</span>] + i] = S2[i];<br>        T[<span class="hljs-number">0</span>] = (<span class="hljs-type">unsigned</span> <span class="hljs-type">char</span>)(S1[<span class="hljs-number">0</span>] + S2[<span class="hljs-number">0</span>]);<br>    &#125; <span class="hljs-keyword">else</span> &#123;<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S1[<span class="hljs-number">0</span>]; i++) T[i] = S1[i];<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= MAXSTRLEN - S1[<span class="hljs-number">0</span>]; i++) T[S1[<span class="hljs-number">0</span>] + i] = S2[i];<br>        T[<span class="hljs-number">0</span>] = MAXSTRLEN; uncut = <span class="hljs-number">0</span>;<br>    &#125;<br>    <span class="hljs-keyword">return</span> uncut;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>With <code>MAXSTRLEN = 16</code>, <code>&quot;data&quot;</code> (4) plus <code>&quot;_structure&quot;</code> (10) makes 14 — comfortably inside:</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros"><span class="hljs-attribute">MAXSTRLEN</span>=16, <span class="hljs-attribute">S1</span>=<span class="hljs-string">&quot;data&quot;</span>(4), <span class="hljs-attribute">S2</span>=<span class="hljs-string">&quot;_structure&quot;</span>(10)<br>Concat 返回 1（0 = 被截断），T[0]=14<br>按 ch[0] 长度打印：data_structure<br></code></pre></td></tr></table></figure>
+
+<p>Note the truncated branch sets <code>T[0] = MAXSTRLEN</code>, not <code>S1[0] + S2[0]</code>. <strong>The length field has to equal what was actually written, or every later loop bounded by <code>ch[0]</code> reads past the data.</strong> If <code>S2</code> were 15 characters, <code>4 + 15 = 19 &gt; 16</code>, and <code>T</code> would hold <code>&quot;data&quot;</code> plus the first twelve characters of <code>S2</code>, with <code>T[0] = 16</code> and a return value of 0 — <strong>that return value is the only warning that you are holding a fragment, and it is remarkably easy to ignore.</strong></p>
+<p><img src="/images/c-ds/string-representation/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: Concat for fixed-length strings, Assign for heap strings"></p>
+<h2 id="The-15"><a href="#The-15" class="headerlink" title="The 15"></a>The 15</h2><p>To find out whether the thing could be handed straight to <code>printf(&quot;%s&quot;)</code>, I added one line: <code>strlen((char *)c + 1)</code>.</p>
+<figure class="highlight autohotkey"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs autohotkey">从 ch+<span class="hljs-number">1</span> 当成 C 字符串打印：dat<span class="hljs-built_in">a_structure</span><br>用 strlen 量 SString：<span class="hljs-number">15</span>（长度字节被当成了串的一部分）<br></code></pre></td></tr></table></figure>
+
+<p><code>T[0] = 14</code>, <code>strlen</code> says 15. Off by one. Why?</p>
+<p><strong><code>SString</code> guarantees content in <code>ch[1]..ch[14]</code>; it never writes a <code>&#39;\0&#39;</code>.</strong> So <code>strlen</code> counts fourteen characters and then <strong>does not stop</strong> — it keeps going into <code>ch[15]</code>. This run, the leftover byte there happened to be <code>0x01</code> (SOH, a control character), which is not zero, so it counted as the fifteenth character; <code>ch[16]</code> happened to be 0, so it stopped there.</p>
+<p>Which means 15 is <strong>pure luck</strong>. <code>ch[15]</code> and <code>ch[16]</code> are residual stack bytes: a different compiler flag, a different call stack, one extra function called beforehand, and they hold anything at all. Best case <code>ch[15]</code> is 0 and <code>strlen</code> reports 14, which “looks right”. Worst case none of the 17 bytes is zero and <code>strlen</code> walks off the array into neighbouring stack variables — <strong>that is genuine undefined behaviour, and <code>-fsanitize=address</code> reports it as a stack-buffer-overflow.</strong></p>
+<p>Worth being precise: this particular run did not go out of bounds. <code>SString</code> is 17 bytes (indices 0 through 16), and <code>ch[15] = 0x01</code>, <code>ch[16] = 0</code> are both inside it. So strictly speaking this was reading uninitialised bytes, not trampling someone else’s memory. <strong>But “it did not crash this time” and “the code is correct” are two entirely different claims.</strong> Code that only works because a leftover byte happens to be zero is green in every test environment and breaks the day the compiler version changes.</p>
+<h2 id="Printing-straight-from-ch-looks-perfectly-fine"><a href="#Printing-straight-from-ch-looks-perfectly-fine" class="headerlink" title="Printing straight from ch looks perfectly fine"></a>Printing straight from ch looks perfectly fine</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs dns">从 <span class="hljs-type">ch</span> 直接打印（第一个字节是长度 <span class="hljs-number">14</span>）：<br></code></pre></td></tr></table></figure>
+
+<p>The output is <code>data_structure</code>, which looks exactly right. What actually happened: <code>printf(&quot;%s&quot;)</code> starts at <code>ch[0]</code>, reads <code>0x0E</code> (decimal 14, the SO control character), <strong>the terminal renders control characters as nothing, so it passes like air</strong>, and only then prints <code>data_structure</code>.</p>
+<p>The byte is really there. <strong>This kind of “looks correct” output costs the most time to debug</strong>: it gets written to a file, read by another program, uploaded somewhere, and turns into “why is there a stray character at the start” or “why do these two strings never compare equal” — and whoever investigates will never suspect that the length field is being treated as content.</p>
+<p>The only safe way to mix with C string functions is: <strong>maintain the length yourself and never touch <code>strlen</code>.</strong> Every traversal becomes <code>for (i = 1; i &lt;= S[0]; i++)</code>. That is the only form the textbook ever uses on <code>SString</code> — <strong>not laziness, but the only correct usage under this representation.</strong></p>
+<h2 id="Heap-strings-one-extra-int-buys-interoperability"><a href="#Heap-strings-one-extra-int-buys-interoperability" class="headerlink" title="Heap strings: one extra int buys interoperability"></a>Heap strings: one extra int buys interoperability</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">char</span> *ch; <span class="hljs-type">int</span> length; &#125; HString;<br></code></pre></td></tr></table></figure>
+
+<p>The length becomes its own <code>int</code>, <code>ch</code> is <code>malloc</code>‘d to the exact size, and a <code>&#39;\0&#39;</code> is appended:</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs routeros">堆串：<span class="hljs-attribute">length</span>=14, <span class="hljs-attribute">ch</span>=data_structure, <span class="hljs-attribute">strlen</span>=14<br></code></pre></td></tr></table></figure>
+
+<p>Now <code>length</code> and <code>strlen</code> finally agree — because <code>HStrAssign</code> contains the line <code>T-&gt;ch[len] = &#39;\0&#39;</code>.</p>
+<p><strong>What do those four bytes buy?</strong> The right to hand this string to any standard library function. <code>printf</code>, <code>strcmp</code>, <code>strcpy</code>, a regex engine, a JSON parser — all require a terminator. <strong>The price is one <code>malloc</code>, one <code>free</code>, and a field that must be kept in sync with <code>ch</code>.</strong> Forgetting to update <code>length</code> is the classic heap-string bug. A fixed-length string cannot even have that bug, because the length sits in <code>ch[0]</code> and writing characters necessarily updates it.</p>
+<p><img src="/images/c-ds/string-representation/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: fixed-length versus heap string, and the one character that will not line up"></p>
+<h2 id="The-three-schemes-side-by-side"><a href="#The-three-schemes-side-by-side" class="headerlink" title="The three schemes side by side"></a>The three schemes side by side</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>Fixed-length</th>
+<th>Heap</th>
+<th>Chunked linked</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Where the length lives</td>
+<td><code>ch[0]</code> (one byte, max 255)</td>
+<td>separate <code>int</code></td>
+<td>separate <code>int</code></td>
+</tr>
+<tr>
+<td>Capacity ceiling</td>
+<td><code>MAXSTRLEN</code></td>
+<td>available memory</td>
+<td>available memory</td>
+</tr>
+<tr>
+<td>Works with <code>strlen</code>&#x2F;<code>printf</code></td>
+<td><strong>no</strong></td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Storage density</td>
+<td>≈ 1.0</td>
+<td>≈ 1.0</td>
+<td>0.3–0.9, depending on chunk size</td>
+</tr>
+<tr>
+<td>Insert in the middle</td>
+<td>O(n) shift</td>
+<td>O(n) shift</td>
+<td>pointer surgery</td>
+</tr>
+<tr>
+<td>Memory management</td>
+<td>none</td>
+<td><code>malloc</code>&#x2F;<code>free</code></td>
+<td>one per chunk</td>
+</tr>
+</tbody></table>
+<p>Only the chunked scheme exists for insertion and deletion, and only it wastes space conspicuously. At <code>CHUNKSIZE = 4</code>, <strong>every four characters drag along an eight-byte pointer, so density is <code>4/12 ≈ 0.33</code></strong>; larger chunks help a lot, reaching <code>80/88 ≈ 0.91</code> at <code>CHUNKSIZE = 80</code>.</p>
+<p><strong>Which is why real chunked strings use huge chunks — disk-page sized — and the small-chunk version survives only in textbooks.</strong> That scheme gets its own post next.</p>
+<h2 id="The-1-based-versus-0-based-tax"><a href="#The-1-based-versus-0-based-tax" class="headerlink" title="The 1-based versus 0-based tax"></a>The 1-based versus 0-based tax</h2><p><code>ch[1]</code> is the first character of an <code>SString</code>; <code>s[0]</code> is the first character of a <code>char *</code>. Mixing them means subtracting one in your head, every time.</p>
+<p>The cost is not on the CPU, it is on people. <strong>Code that requires “think about it every time” tires the writer, makes the reader suspicious, and makes the reviewer miscount.</strong> The textbook’s choice had its reasons — one saved field in an era when memory was measured in kilobytes — but for new code today, <code>char *</code> plus a separate length is worth far more than the single byte it costs.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Putting the length in <code>ch[0]</code> means giving up every C string function.</strong> <code>strlen</code> treats the length byte as the first character; <code>printf(&quot;%s&quot;)</code> renders <code>0x0E</code> as an invisible control byte that still occupies space. <strong>A custom invariant and the <code>&#39;\0&#39;</code>-based standard library are mutually exclusive — you have to take both halves of that deal, not pick one.</strong></p>
+<p><strong>2. Measuring 15 instead of 14 was luck.</strong> <code>ch[15]</code> happened to be <code>0x01</code>, <code>ch[16]</code> happened to be 0. Different flags, a different stack, and it is 14, 16, 17, or an out-of-bounds read. <strong>“It ran correctly” and “the code is correct” are different statements.</strong></p>
+<p><strong>3. Not writing a <code>&#39;\0&#39;</code> is a design decision, not an omission.</strong> The space is <code>MAXSTRLEN + 1</code>, and that extra slot belongs to the length byte, not to a terminator. <strong>Seeing “a missing <code>&#39;\0&#39;</code>“ and adding one back merges two incompatible designs</strong>: <code>ch[0]</code> is still the length, <code>strlen</code> still starts counting at the length byte, and nothing is fixed.</p>
+<p><strong>4. One extra <code>int</code> buys safe interoperability.</strong> In code that talks to external libraries, those four bytes are excellent value; in a string that never leaves its own module, they are pure overhead. <strong>“Does this need to talk to the outside world” is the first question when choosing a representation.</strong></p>
+<p><strong>5. Chunked strings are rare because of storage density.</strong> Four characters per chunk against an eight-byte pointer is about 30%. Only very long strings with frequent middle insertions justify it. <strong>Note that modern editors use a gap buffer, not chunks — same motive (avoid shifting the whole document), better execution.</strong></p>
+<p><strong>6. Truncation has to be visible to the caller.</strong> That is what <code>Concat</code>‘s return value is for. <strong>Silent truncation is the worst possible error handling</strong>: data is missing, nothing reports a problem, and by the time a user notices incomplete content, a great deal of time has passed. Any interface that can “not fit” must return a bit dedicated to saying so.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li><code>MAXSTRLEN</code> is 255 in the textbook and 16 here, so truncation is visible in three lines of output instead of requiring a long input</li>
+<li>The textbook returns <code>Status</code> (<code>TRUE</code>&#x2F;<code>FALSE</code>) from <code>Concat</code>; I return <code>int</code> 1&#x2F;0 to avoid an extra include</li>
+<li>The textbook never asks what happens when a fixed-length string is mixed with C string functions; that <code>strlen</code> experiment is mine, and it is <strong>the only way I have found to make “<code>ch[0]</code> is not a character” stick in memory</strong></li>
+<li>Section 4.2.3 says chunked strings have “low storage density” without a number; I computed 32% for a 64-bit machine and put it in the table above</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/strings/" class="print-no-link">#strings</a>
+      
+        <a href="/tags/storage-representation/" class="print-no-link">#storage representation</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>4.1 / 4.2 String representation: the length byte says 14, strlen says 15</div>
+      <div>https://sbti.love/string-representation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 13, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/discrete-event-simulation/" title="3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/number-base-conversion-and-line-editing/" title="3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits">
+                        <span class="hidden-mobile">3.2.1 and 3.2.3 Base conversion and line editing: one stack reverses order, the other undoes edits</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/string-representation/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/string-representation/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

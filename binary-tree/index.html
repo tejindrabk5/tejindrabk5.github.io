@@ -1,0 +1,1017 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 6.2 carries the densest set of formulas in the book: five properties — n0 &#x3D; n2 + 1, at most 2^(i-1) nodes on level i, at most 2^k - 1 nodes for depth k, the 2i &#x2F; 2i+1 indexing of a comple">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6.2 Binary trees: n0 &#x3D; n2 + 1 counted, not memorised — 15 nodes give 8 and 7">
+<meta property="og:url" content="https://sbti.love/binary-tree/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 6.2 carries the densest set of formulas in the book: five properties — n0 &#x3D; n2 + 1, at most 2^(i-1) nodes on level i, at most 2^k - 1 nodes for depth k, the 2i &#x2F; 2i+1 indexing of a comple">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/binary-tree/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/binary-tree/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-15T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="binary tree">
+<meta property="article:tag" content="complete binary tree">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/binary-tree/01-terminal-code.png">
+  
+  
+  
+  <title>6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/binary-tree/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/binary-tree/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/binary-tree/"><link rel="canonical" href="https://sbti.love/binary-tree/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-15 06:40" pubdate>
+          December 15, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.5k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          63 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 6.2 carries the densest set of formulas in the book: five properties — <code>n0 = n2 + 1</code>, at most <code>2^(i-1)</code> nodes on level <code>i</code>, at most <code>2^k - 1</code> nodes for depth <code>k</code>, the <code>2i</code> &#x2F; <code>2i+1</code> indexing of a complete binary tree, and <code>⌊log2 n⌋ + 1</code> levels.</p>
+<p>All of that is useful in an exam and almost absent from code. Nobody writing a program needs <code>n0 = n2 + 1</code>; they need a traversal. So I did it the other way round: <strong>build a tree that can be traversed, then use the counts from the traversal to check the formulas.</strong> A formula you have only memorised tells you nothing until you verify which one you actually remembered.</p>
+<h2 id="Building-by-complete-tree-indexing"><a href="#Building-by-complete-tree-indexing" class="headerlink" title="Building by complete-tree indexing"></a>Building by complete-tree indexing</h2><p>Complete binary trees have a built-in property: numbered level by level from 1, node <code>i</code> has children <code>2i</code> and <code>2i+1</code>. So a character array in level order is enough to build the linked structure with a single recursion:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c">BiTree <span class="hljs-title function_">build</span><span class="hljs-params">(<span class="hljs-type">char</span> a[], <span class="hljs-type">int</span> i, <span class="hljs-type">int</span> n)</span> &#123;<br>    <span class="hljs-keyword">if</span> (i &gt; n || a[i - <span class="hljs-number">1</span>] == <span class="hljs-string">&#x27;#&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;<br>    p = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(BiTNode));<br>    p-&gt;data = a[i - <span class="hljs-number">1</span>];<br>    p-&gt;lchild = build(a, <span class="hljs-number">2</span> * i, n);<br>    p-&gt;rchild = build(a, <span class="hljs-number">2</span> * i + <span class="hljs-number">1</span>, n);<br>    <span class="hljs-keyword">return</span> p;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>&#39;#&#39;</code> marks an empty slot — return <code>NULL</code> there — so the same function builds both a perfect tree and a partial one with missing children. Fifteen nodes, characters <code>A</code> through <code>O</code>, filled at indices <code>1..15</code>: A at the root, B and C below it, D through G on level three, H through O on level four.</p>
+<h2 id="Preorder-and-inorder-both-agree"><a href="#Preorder-and-inorder-both-agree" class="headerlink" title="Preorder and inorder both agree"></a>Preorder and inorder both agree</h2><figure class="highlight jboss-cli"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs jboss-cli">完全二叉树 15 个结点（编号 1.<span class="hljs-string">.15</span>）<br>先序：ABDHIEJKCFLMGNO<br>中序：HDIBJEKALFMCNGO<br></code></pre></td></tr></table></figure>
+
+<p>A correct preorder means the structure was wired correctly; a correct inorder on top of that means left and right were not swapped. <strong>Those two sequences are the cheapest possible structural self-test:</strong> a wrong preorder means the linking order is wrong, while a right preorder with a wrong inorder means the children are reversed — and that second failure is especially easy to produce, since swapping <code>2i</code> and <code>2i+1</code> in <code>build</code> compiles cleanly, runs cleanly, and reports nothing.</p>
+<h2 id="Three-counts-n0-n1-n2"><a href="#Three-counts-n0-n1-n2" class="headerlink" title="Three counts: n0, n1, n2"></a>Three counts: n0, n1, n2</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c">n = count(T, &amp;n0, &amp;n1, &amp;n2);   <span class="hljs-comment">// 一次遍历顺带数三类结点</span><br></code></pre></td></tr></table></figure>
+
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs tap">结点数 n=15，n0=8，n1=0，n2=7<br>性质5：n0 = n2 +<span class="hljs-number"> 1 </span>→<span class="hljs-number"> 8 </span>=<span class="hljs-number"> 7 </span>+<span class="hljs-number"> 1 </span>成立<br>高度 = 4，log2(15+1) = 4<br>编号关系：结点<span class="hljs-number"> 5 </span>的孩子是 10、11；结点<span class="hljs-number"> 5 </span>的双亲是 2<br></code></pre></td></tr></table></figure>
+
+<p><code>n1 = 0</code> is the signature of a perfect tree: every internal node has two children, so no node has exactly one. That also gives a special case for complete trees in general: <strong>when the node count is odd, <code>n1</code> must be 0</strong>, because <code>n = n0 + n1 + n2 = 2*n2 + 1 + n1</code>, and an odd <code>n</code> forces <code>n1 = 0</code>. Fifteen is odd, so <code>n1 = 0</code> here.</p>
+<p>The derivation of <code>n0 = n2 + 1</code> fits in one sentence: <strong>edges are conserved.</strong> With <code>n</code> nodes, every node except the root has one edge coming from its parent, so there are <code>n - 1</code> edges. On the other side, each degree-2 node emits 2 edges, each degree-1 node 1, each leaf 0, so there are <code>2*n2 + n1</code> edges. Set them equal:</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">n0 + n1 + n2 - 1 = 2*n2 + n1  =&gt;  n0 = n2 + 1<br></code></pre></td></tr></table></figure>
+
+<p>This derivation is worth far more than the conclusion. The Huffman result in 6.6 — “n leaves produce a Huffman tree with <code>2n-1</code> nodes” — falls straight out of it: leaves <code>n0 = n</code>, therefore <code>n2 = n - 1</code>, therefore the total is <code>n + (n-1) = 2n - 1</code>. <strong>Fifteen leaves always produce a 29-node Huffman tree.</strong> No counting required.</p>
+<p>Two more properties check out just as easily: a perfect tree of height 4 should hold <code>2^4 - 1 = 15</code> nodes, which it does; and level <code>i</code> holds at most <code>2^(i-1)</code> nodes, so level four holds <code>2^3 = 8</code>, and H through O is exactly 8. <strong>A perfect tree is the ideal test case because it turns every bound into an equality</strong>, and an equality catches a misremembered formula where a loose example never would.</p>
+<p><img src="/images/c-ds/binary-tree/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: building by index and counting the three node classes in one pass"></p>
+<h2 id="Sequential-storage-empty-slots-still-occupy-space"><a href="#Sequential-storage-empty-slots-still-occupy-space" class="headerlink" title="Sequential storage: empty slots still occupy space"></a>Sequential storage: empty slots still occupy space</h2><p>Section 6.2.3 says sequential storage keeps nodes in a one-dimensional array by index, leaving gaps. The important half of that sentence is <strong>the gaps still occupy cells</strong> — it does not “store only what exists and skip the holes”.</p>
+<p>Stretch the same fifteen nodes into a right-leaning chain (each node has only a right child) and the <code>k</code>-th node lands at index <code>2^k - 1</code>, so the fifteenth sits at index <code>32767</code>:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs tap">若这<span class="hljs-number"> 15 </span>个结点长成一条右斜链，顺序存储要<span class="hljs-number"> 32767 </span>个槽（2^15 - 1），只用了<span class="hljs-number"> 15 </span>个 → 密度 0.05%<br></code></pre></td></tr></table></figure>
+
+<p>Fifteen nodes, 32767 slots, a density of five in ten thousand. <strong>The worst case for sequential storage is <code>2^h - 1</code>, exponential in the node count</strong>, while a linked representation always costs <code>3n</code> fields (<code>char</code> plus two pointers, 24 bytes per node after alignment).</p>
+<p>That is precisely why sequential storage suits complete trees: every level but the last is full, gaps collect on the right of the last level only, and the waste stays under half. Bend the tree and the indices inflate by powers of two — a handful of nodes can consume tens of thousands of slots.</p>
+<h2 id="Linked-versus-sequential-not-a-question-of-speed"><a href="#Linked-versus-sequential-not-a-question-of-speed" class="headerlink" title="Linked versus sequential: not a question of speed"></a>Linked versus sequential: not a question of speed</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>Sequential storage</th>
+<th>Linked representation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Find children</td>
+<td><code>2i</code> &#x2F; <code>2i+1</code>, pure arithmetic</td>
+<td>load a pointer, one access</td>
+</tr>
+<tr>
+<td>Find parent</td>
+<td><code>i/2</code></td>
+<td>impossible without a parent pointer</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>≈ n for a complete tree, <code>2^n</code> for a chain</td>
+<td>fixed 3 fields per node</td>
+</tr>
+<tr>
+<td>Cache</td>
+<td>contiguous, friendly</td>
+<td>scattered, pointer chasing</td>
+</tr>
+</tbody></table>
+<p>In practice I almost always use the linked form, because <strong>the shape of the tree is not known in advance.</strong> Sequential storage wins only when the structure is known to be complete or static — a heap (10.4 heapsort), a Huffman code table. Heapsort gets children of <code>i</code> as <code>2i</code> and <code>2i+1</code> with not a single <code>malloc</code> in the whole routine, precisely because this property flattens the tree into an array.</p>
+<p><strong>So the real advantage of sequential storage is not saving space, it is avoiding allocation.</strong> No <code>malloc</code>, no pointers, no cache misses, everything adjacent. Space is only saved for complete trees, but “zero allocation” is what actually matters in embedded code or anything where latency is bounded.</p>
+<h2 id="Recursion-depth-equals-tree-height"><a href="#Recursion-depth-equals-tree-height" class="headerlink" title="Recursion depth equals tree height"></a>Recursion depth equals tree height</h2><p><code>build</code> is recursive, so its depth equals the tree height. A perfect tree of fifteen nodes is four deep — safe. <strong>But a 100,000-node chain is 100,000 deep</strong>, and with the default 8 MB stack and a few dozen bytes per frame, it overflows long before that.</p>
+<p>This coupling is easy to miss: <strong>the recursive formulation of binary tree code silently assumes the tree is balanced.</strong> Production code that loads a user-supplied tree — which may have been shaped into a chain on purpose — will blow the stack inside <code>build</code>. Either build iteratively with an explicit stack, or validate the depth first. The textbook never mentions this because it assumes trees arrive in random shapes.</p>
+<h2 id="One-detail-that-is-easy-to-get-backwards"><a href="#One-detail-that-is-easy-to-get-backwards" class="headerlink" title="One detail that is easy to get backwards"></a>One detail that is easy to get backwards</h2><p>Inside the recursion, <code>n</code> in <code>build(a, 2*i, n)</code> is the <strong>array length</strong>, not the node count. If the tree is sparse and contains <code>#</code>, then <code>2*i</code> can exceed the array length, so the guard order must be <code>i &gt; n</code> first and <code>a[i-1]</code> second:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (i &gt; n || a[i - <span class="hljs-number">1</span>] == <span class="hljs-string">&#x27;#&#x27;</span>) <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>;   <span class="hljs-comment">/* 顺序不能反 */</span><br></code></pre></td></tr></table></figure>
+
+<p>Reverse it and you read <code>a[i-1]</code> out of bounds. It is the same class of mistake as the <code>j*COL+i</code> in section 1.2, except this one happens on the heap, so it may read a plausible-looking garbage value and produce “the tree was built but the shape is wrong” — <strong>ten times harder to diagnose than a crash</strong>.</p>
+<p><img src="/images/c-ds/binary-tree/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: fifteen nodes, n0/n1/n2 and property 5"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. <code>n0 = n2 + 1</code> has exactly one source: edge conservation.</strong> Remember “every non-root node contributes one edge” and three of the five properties follow by yourself. Memorise the conclusions instead and you will recall them backwards after the exam — <code>n2 = n0 + 1</code> is the version people invent.</p>
+<p><strong>2. A perfect tree is the best test case because every bound becomes an equality.</strong> Fifteen nodes, height 4, <code>2^4 - 1 = 15</code>, eight nodes on the last level, <code>n1 = 0</code>, <code>n0 = 8</code> — six numbers that confirm each other, so any misremembered one shows up immediately.</p>
+<p><strong>3. Sequential storage saves allocation, not space.</strong> Space only approaches <code>n</code> for complete trees; the real value is that the whole tree is one contiguous block with no pointers, no <code>malloc</code> and no cache misses. That is half of why heapsort is fast.</p>
+<p><strong>4. A skewed tree in sequential storage is an exponential waste; remember <code>2^h - 1</code>.</strong> Fifteen nodes needing 32767 slots is not “a bit wasteful”, it is “unusable”: a chain of ten thousand nodes would need <code>2^10000</code> slots, a number with no physical meaning.</p>
+<p><strong>5. Recursion depth equals tree height, and a chain overflows the stack.</strong> The textbook assumes balance; real input does not guarantee it. <strong>Any recursion over external data needs its worst-case shape considered first.</strong></p>
+<p><strong>6. Guard order is not a style question.</strong> <code>i &gt; n</code> must come before <code>a[i-1]</code>, otherwise you have an out-of-bounds read rather than “one extra empty slot”. C will not check for you; it will hand you a quiet, wrong value.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook uses <code>TElemType</code> (usually a <code>char</code> typedef); I write <code>char</code> directly, since this post is about structure rather than element type</li>
+<li>The textbook’s <code>CreateBiTree</code> builds from a preorder sequence with <code>#</code> markers, one character per node; I build by level-order index because the premise is “a complete tree of fifteen nodes”, which indexing guarantees</li>
+<li>The textbook says sequential storage “may waste space” without numbers; I computed <code>2^15 - 1 = 32767</code> slots and a 0.05% density, turning “may waste” into a magnitude you can judge</li>
+<li>The textbook never mentions that recursion depth equals tree height, nor the ordering of <code>i &gt; n</code> against <code>a[i-1]</code>; both are implementation details you only meet when writing the code</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/binary-tree/" class="print-no-link">#binary tree</a>
+      
+        <a href="/tags/complete-binary-tree/" class="print-no-link">#complete binary tree</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7</div>
+      <div>https://sbti.love/binary-tree/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 15, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/union-find-equivalence/" title="6.5 Trees and equivalence: eight nodes become one root, 12 upward steps drop to 7">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">6.5 Trees and equivalence: eight nodes become one root, 12 upward steps drop to 7</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/multi-dimensional-address-calculation/" title="5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes">
+                        <span class="hidden-mobile">5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/binary-tree/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/binary-tree/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

@@ -1,0 +1,983 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="5.2 讲的是”二维、三维数组怎么塞进一维内存”。这一节公式多、图少，读第一遍很容易当成纯背诵——反正 LOC(i,j) &#x3D; LOC(0,0) + (i*n+j)*L 抄下来就行。 但地址公式是少数错了也不会报错的东西：算偏一个格子，程序照样跑，只是读到别的元素。矩阵运算里这种错能藏好几个月，最后表现为”结果差一点点”或者”转置了一下”。所以我写了个 A[2][3][4] 的三维数组，把 24 个">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞">
+<meta property="og:url" content="https://sbti.love/zh/multi-dimensional-address-calculation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="5.2 讲的是”二维、三维数组怎么塞进一维内存”。这一节公式多、图少，读第一遍很容易当成纯背诵——反正 LOC(i,j) &#x3D; LOC(0,0) + (i*n+j)*L 抄下来就行。 但地址公式是少数错了也不会报错的东西：算偏一个格子，程序照样跑，只是读到别的元素。矩阵运算里这种错能藏好几个月，最后表现为”结果差一点点”或者”转置了一下”。所以我写了个 A[2][3][4] 的三维数组，把 24 个">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/multi-dimensional-address-calculation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-15T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="地址计算">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="数组">
+<meta property="article:tag" content="行优先">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png">
+  
+  
+  
+  <title>5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/multi-dimensional-address-calculation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/multi-dimensional-address-calculation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/multi-dimensional-address-calculation/"><link rel="canonical" href="https://sbti.love/zh/multi-dimensional-address-calculation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-15 06:40" pubdate>
+          2026年12月15日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          29 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>5.2 讲的是”二维、三维数组怎么塞进一维内存”。这一节公式多、图少，读第一遍很容易当成纯背诵——反正 <code>LOC(i,j) = LOC(0,0) + (i*n+j)*L</code> 抄下来就行。</p>
+<p>但地址公式是少数<strong>错了也不会报错</strong>的东西：算偏一个格子，程序照样跑，只是读到别的元素。矩阵运算里这种错能藏好几个月，最后表现为”结果差一点点”或者”转置了一下”。所以我写了个 <code>A[2][3][4]</code> 的三维数组，把 24 个格子的逻辑坐标编码成 <code>ijk</code> 三位数存进去，再用两种地址公式去读，看内存里到底发生了什么。</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs tap">按行优先存<span class="hljs-number"> 24 </span>个坐标编码，内存里 0..23 号格子依次是：<br>  <span class="hljs-number"> 000 </span>001<span class="hljs-number"> 002 </span>003<span class="hljs-number"> 010 </span>011<span class="hljs-number"> 012 </span>013<span class="hljs-number"> 020 </span>021<span class="hljs-number"> 022 </span>023<span class="hljs-number"> 100 </span>101<span class="hljs-number"> 102 </span>103<span class="hljs-number"> 110 </span>111<span class="hljs-number"> 112 </span>113<span class="hljs-number"> 120 </span>121<span class="hljs-number"> 122 </span>123<br><br>再按行优先遍历（i→j→k），读到的就是<span class="hljs-number"> 000 </span>001 002…：<br>  <span class="hljs-number"> 000 </span>001<span class="hljs-number"> 002 </span>003<span class="hljs-number"> 010 </span>011<span class="hljs-number"> 012 </span>013<span class="hljs-number"> 020 </span>021<span class="hljs-number"> 022 </span>023<span class="hljs-number"> 100 </span>101<span class="hljs-number"> 102 </span>103<span class="hljs-number"> 110 </span>111<span class="hljs-number"> 112 </span>113<span class="hljs-number"> 120 </span>121<span class="hljs-number"> 122 </span>123<br><br>逻辑顺序还是 i→j→k，但改用列优先公式定位，读到的是：<br>  <span class="hljs-number"> 000 </span>012<span class="hljs-number"> 100 </span>112<span class="hljs-number"> 002 </span>020<span class="hljs-number"> 102 </span>120<span class="hljs-number"> 010 </span>022<span class="hljs-number"> 110 </span>122<span class="hljs-number"> 001 </span>013<span class="hljs-number"> 101 </span>113<span class="hljs-number"> 003 </span>021<span class="hljs-number"> 103 </span>121<span class="hljs-number"> 011 </span>023<span class="hljs-number"> 111 </span>123<br>  （000 后面跟着<span class="hljs-number"> 012 </span>而不是 001：k=1 被算到第<span class="hljs-number"> 7 </span>格去了，这就是“读错位”）<br></code></pre></td></tr></table></figure>
+
+<p><img src="/zh/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：三维数组的行优先 / 列优先地址公式"></p>
+<p>**第三行第一个是 <code>000</code>，第二个直接跳到 <code>012</code>**——逻辑上 <code>k</code> 加一应该读 <code>001</code>，列优先公式却把它定位到第 7 格。数据一个字节都没坏，读出来的顺序全变了。</p>
+<h2 id="两个公式，一句口诀"><a href="#两个公式，一句口诀" class="headerlink" title="两个公式，一句口诀"></a>两个公式，一句口诀</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 行优先（C 语言默认）：最后一维变化最快 */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">row_major</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j, <span class="hljs-type">int</span> k)</span> &#123; <span class="hljs-keyword">return</span> (i * D2 + j) * D3 + k; &#125;<br><span class="hljs-comment">/* 列优先（Fortran/MATLAB）：第一维变化最快 */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">col_major</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j, <span class="hljs-type">int</span> k)</span> &#123; <span class="hljs-keyword">return</span> (k * D2 + j) * D1 + i; &#125;<br></code></pre></td></tr></table></figure>
+
+<p>行优先的直觉是”<strong>先排完一行，再排下一行</strong>“：第 <code>i</code> 层之前有 <code>i * D2 * D3</code> 个元素，第 <code>j</code> 行之前有 <code>j * D3</code> 个，再加 <code>k</code>。合并同类项就得到 <code>(i*D2 + j)*D3 + k</code>。</p>
+<p>列优先反过来：”<strong>先排完一列，再排下一列</strong>“，于是 <code>i</code> 变化最快、<code>k</code> 变化最慢，公式变成 <code>(k*D2 + j)*D1 + i</code>。</p>
+<p><strong>口诀：最内层乘 1，往外每层乘上一维的长度。</strong> 行优先的内层是 <code>k</code>，所以 <code>k</code> 系数为 1；列优先的内层是 <code>i</code>，所以 <code>i</code> 系数为 1。三个维度以上也别背公式，<code>A[i1][i2][i3][i4]</code> 的偏移就是 <code>((i1*n2 + i2)*n3 + i3)*n4 + i4</code>——**从左往右，每步”乘下一维长度、加下一个下标”**。</p>
+<h2 id="双射校验：唯一能证明公式写对的检查"><a href="#双射校验：唯一能证明公式写对的检查" class="headerlink" title="双射校验：唯一能证明公式写对的检查"></a>双射校验：唯一能证明公式写对的检查</h2><p>肉眼看不出 <code>(i*D2+j)*D3+k</code> 和 <code>(i*D3+j)*D2+k</code> 的区别，后者把 <code>D2</code> 和 <code>D3</code> 换了个位置，看着同样”合理”。我把这个错误版本真跑了一遍：</p>
+<figure class="highlight armasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs armasm">错版 (i*<span class="hljs-built_in">D3</span>+j)*<span class="hljs-built_in">D2</span>+k 的结果：<span class="hljs-number">24</span> 个坐标只落到 <span class="hljs-number">20</span> 个不同格子<br>  重复：<span class="hljs-number">3</span>、<span class="hljs-number">6</span>、<span class="hljs-number">15</span>、<span class="hljs-number">18</span> 各被两个坐标争用<br>  空洞：<span class="hljs-number">10</span>、<span class="hljs-number">11</span>、<span class="hljs-number">22</span>、<span class="hljs-number">23</span> 四格永远读不到<br></code></pre></td></tr></table></figure>
+
+<p>也就是说，<strong>24 个元素里有 8 个位置是错的</strong>（4 个撞车 + 4 个空洞），程序不会崩，只会静默地读写邻元素。正确版本跑同样的检查：<code>0..23</code> 恰好各出现一次。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> seen[TOTAL] = &#123;<span class="hljs-number">0</span>&#125;, bad = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; D1; i++) <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; D2; j++) <span class="hljs-keyword">for</span> (k = <span class="hljs-number">0</span>; k &lt; D3; k++) &#123;<br>    <span class="hljs-type">int</span> p = row_major(i, j, k);<br>    <span class="hljs-keyword">if</span> (p &lt; <span class="hljs-number">0</span> || p &gt;= TOTAL || seen[p]) bad++; <span class="hljs-keyword">else</span> seen[p] = <span class="hljs-number">1</span>;<br>&#125;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; TOTAL; i++) <span class="hljs-keyword">if</span> (!seen[i]) bad++;   <span class="hljs-comment">/* 反向查空洞 */</span><br></code></pre></td></tr></table></figure>
+
+<p>这段代码值得当成模板抄下来。<strong>写任何”下标 → 偏移”的转换，第一件事就是跑双射校验：每个逻辑坐标都要落到唯一一个物理格，且所有物理格都被覆盖。</strong> 两个方向都要查——只查重复会漏掉空洞，只查空洞会漏掉撞车。</p>
+<h2 id="几个具体位置"><a href="#几个具体位置" class="headerlink" title="几个具体位置"></a>几个具体位置</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">A</span>[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>][<span class="hljs-number">0</span>] 行优先  <span class="hljs-number">0</span> / 列优先  <span class="hljs-number">0</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>][<span class="hljs-number">1</span>] 行优先  <span class="hljs-number">1</span> / 列优先  <span class="hljs-number">6</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">1</span>][<span class="hljs-number">2</span>][<span class="hljs-number">3</span>] 行优先 <span class="hljs-number">23</span> / 列优先 <span class="hljs-number">23</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">1</span>][<span class="hljs-number">0</span>][<span class="hljs-number">0</span>] 行优先 <span class="hljs-number">12</span> / 列优先  <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p><code>A[0][0][1]</code> 在行优先下就在 0 号格旁边（1 号），列优先却要跨过整个 <code>i</code> 维和前面所有 <code>j</code>：<code>(1*3+0)*2+0 = 6</code>。<strong>同样是”逻辑相邻一个 k”，物理距离差 5 格。</strong></p>
+<p><code>A[1][2][3]</code> 两种顺序都是 23，因为它是最后一个元素，怎么排都在末尾；<code>A[0][0][0]</code> 两种都是 0。<strong>首末两个位置与顺序无关，只有中间才见真章</strong>——这也是为什么拿”首元素地址对不对”当验证毫无意义。</p>
+<h2 id="缓存：C-选行优先的真实原因"><a href="#缓存：C-选行优先的真实原因" class="headerlink" title="缓存：C 选行优先的真实原因"></a>缓存：C 选行优先的真实原因</h2><p><code>int</code> 在 64 位平台占 4 字节，一条 64 字节的缓存行装 16 个 <code>int</code>。行优先遍历 <code>for(i) for(j) for(k)</code> 时 <code>k</code> 变化最快，而 <code>k</code> 在内存里连续，<strong>同一个缓存行能用 16 次</strong>；反过来按列优先遍历一个 C 数组，每步跳 <code>D2*D3 = 12</code> 个元素、48 字节，<strong>几乎每步都换缓存行</strong>。</p>
+<p>这个例子只有 24 个元素、96 字节，整体才占 2 条缓存行，所以在这个规模上测不出差别——<strong>别拿小数组去验证缓存效果</strong>。换成 <code>1024×1024</code> 的 <code>int</code> 矩阵，同样的双重循环换个内外次序，实测能差 5~10 倍，这才是 C 语言把行优先写进标准的实际理由。</p>
+<h2 id="和-LAPACK-打交道时的-lda"><a href="#和-LAPACK-打交道时的-lda" class="headerlink" title="和 LAPACK 打交道时的 lda"></a>和 LAPACK 打交道时的 <code>lda</code></h2><p>真正会踩坑的地方不是自己写公式，而是调 Fortran 库。LAPACK 全部按列优先存，而且接口里有个 <code>lda</code>（leading dimension）参数。从 C 里传一个 <code>double A[3][4]</code> 进去，<strong>要按”转置视角”传：<code>lda</code> 填行数 3，而不是列数 4</strong>。填错不会报错，<code>dgemm</code> 会算出形状对、数字错的结果——表现得就像”乘了个转置矩阵”。</p>
+<p>numpy 里同理：<code>np.asarray(a, order=&#39;F&#39;)</code>、<code>order=&#39;C&#39;</code> 决定内存布局，<code>a.strides</code> 能直接看出哪一种；<code>a.T</code> 只是换了 strides 和 shape，<strong>不搬数据</strong>，所以对转置后的数组做大范围遍历会瞬间慢下来。这些都不是新知识，只是 5.2 那两个公式在工业代码里的样子。</p>
+<p><img src="/zh/images/c-ds/multi-dimensional-address-calculation/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：同一块内存按两种顺序读出完全不同的序列"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. C&#x2F;C++&#x2F;numpy 行优先，Fortran&#x2F;MATLAB 列优先，这是跨语言最大的坑之一。</strong> 用 numpy 读 MATLAB 存的 <code>.mat</code>、用 C 调 LAPACK，经常得到”数值都对但位置全错”的结果——<strong>不是数据坏了，是同一段字节被另一种顺序解释。</strong></p>
+<p><strong>2. 行优先对缓存友好，这是它胜出的工程原因，不是历史偶然。</strong> 内层循环变量在最内维上连续，访存才命中同一条缓存行；把循环顺序写反，算法复杂度一模一样，速度差一个量级。</p>
+<p><strong>3. 高维地址公式可以递推，不用背。</strong> <code>A[i1][i2]...[in]</code> 的偏移 &#x3D; 从左往右”乘下一维长度再加下一个下标”，写成一个 <code>for</code> 循环就能处理任意维——<strong>动态维数的数组（比如从配置文件读进来的形状）只能这么算。</strong></p>
+<p><strong>4. 数组的 O(1) 随机存取，前提是”元素等长 + 地址连续”。</strong> 一旦元素变长（字符串数组、变长记录），就只能退化成指针数组：<code>A[i]</code> 拿到指针再解引用，<strong>多一层间接就多一次可能的缓存缺失</strong>，随机存取的常数因子直接翻倍。</p>
+<p><strong>5. 校验双射比读公式便宜一百倍。</strong> 我写完这个公式花了三十秒，验证它花了三行代码；如果没验证，这个 bug 会在某个矩阵乘法里以”结果接近但不对”的形式出现，排查成本是几小时。</p>
+<p><strong>6. 稀疏矩阵是这一节的反面教材。</strong> 1000×1000 只有 1% 非零，按行优先存要 4 MB，三元组压缩后只要 40 KB 上下——**5.3 的压缩存储本质就是”放弃 O(1) 随机访问，换空间”**，而这个交易成立的前提，正是你先搞清楚了”随机访问”到底依赖什么。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本用二维 <code>A[m][n]</code> 举例，我用三维 <code>A[2][3][4]</code>——多加一维才能看清”多层嵌套乘法”到底在乘什么，二维只有一层，容易误以为是巧合</li>
+<li>课本的公式带 <code>LOC(0,0,0)</code> 和元素字节数 <code>L</code>，我只算元素偏移，把常数项省掉；两者差一个仿射变换，校验双射时省掉常数更方便</li>
+<li>课本没做双射校验，我把它当成主要自检手段，还专门跑了”D2、D3 写反”的错误版本，给出碰撞与空洞的具体数字</li>
+<li>课本只讲行优先，我补了列优先公式、LAPACK 的 <code>lda</code> 与 numpy 的 <code>order</code>，因为真实项目里跨语言传矩阵是常态</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E7%BB%84/" class="print-no-link">#数组</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%9C%B0%E5%9D%80%E8%AE%A1%E7%AE%97/" class="print-no-link">#地址计算</a>
+      
+        <a href="/zh/tags/%E8%A1%8C%E4%BC%98%E5%85%88/" class="print-no-link">#行优先</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞</div>
+      <div>https://sbti.love/zh/multi-dimensional-address-calculation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月15日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/binary-tree/" title="6.2 二叉树：n0 = n2 + 1 是数出来的，15 个结点给出 8 和 7">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">6.2 二叉树：n0 = n2 + 1 是数出来的，15 个结点给出 8 和 7</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/tree-type-definition/" title="6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历">
+                        <span class="hidden-mobile">6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/multi-dimensional-address-calculation/" hreflang="en" lang="en">EN</a><a href="/zh/multi-dimensional-address-calculation/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

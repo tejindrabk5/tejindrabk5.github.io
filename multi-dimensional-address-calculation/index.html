@@ -1,0 +1,983 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 5.2 is about how a two- or three-dimensional array fits into one-dimensional memory. The section is formula-heavy and figure-light, and it reads like something to memorise: copy down loc(i,j)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes">
+<meta property="og:url" content="https://sbti.love/multi-dimensional-address-calculation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 5.2 is about how a two- or three-dimensional array fits into one-dimensional memory. The section is formula-heavy and figure-light, and it reads like something to memorise: copy down loc(i,j)">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/multi-dimensional-address-calculation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-15T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.021Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="address arithmetic">
+<meta property="article:tag" content="arrays">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="row-major">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png">
+  
+  
+  
+  <title>5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/multi-dimensional-address-calculation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/multi-dimensional-address-calculation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/multi-dimensional-address-calculation/"><link rel="canonical" href="https://sbti.love/multi-dimensional-address-calculation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-15 06:40" pubdate>
+          December 15, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          60 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 5.2 is about how a two- or three-dimensional array fits into one-dimensional memory. The section is formula-heavy and figure-light, and it reads like something to memorise: copy down <code>loc(i,j) = loc(0,0) + (i*n + j) * L</code> and move on.</p>
+<p>Address arithmetic deserves more respect than that, because it is one of the few things in this book that <strong>fails silently</strong>. Get one multiplier wrong and the program still runs — it just reads a different element. Bugs of that shape survive for months inside matrix code and surface as “the result is off by a little” or “everything came out transposed”. So I built an <code>A[2][3][4]</code> array, encoded all 24 logical coordinates as a three-digit <code>ijk</code> integer, and read them back through both layouts to see what memory actually did.</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs tap">按行优先存<span class="hljs-number"> 24 </span>个坐标编码，内存里 0..23 号格子依次是：<br>  <span class="hljs-number"> 000 </span>001<span class="hljs-number"> 002 </span>003<span class="hljs-number"> 010 </span>011<span class="hljs-number"> 012 </span>013<span class="hljs-number"> 020 </span>021<span class="hljs-number"> 022 </span>023<span class="hljs-number"> 100 </span>101<span class="hljs-number"> 102 </span>103<span class="hljs-number"> 110 </span>111<span class="hljs-number"> 112 </span>113<span class="hljs-number"> 120 </span>121<span class="hljs-number"> 122 </span>123<br><br>再按行优先遍历（i→j→k），读到的就是<span class="hljs-number"> 000 </span>001 002…：<br>  <span class="hljs-number"> 000 </span>001<span class="hljs-number"> 002 </span>003<span class="hljs-number"> 010 </span>011<span class="hljs-number"> 012 </span>013<span class="hljs-number"> 020 </span>021<span class="hljs-number"> 022 </span>023<span class="hljs-number"> 100 </span>101<span class="hljs-number"> 102 </span>103<span class="hljs-number"> 110 </span>111<span class="hljs-number"> 112 </span>113<span class="hljs-number"> 120 </span>121<span class="hljs-number"> 122 </span>123<br><br>逻辑顺序还是 i→j→k，但改用列优先公式定位，读到的是：<br>  <span class="hljs-number"> 000 </span>012<span class="hljs-number"> 100 </span>112<span class="hljs-number"> 002 </span>020<span class="hljs-number"> 102 </span>120<span class="hljs-number"> 010 </span>022<span class="hljs-number"> 110 </span>122<span class="hljs-number"> 001 </span>013<span class="hljs-number"> 101 </span>113<span class="hljs-number"> 003 </span>021<span class="hljs-number"> 103 </span>121<span class="hljs-number"> 011 </span>023<span class="hljs-number"> 111 </span>123<br>  （000 后面跟着<span class="hljs-number"> 012 </span>而不是 001：k=1 被算到第<span class="hljs-number"> 7 </span>格去了，这就是“读错位”）<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/multi-dimensional-address-calculation/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: row-major and column-major address formulas for a three-dimensional array"></p>
+<p><strong>The third line starts with <code>000</code> and then jumps straight to <code>012</code>.</strong> Logically the next step is <code>k+1</code>, which should be <code>001</code>; the column-major formula puts it in slot 7 instead. Not a single byte was damaged. The order in which the data is read changed entirely.</p>
+<h2 id="Two-formulas-one-rule"><a href="#Two-formulas-one-rule" class="headerlink" title="Two formulas, one rule"></a>Two formulas, one rule</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 行优先（C 语言默认）：最后一维变化最快 */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">row_major</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j, <span class="hljs-type">int</span> k)</span> &#123; <span class="hljs-keyword">return</span> (i * D2 + j) * D3 + k; &#125;<br><span class="hljs-comment">/* 列优先（Fortran/MATLAB）：第一维变化最快 */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">col_major</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j, <span class="hljs-type">int</span> k)</span> &#123; <span class="hljs-keyword">return</span> (k * D2 + j) * D1 + i; &#125;<br></code></pre></td></tr></table></figure>
+
+<p>Row-major reasoning: <strong>finish a whole row before starting the next one.</strong> Everything before layer <code>i</code> occupies <code>i * D2 * D3</code> elements, everything before row <code>j</code> inside that layer occupies <code>j * D3</code>, then add <code>k</code>. Collect the terms and you get <code>(i*D2 + j)*D3 + k</code>.</p>
+<p>Column-major is the mirror image — <strong>finish a whole column before starting the next</strong> — so <code>i</code> varies fastest and <code>k</code> slowest: <code>(k*D2 + j)*D1 + i</code>.</p>
+<p><strong>The rule worth keeping: the innermost index is multiplied by 1, and each step outward multiplies by the length of the dimension you just left.</strong> For row-major the innermost index is <code>k</code>, so <code>k</code> has coefficient 1. For column-major it is <code>i</code>, so <code>i</code> has coefficient 1. With four dimensions, don’t memorise anything: the offset of <code>A[i1][i2][i3][i4]</code> is <code>((i1*n2 + i2)*n3 + i3)*n4 + i4</code> — <strong>left to right, multiply by the next dimension’s length and add the next index.</strong></p>
+<h2 id="Bijection-check-the-only-proof-that-the-formula-is-right"><a href="#Bijection-check-the-only-proof-that-the-formula-is-right" class="headerlink" title="Bijection check: the only proof that the formula is right"></a>Bijection check: the only proof that the formula is right</h2><p>No amount of staring distinguishes <code>(i*D2+j)*D3+k</code> from <code>(i*D3+j)*D2+k</code>; swapping <code>D2</code> and <code>D3</code> looks equally plausible. I ran the wrong version to see what it costs:</p>
+<figure class="highlight armasm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs armasm">错版 (i*<span class="hljs-built_in">D3</span>+j)*<span class="hljs-built_in">D2</span>+k 的结果：<span class="hljs-number">24</span> 个坐标只落到 <span class="hljs-number">20</span> 个不同格子<br>  重复：<span class="hljs-number">3</span>、<span class="hljs-number">6</span>、<span class="hljs-number">15</span>、<span class="hljs-number">18</span> 各被两个坐标争用<br>  空洞：<span class="hljs-number">10</span>、<span class="hljs-number">11</span>、<span class="hljs-number">22</span>、<span class="hljs-number">23</span> 四格永远读不到<br></code></pre></td></tr></table></figure>
+
+<p>So <strong>8 of the 24 elements are reached incorrectly</strong> — four collisions and four holes — and the program never complains. The correct version, run through the same check, hits <code>0..23</code> exactly once each.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> seen[TOTAL] = &#123;<span class="hljs-number">0</span>&#125;, bad = <span class="hljs-number">0</span>;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; D1; i++) <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; D2; j++) <span class="hljs-keyword">for</span> (k = <span class="hljs-number">0</span>; k &lt; D3; k++) &#123;<br>    <span class="hljs-type">int</span> p = row_major(i, j, k);<br>    <span class="hljs-keyword">if</span> (p &lt; <span class="hljs-number">0</span> || p &gt;= TOTAL || seen[p]) bad++; <span class="hljs-keyword">else</span> seen[p] = <span class="hljs-number">1</span>;<br>&#125;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; TOTAL; i++) <span class="hljs-keyword">if</span> (!seen[i]) bad++;   <span class="hljs-comment">/* 反向查空洞 */</span><br></code></pre></td></tr></table></figure>
+
+<p>That snippet is worth keeping as a template. <strong>Any time you write an index-to-offset mapping, check that it is a bijection before trusting it:</strong> every logical coordinate lands in exactly one physical cell, and every physical cell is covered. You need both directions — checking only for duplicates misses the holes, checking only for holes misses the collisions.</p>
+<h2 id="Four-concrete-positions"><a href="#Four-concrete-positions" class="headerlink" title="Four concrete positions"></a>Four concrete positions</h2><figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">A</span>[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>][<span class="hljs-number">0</span>] 行优先  <span class="hljs-number">0</span> / 列优先  <span class="hljs-number">0</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">0</span>][<span class="hljs-number">0</span>][<span class="hljs-number">1</span>] 行优先  <span class="hljs-number">1</span> / 列优先  <span class="hljs-number">6</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">1</span>][<span class="hljs-number">2</span>][<span class="hljs-number">3</span>] 行优先 <span class="hljs-number">23</span> / 列优先 <span class="hljs-number">23</span><br><span class="hljs-attribute">A</span>[<span class="hljs-number">1</span>][<span class="hljs-number">0</span>][<span class="hljs-number">0</span>] 行优先 <span class="hljs-number">12</span> / 列优先  <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>Under row-major, <code>A[0][0][1]</code> sits right next to slot 0 — it <em>is</em> slot 1. Under column-major it must skip the entire <code>i</code> dimension and every preceding <code>j</code>: <code>(1*3+0)*2+0 = 6</code>. <strong>Two cells that are logically one step apart end up five slots apart physically.</strong></p>
+<p><code>A[1][2][3]</code> is 23 under both layouts because it is the last element, and <code>A[0][0][0]</code> is 0 under both. <strong>The first and last positions are layout-independent; only the interior reveals the layout.</strong> Which is exactly why “the base address is correct” proves nothing at all.</p>
+<h2 id="Cache-behaviour-the-real-reason-C-chose-row-major"><a href="#Cache-behaviour-the-real-reason-C-chose-row-major" class="headerlink" title="Cache behaviour: the real reason C chose row-major"></a>Cache behaviour: the real reason C chose row-major</h2><p>An <code>int</code> takes 4 bytes, so a 64-byte cache line holds 16 of them. Row-major traversal with <code>for(i) for(j) for(k)</code> walks <code>k</code> first, and <code>k</code> is contiguous in memory, so <strong>one cache line serves 16 consecutive accesses</strong>. Traverse the same C array column-first and each step jumps <code>D2*D3 = 12</code> elements, 48 bytes — <strong>practically every access opens a new cache line.</strong></p>
+<p>This particular example is 24 elements, 96 bytes, two cache lines in total, so you cannot measure the effect at this size. <strong>Never use a toy array to benchmark cache behaviour.</strong> Take a <code>1024×1024</code> <code>int</code> matrix, swap the inner and outer loop, and the gap is 5–10x. That measurement, not tradition, is why row-major ended up in the C standard.</p>
+<h2 id="The-lda-parameter-when-calling-LAPACK"><a href="#The-lda-parameter-when-calling-LAPACK" class="headerlink" title="The lda parameter when calling LAPACK"></a>The <code>lda</code> parameter when calling LAPACK</h2><p>The place where people actually get hurt is not writing the formula but calling a Fortran library. LAPACK stores everything column-major and every interface takes an <code>lda</code> (leading dimension) argument. Passing a C <code>double A[3][4]</code> in means <strong>passing it from the transposed point of view: <code>lda</code> is the row count 3, not the column count 4.</strong> Get it wrong and nothing errors out; <code>dgemm</code> returns a result with the right shape and the wrong numbers — it behaves as if you had multiplied by a transposed matrix.</p>
+<p>numpy is the same story from the other side: <code>np.asarray(a, order=&#39;F&#39;)</code> versus <code>order=&#39;C&#39;</code> decides the memory layout, <code>a.strides</code> shows you which one you got, and <code>a.T</code> only swaps shape and strides — <strong>it moves no data</strong> — so iterating over a transposed array degrades badly. None of that is new knowledge; it is just what the two formulas in 5.2 look like in production code.</p>
+<p><img src="/images/c-ds/multi-dimensional-address-calculation/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: the same memory read in two different orders"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Row-major for C, C++ and numpy, column-major for Fortran and MATLAB, and this is one of the biggest cross-language traps there is.</strong> Read a MATLAB <code>.mat</code> with numpy, or call LAPACK from C, and you routinely get “the numbers are all there but in the wrong places” — <strong>the data is fine, the bytes are simply being interpreted in the other order.</strong></p>
+<p><strong>2. Cache friendliness is why row-major won, and it is an engineering reason rather than an accident of history.</strong> The inner loop variable has to be contiguous in memory for accesses to share a cache line; reverse the loop order and the complexity is identical while the runtime moves by an order of magnitude.</p>
+<p><strong>3. Higher-dimensional address arithmetic is a recurrence, not a formula to memorise.</strong> Offset of <code>A[i1]...[in]</code> is “multiply by the next length, add the next index”, which a single <code>for</code> loop computes for any number of dimensions — <strong>and arrays whose rank is only known at runtime can’t be handled any other way.</strong></p>
+<p><strong>4. O(1) random access depends on fixed-size, contiguous elements.</strong> Let elements vary in size — strings, variable-length records — and you fall back to an array of pointers: <code>A[i]</code> yields a pointer, dereferencing costs another access, and <strong>each level of indirection is another chance at a cache miss.</strong></p>
+<p><strong>5. Verifying the bijection costs a hundred times less than reading the formula again.</strong> Writing the mapping took thirty seconds; checking it took three lines. Without the check, the bug appears later as “close but wrong” inside a matrix product, and the search costs hours.</p>
+<p><strong>6. Sparse matrices are this section’s counter-example.</strong> A <code>1000×1000</code> matrix that is 1% dense needs 4 MB row-major and about 40 KB as triples — <strong>compressed storage in 5.3 is precisely “give up O(1) random access in exchange for space”</strong>, and that trade only makes sense once you know exactly what random access was buying you.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook uses a two-dimensional <code>A[m][n]</code>; I use three dimensions, <code>A[2][3][4]</code>, because the nesting of multiplications only becomes visible once there is more than one layer</li>
+<li>The textbook’s formula carries <code>loc(0,0,0)</code> and the element size <code>L</code>; I compute element offsets only, dropping the constant terms — the two differ by an affine transform, and offsets are easier to check for bijection</li>
+<li>The textbook never checks the mapping is a bijection; I made that the primary self-test and also ran the “D2 and D3 swapped” version to get concrete collision and hole counts</li>
+<li>The textbook covers only row-major; I added the column-major formula, LAPACK’s <code>lda</code> and numpy’s <code>order</code>, because passing matrices between languages is routine in real projects</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/arrays/" class="print-no-link">#arrays</a>
+      
+        <a href="/tags/address-arithmetic/" class="print-no-link">#address arithmetic</a>
+      
+        <a href="/tags/row-major/" class="print-no-link">#row-major</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>5.2 Address arithmetic for multi-dimensional arrays: 24 cells, one swapped multiplier, four holes</div>
+      <div>https://sbti.love/multi-dimensional-address-calculation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 15, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/binary-tree/" title="6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">6.2 Binary trees: n0 = n2 + 1 counted, not memorised — 15 nodes give 8 and 7</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/tree-type-definition/" title="6.1 Defining a tree: 12 nodes, 11 edges, and why the degrees come first">
+                        <span class="hidden-mobile">6.1 Defining a tree: 12 nodes, 11 edges, and why the degrees come first</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/multi-dimensional-address-calculation/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/multi-dimensional-address-calculation/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

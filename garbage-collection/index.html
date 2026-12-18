@@ -1,0 +1,1000 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 8.5 is only a few pages in the book, yet it is the section with the longest life. Mark-sweep, reference counting, reachability, pause time — these words show up every day in the documentation">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2">
+<meta property="og:url" content="https://sbti.love/garbage-collection/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 8.5 is only a few pages in the book, yet it is the section with the longest life. Mark-sweep, reference counting, reachability, pause time — these words show up every day in the documentation">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/garbage-collection/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/garbage-collection/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-19T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="garbage collection">
+<meta property="article:tag" content="mark-sweep">
+<meta property="article:tag" content="reference counting">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/garbage-collection/01-terminal-code.png">
+  
+  
+  
+  <title>8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/garbage-collection/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/garbage-collection/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/garbage-collection/"><link rel="canonical" href="https://sbti.love/garbage-collection/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 06:40" pubdate>
+          December 19, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          67 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 8.5 is only a few pages in the book, yet it is the section with the longest life. Mark-sweep, reference counting, reachability, pause time — these words show up every day in the documentation of Java, Go, Python and Swift.</p>
+<p>I built eight objects, two chains hanging off a root, and one cycle <code>1→3→5→6→7→1</code>, then ran mark-sweep and reference counting side by side. Every number below comes from the actual output of <code>gc.c</code>, followed by several experiments I ran on copies of the program.</p>
+<figure class="highlight jboss-cli"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs jboss-cli">  场景 1：根只有 0，环 1→3→5→6→7→1 挂在 0 下面，全部可达<br>    对象:  0<span class="hljs-params">(<span class="hljs-attr">rc</span>=0,<span class="hljs-attr">m</span>=0)</span> 1<span class="hljs-params">(<span class="hljs-attr">rc</span>=2,<span class="hljs-attr">m</span>=0)</span> 2<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 3<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 4<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 5<span class="hljs-params">(<span class="hljs-attr">rc</span>=2,<span class="hljs-attr">m</span>=0)</span> 6<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 7<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span><br>    指针:  0→1,2 1→3 2→4 3→5 4→5 5→6 6→7 7→1<br>  标记-清除：标记 8 个，回收 0 个（这次没有垃圾）<br><br>场景 2：把 0 的两条出边切断（模拟 0 被置空），1.<span class="hljs-string">.7</span> 全部不可达<br>  标记-清除：标记 1 个，回收 7 个<br>  引用计数：仍有 6 个对象 rc &gt; 0（环里互相引用，谁都等对方先释放）<br>  环上 rc： 1<span class="hljs-function">:1</span> 2<span class="hljs-function">:0</span> 3<span class="hljs-function">:1</span> 4<span class="hljs-function">:1</span> 5<span class="hljs-function">:2</span> 6<span class="hljs-function">:1</span> 7<span class="hljs-function">:1</span><br></code></pre></td></tr></table></figure>
+
+<p>At first glance the headline is “mark-sweep frees 7, reference counting leaves 6”. But if you actually run the reclamation loop on those <code>rc</code> values, the picture gets sharper: <strong>reference counting does free 2 and 4, the two objects outside the cycle; the five objects inside the cycle are what it can never reclaim.</strong> Let me separate the two claims.</p>
+<h2 id="The-object-graph-and-a-four-field-struct"><a href="#The-object-graph-and-a-four-field-struct" class="headerlink" title="The object graph and a four-field struct"></a>The object graph and a four-field struct</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">int</span> id; <span class="hljs-type">int</span> mark; <span class="hljs-type">int</span> rc; <span class="hljs-type">int</span> nref; <span class="hljs-type">int</span> ref[<span class="hljs-number">3</span>]; &#125; Obj;<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li><code>mark</code>: mark bit, 0 &#x3D; unmarked, 1 &#x3D; marked</li>
+<li><code>rc</code>: reference count, how many pointers point at this object</li>
+<li><code>ref[]</code>: who this object points to; <code>nref</code> is the out-degree</li>
+</ul>
+<p>The graph is fixed:</p>
+<figure class="highlight basic"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs basic"><span class="hljs-symbol">0 </span>→ <span class="hljs-number">1</span>, <span class="hljs-number">2</span><br><span class="hljs-symbol">1 </span>→ <span class="hljs-number">3</span><br><span class="hljs-symbol">2 </span>→ <span class="hljs-number">4</span><br><span class="hljs-symbol">3 </span>→ <span class="hljs-number">5</span><br><span class="hljs-symbol">4 </span>→ <span class="hljs-number">5</span><br><span class="hljs-symbol">5 </span>→ <span class="hljs-number">6</span><br><span class="hljs-symbol">6 </span>→ <span class="hljs-number">7</span><br><span class="hljs-symbol">7 </span>→ <span class="hljs-number">1</span>        ← the cycle <span class="hljs-number">1</span>→<span class="hljs-number">3</span>→<span class="hljs-number">5</span>→<span class="hljs-number">6</span>→<span class="hljs-number">7</span>→<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>There are nine edges in total, and the <code>rc</code> values also sum to 9 (0+2+1+1+1+2+1+1). “Edge count equals the sum of <code>rc</code>“ is the first sanity check that <code>add_rc()</code> is doing its job.</p>
+<p><img src="/images/c-ds/garbage-collection/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: recursive mark plus a rebuild of the reference counts"></p>
+<h2 id="Mark-start-at-the-roots-everything-reachable-is-alive"><a href="#Mark-start-at-the-roots-everything-reachable-is-alive" class="headerlink" title="Mark: start at the roots, everything reachable is alive"></a>Mark: start at the roots, everything reachable is alive</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">mark</span><span class="hljs-params">(<span class="hljs-type">int</span> id)</span> &#123;<br>    <span class="hljs-keyword">if</span> (id &lt; <span class="hljs-number">0</span> || id &gt;= NOBJ || heap[id].mark) <span class="hljs-keyword">return</span>;    <span class="hljs-comment">/* 越界/已标记就停 */</span><br>    heap[id].mark = <span class="hljs-number">1</span>;<br>    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; heap[id].nref; j++) mark(heap[id].ref[j]);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Three lines: stop check, mark yourself, recurse into every child. Two details cannot be dropped:</p>
+<ol>
+<li><strong>The already-marked check has to sit inside the recursive call.</strong> In the cycle <code>1→3→5→6→7→1</code>, node 7 points back at 1; without the check this recurses forever and blows the stack. In scenario 1, <code>mark()</code> is called 10 times in total, and 2 of those calls return immediately: <code>7→1</code> hits an already-marked 1, and <code>4→5</code> hits an already-marked 5. The other 8 calls each mark one object.</li>
+<li><strong>The bounds check <code>id &lt; 0 || id &gt;= NOBJ</code>.</strong> A stray pointer passed in should return quietly instead of treating 8 as a valid index.</li>
+</ol>
+<p>The deepest path is <code>0→1→3→5→6→7</code> (or <code>0→2→4→5→6→7</code>), six stack frames. With eight objects that is fine, but on a real heap a linked list of length n can push recursion depth to n — which is exactly why the textbook’s <code>Mark</code> simulates the recursion with an explicit stack. I took the shortcut here because n is 8.</p>
+<p><strong>Marking is just a DFS from the root set.</strong> Mark-sweep &#x3D; DFS plus one linear sweep. Nothing more.</p>
+<h2 id="Sweep-whatever-is-unmarked-is-garbage"><a href="#Sweep-whatever-is-unmarked-is-garbage" class="headerlink" title="Sweep: whatever is unmarked is garbage"></a>Sweep: whatever is unmarked is garbage</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++) <span class="hljs-keyword">if</span> (!heap[i].mark) collected++;<br></code></pre></td></tr></table></figure>
+
+<p>The textbook’s sweep also puts the garbage block back on the free list and clears the <code>mark</code> bits. I only count, because “how to give the memory back” belongs to the allocator, not to the collector.</p>
+<p><strong>Note that sweep scans the whole heap, not only the live objects.</strong> Here it checks eight array entries; on a real heap it walks the entire heap from end to end, so the cost is proportional to heap size rather than to the number of survivors. That is the origin of the long pause associated with mark-sweep.</p>
+<p>In scenario 2, <code>heap[0].nref = 0</code> cuts both outgoing edges of 0. The root set is just 0 itself; <code>mark(0)</code> marks only 0, the sweep counts 7 unmarked objects, and <code>collected = 7</code>. None of the five cyclic objects or the two outside the cycle escape.</p>
+<h2 id="Reference-counting-6-is-only-a-snapshot-5-remain-after-the-cascade"><a href="#Reference-counting-6-is-only-a-snapshot-5-remain-after-the-cascade" class="headerlink" title="Reference counting: 6 is only a snapshot, 5 remain after the cascade"></a>Reference counting: 6 is only a snapshot, 5 remain after the cascade</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">add_rc</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> &#123;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++) heap[i].rc = <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++)<br>        <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; heap[i].nref; j++) heap[heap[i].ref[j]].rc++;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>The rule is simple: <strong>someone points at me, <code>rc</code> goes up by one; that someone stops pointing, <code>rc</code> goes down by one; when <code>rc</code> hits zero, reclaim immediately.</strong> The advantage is instant reclamation: the moment the last reference disappears the object can be freed, with no global pause to wait for. C++’s <code>shared_ptr</code>, Swift’s ARC and CPython’s object header all work this way.</p>
+<p>Its blind spot is in the scenario 2 output — but there is a subtlety in reading it. The line “still 6 objects with rc &gt; 0” is a <strong>snapshot taken right after cutting 0’s out-edges and recomputing rc</strong>, not the result of running reclamation. I added a real cascade collector in a copy of the program:</p>
+<ul>
+<li>After the cut, <code>rc[2] = 0</code>, so 2 is reclaimed;</li>
+<li>Reclaiming 2 decrements what it points at, so <code>rc[4]</code> drops from 1 to 0 and 4 is reclaimed;</li>
+<li>Reclaiming 4 decrements <code>rc[5]</code>, which falls from 2 to 1 and stops there;</li>
+<li>In the end the objects reclaimed immediately are 2 and 4 (plus the empty shell 0 itself), <strong>leaving five objects — 1, 3, 5, 6, 7 — every one with rc equal to 1.</strong></li>
+</ul>
+<p>So the accurate statement is: <strong>reference counting can clean up the tails outside the cycle; inside the cycle the five objects hold each other up and none of them can be reclaimed.</strong> Also, the output line labelled “环上 rc” (rc on the cycle) lists object 2 as well even though 2 is not on the cycle; the label is a bit loose, and membership in the cycle is defined by the graph, not by that line.</p>
+<p>The output also exposes an implementation detail: in scenario 1, <strong>object 0 has <code>rc = 0</code></strong>. It is the root, nothing points at it, and a naive reference counter would free it on the first step. Real implementations count the roots as holders: globals, stack slots and registers all contribute to <code>rc</code>. In C++ the root is itself a <code>shared_ptr</code> variable; in Python the root is a reference in a module or stack frame. <strong>Root references cannot be left out of the count.</strong></p>
+<p><strong>Reference counting asks “does anybody point at me”; marking asks “is there a path from the root to me”.</strong> That one-word difference is why it loses on cycles.</p>
+<p><img src="/images/c-ds/garbage-collection/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: mark-sweep frees 7, reference counting leaves the cycle behind"></p>
+<h2 id="Cutting-the-cycle-one-edge-7→1-is-worth-eight-objects"><a href="#Cutting-the-cycle-one-edge-7→1-is-worth-eight-objects" class="headerlink" title="Cutting the cycle: one edge 7→1 is worth eight objects"></a>Cutting the cycle: one edge 7→1 is worth eight objects</h2><p>Since the cycle is the only thing reference counting loses on, here is a second experiment on a copy: cut <code>0→1</code> and <code>0→2</code> as before, and also delete the single edge <code>7→1</code>. The recomputed counts are:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">1</span>:<span class="hljs-number">0</span> <span class="hljs-number">2</span>:<span class="hljs-number">0</span> <span class="hljs-number">3</span>:<span class="hljs-number">1</span> <span class="hljs-number">4</span>:<span class="hljs-number">1</span> <span class="hljs-number">5</span>:<span class="hljs-number">2</span> <span class="hljs-number">6</span>:<span class="hljs-number">1</span> <span class="hljs-number">7</span>:<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>The cascade now runs to completion: 1 and 2 hit zero; reclaiming 1 sets <code>rc[3] = 0</code>; reclaiming 2 sets <code>rc[4] = 0</code>; reclaiming 4 takes <code>rc[5]</code> from 2 to 1 to 0, and then 5, 6, 7 fall one after another. <strong>All eight objects are reclaimed.</strong> Mark-sweep still marks 1 and collects 7.</p>
+<p>The only difference between the two experiments is one edge, <code>7→1</code>. Break it and reference counting degenerates into an ordinary chain of frees; keep it and the counter waits forever for “the last reference” that never disappears. For the same seven garbage objects, marking does not care about shape — only reachability — so it collects them all; reference counting only looks at local in-degree and stays trapped by a five-node cycle.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. “Garbage” is defined by reachability, not by reference count.</strong> That is the most valuable sentence in the section. For objects in memory, directory entries on disk, or rows in a database, “is this still useful?” should be answered by “can I get here from the roots?”, not by “is someone pointing at it?”.</p>
+<p><strong>2. Mark-sweep has to stop the world.</strong> Pointers cannot change during marking or objects get missed or mis-marked, and sweeping is linear in heap size. Eight objects finish instantly, of course, but this is the pause that Java’s G1 and ZGC have spent over a decade shrinking.</p>
+<p><strong>3. Reference counting suits acyclic structures; marking suits arbitrary graphs.</strong> Directory trees and DAGs can use reference counts (a hard link is an rc), but once the object graph has a cycle you need marking. That is why CPython combines reference counting with a generational mark-sweep collector whose <code>gc</code> module exists specifically to handle cycles.</p>
+<p><strong>4. Automatic GC in C is hard mainly because the roots cannot be found.</strong> Pointers on the stack or in registers are not reported by the compiler, and pointers in globals cannot be enumerated reliably at run time. Conservative collectors like Boehm GC scan the entire stack and static area and treat every word that looks like a pointer as one — the price is false retention when an integer happens to look like an address.</p>
+<p><strong>5. The generational hypothesis drops GC from O(heap) to O(survivors).</strong> Most objects die young: put new objects in a young generation and collecting just that generation reclaims the overwhelming majority of garbage. That is the basis of Java’s young&#x2F;old split and V8’s scavenger — absent from the textbook, but foundational to modern collectors.</p>
+<p><strong>6. Tri-color marking is the core of concurrent GC.</strong> White (unvisited), grey (visited, children pending), black (done). The mutator and the collector can run concurrently as long as a write barrier prevents missed marks. Go’s collector is tri-color marking with a hybrid write barrier.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook builds mark-sweep on a heap plus free list; I model it with an object array, skipping real pointer manipulation and the free list</li>
+<li>The textbook mentions reference counting (8.5.1) but gives no concrete cycle; I constructed <code>1→3→5→6→7→1</code> and printed both methods side by side</li>
+<li>The textbook’s <code>Mark</code> simulates recursion with a stack; I used plain recursion, which is safe for eight objects</li>
+<li>The textbook does not compare the two methods; I added three follow-up experiments — the reference-count cascade, the <code>rc = 0</code> root problem, and breaking <code>7→1</code> to reclaim everything — plus counts of <code>mark()</code> calls and early returns</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/garbage-collection/" class="print-no-link">#garbage collection</a>
+      
+        <a href="/tags/mark-sweep/" class="print-no-link">#mark-sweep</a>
+      
+        <a href="/tags/reference-counting/" class="print-no-link">#reference counting</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2</div>
+      <div>https://sbti.love/garbage-collection/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 19, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/hash-table/" title="9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27">
+                        <span class="hidden-mobile">9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/garbage-collection/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/garbage-collection/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

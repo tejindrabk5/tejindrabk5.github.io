@@ -1,0 +1,984 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="3.2 这一节给了五个例子：数制转换、括号匹配、行编辑、迷宫、表达式求值。前三个太短（括号匹配单独写过，数制转换和行编辑合在另一篇里），这一篇挑后两个——它们都需要拿栈来记住回去的路。 这也是全章第一次出现”栈不是用来存数据的，是用来存决策状态”的用法。存数据谁都会，存状态才是这一节真正的分界点。 迷宫：栈里存的是路径，也是退路12345678910迷宫（* 路径，· 未走，× 死路）：   #">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11">
+<meta property="og:url" content="https://sbti.love/zh/maze-and-expression-evaluation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="3.2 这一节给了五个例子：数制转换、括号匹配、行编辑、迷宫、表达式求值。前三个太短（括号匹配单独写过，数制转换和行编辑合在另一篇里），这一篇挑后两个——它们都需要拿栈来记住回去的路。 这也是全章第一次出现”栈不是用来存数据的，是用来存决策状态”的用法。存数据谁都会，存状态才是这一节真正的分界点。 迷宫：栈里存的是路径，也是退路12345678910迷宫（* 路径，· 未走，× 死路）：   #">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/maze-and-expression-evaluation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/maze-and-expression-evaluation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-12T06:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="栈">
+<meta property="article:tag" content="表达式求值">
+<meta property="article:tag" content="迷宫">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/maze-and-expression-evaluation/01-terminal-code.png">
+  
+  
+  
+  <title>3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/maze-and-expression-evaluation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/maze-and-expression-evaluation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/maze-and-expression-evaluation/"><link rel="canonical" href="https://sbti.love/zh/maze-and-expression-evaluation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 06:20" pubdate>
+          2026年12月12日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.8k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          24 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>3.2 这一节给了五个例子：数制转换、括号匹配、行编辑、迷宫、表达式求值。前三个太短（括号匹配单独写过，数制转换和行编辑合在另一篇里），这一篇挑后两个——<strong>它们都需要拿栈来记住回去的路。</strong></p>
+<p>这也是全章第一次出现”栈不是用来存数据的，是用来存决策状态”的用法。存数据谁都会，存状态才是这一节真正的分界点。</p>
+<h2 id="迷宫：栈里存的是路径，也是退路"><a href="#迷宫：栈里存的是路径，也是退路" class="headerlink" title="迷宫：栈里存的是路径，也是退路"></a>迷宫：栈里存的是路径，也是退路</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs clean">迷宫（* 路径，· 未走，× 死路）：<br>   # # # # # # # #<br>   # * * * * * x #<br>   # # . # # * # #<br>   # # . * * * # #<br>   # # # * # # # #<br>   # . . * # . . #<br>   # # # * * * * #<br>   # # # # # # # #<br>  栈内路径 <span class="hljs-number">15</span> 步：(<span class="hljs-number">1</span>,<span class="hljs-number">1</span>)(<span class="hljs-number">1</span>,<span class="hljs-number">2</span>)(<span class="hljs-number">1</span>,<span class="hljs-number">3</span>)(<span class="hljs-number">1</span>,<span class="hljs-number">4</span>)(<span class="hljs-number">1</span>,<span class="hljs-number">5</span>)(<span class="hljs-number">2</span>,<span class="hljs-number">5</span>)(<span class="hljs-number">3</span>,<span class="hljs-number">5</span>)(<span class="hljs-number">3</span>,<span class="hljs-number">4</span>)(<span class="hljs-number">3</span>,<span class="hljs-number">3</span>)(<span class="hljs-number">4</span>,<span class="hljs-number">3</span>)(<span class="hljs-number">5</span>,<span class="hljs-number">3</span>)(<span class="hljs-number">6</span>,<span class="hljs-number">3</span>)(<span class="hljs-number">6</span>,<span class="hljs-number">4</span>)(<span class="hljs-number">6</span>,<span class="hljs-number">5</span>)(<span class="hljs-number">6</span>,<span class="hljs-number">6</span>)<br></code></pre></td></tr></table></figure>
+
+<p><code>(1,6)</code> 那个 <code>x</code> 是死路：从 (1,5) 往东走到 (1,6)，四面都是墙，退回来把它标记成死路。<strong>这一步”退回来”就是回溯。</strong> 没有栈，你没法知道该退到哪一格。</p>
+<p><img src="/zh/images/c-ds/maze-and-expression-evaluation/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：迷宫 DFS 与后缀表达式求值"></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">int</span> r, c, d; &#125; Pos;       <span class="hljs-comment">/* row, column, and which direction we are trying */</span><br>...<br><span class="hljs-keyword">if</span> (p-&gt;d &gt; <span class="hljs-number">3</span>) &#123; maze[p-&gt;r][p-&gt;c] = <span class="hljs-number">-1</span>; top--; <span class="hljs-keyword">continue</span>; &#125;   <span class="hljs-comment">/* all four directions tried: pop */</span><br>r = p-&gt;r + dir[p-&gt;d][<span class="hljs-number">0</span>]; c = p-&gt;c + dir[p-&gt;d][<span class="hljs-number">1</span>]; p-&gt;d++;<br><span class="hljs-keyword">if</span> (maze[r][c] == <span class="hljs-number">1</span>) &#123; maze[r][c] = <span class="hljs-number">2</span>; st[++top] = (Pos)&#123;r, c, <span class="hljs-number">0</span>&#125;; &#125;<br></code></pre></td></tr></table></figure>
+
+<p><strong>关键是 <code>d</code> 这个字段。</strong> 栈里不只是”走过的位置”，还记着”这个位置已经试到第几个方向”。退回来的时候不能从头再试，否则会在两个格子之间来回打转，永远出不来。</p>
+<p>这是迷宫和普通 DFS 最大的区别，也是很多人写错的地方：普通 DFS 靠一个 <code>visited</code> 数组就够，因为它的目标是”访问所有结点”，重复访问无所谓；迷宫的目标是”找到一条路”，需要知道”哪一步是从哪一步来的”，而这个信息只能存在栈里。</p>
+<p>方向顺序是东南西北（<code>{0,1},{1,0},{0,-1},{-1,0}</code>），所以路径先往东走到底，再往南。</p>
+<p><strong>15 步这个数字值得看一眼。</strong> 从 (1,1) 到 (6,6) 的曼哈顿距离是 5+5&#x3D;10，实际路径 15 步，多出来的 5 步是绕行——绕过 (2,3)(3,3) 那一段竖墙和 (5,4) 那一段横墙。<strong>最短路径和 DFS 找到的第一条路径不是一回事</strong>，DFS 只保证找到一条，不保证最短。要最短就换 BFS，那就是 7.3 图遍历的内容了。</p>
+<p>栈深度这里也顺手定了个上界：最坏情况是走遍所有通路格，8×8 的迷宫最多 64 格，所以 <code>Pos st[64]</code> 就够，不需要动态扩容。<strong>搜索类问题里，栈深度的上界通常等于”状态总数”，这个数能提前算出来，就别用链栈。</strong></p>
+<h2 id="表达式求值：两个栈，算符优先"><a href="#表达式求值：两个栈，算符优先" class="headerlink" title="表达式求值：两个栈，算符优先"></a>表达式求值：两个栈，算符优先</h2><figure class="highlight subunit"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs subunit">3<span class="hljs-string">+4</span>*2        = 11<br>(3<span class="hljs-string">+4</span>)*2      = 14<br>10<span class="hljs-string">-2</span>*3<span class="hljs-string">+1</span>     = 5<br>100/7        = 14<br></code></pre></td></tr></table></figure>
+
+<p><code>3+4*2 = 11</code> 而不是 14，靠的是这条规则：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (ot &gt;= <span class="hljs-number">0</span> &amp;&amp; op[ot] != <span class="hljs-string">&#x27;(&#x27;</span> &amp;&amp; prec(op[ot]) &gt;= prec(s[i])) apply();<br>op[++ot] = s[i];<br></code></pre></td></tr></table></figure>
+
+<p>遇到 <code>*</code> 时，栈顶是 <code>+</code>，<code>prec(&#39;+&#39;) = 1 &lt; prec(&#39;*&#39;) = 2</code>，<strong>不弹</strong>，<code>*</code> 压栈。所以先算 <code>4*2</code>，再算 <code>3+8</code>。</p>
+<p>遇到 <code>+</code> 时栈顶也是 <code>+</code>，<code>1 &gt;= 1</code>，<strong>弹出来先算</strong>。所以 <code>10-2*3+1</code>：先算 <code>2*3=6</code>，再算 <code>10-6=4</code>，再算 <code>4+1=5</code>。</p>
+<p><strong><code>&gt;=</code> 里的这个等号决定了左结合。</strong> 如果是 <code>&gt;</code>，<code>10-2-3</code> 会变成 <code>10-(2-3) = 11</code>，错。这个等号是整段代码里唯一一个”删掉它能编译、能跑、只在特定输入下错”的地方——减法和除法才暴露它，加法乘法看不出来。</p>
+<p><code>100/7 = 14</code> 是整数除法截断，不是 bug——我用的 <code>int</code>，要精确值得用 <code>double</code>，但那样栈就得存 <code>double</code>，<code>prec()</code> 和 <code>apply()</code> 的类型都要改。教学代码里保持 <code>int</code>，是为了让”截断”这件事显式地摆在输出里。</p>
+<p><img src="/zh/images/c-ds/maze-and-expression-evaluation/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：迷宫路径步数与表达式求值结果"></p>
+<h2 id="两个例子的依赖关系"><a href="#两个例子的依赖关系" class="headerlink" title="两个例子的依赖关系"></a>两个例子的依赖关系</h2><p>课本把迷宫和表达式求值放在同一节，不是随便排的。<strong>表达式求值遇到右括号时，处理方式是”一直弹到左括号为止”：</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (op[ot] != <span class="hljs-string">&#x27;(&#x27;</span>) apply();<br>ot--;                       <span class="hljs-comment">/* 丢掉左括号 */</span><br></code></pre></td></tr></table></figure>
+
+<p>如果输入的括号不匹配——比如 <code>(3+4*2</code> 少了右括号，或者 <code>3+4)*2</code> 多了右括号——这个 <code>while</code> 会一直弹到栈底以下，<code>op[-1]</code> 就是越界读。<strong>真实代码必须先做一次括号匹配检查，而那个检查就是 3.2.2 的例子。</strong></p>
+<p>所以这一节的三个例子构成一条链：括号匹配 → 表达式求值 → （数制转换&#x2F;行编辑是旁支）。<strong>做表达式求值之前先想清楚”括号不匹配时怎么办”，比事后加 <code>if</code> 有用得多。</strong></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 栈适合”需要记住来路”的问题。</strong> 迷宫、表达式、括号匹配、撤销操作、浏览器后退，本质都是”先处理最近的、还没处理完的事”。判断标准很简单：**问题里有没有”回退”或”嵌套”**。有就上栈。</p>
+<p><strong>2. 迷宫的 <code>d</code> 字段可以换成”visited 数组 + 每次重试四个方向”。</strong> 后者代码更短，但会重复试已经失败的方向，最坏多 4 倍。<strong>用状态换时间，是这类搜索的通用优化。</strong></p>
+<p><strong>3. 表达式求值有两个栈，但可以压成一个。</strong> 把数字和运算符存在同一个栈里，遇到运算符时弹两个数字——省一个栈，但类型要 union，可读性差。课本用两个栈是对的，教学价值大于那点空间。</p>
+<p><strong>4. 中缀转后缀（逆波兰）是同一个算法。</strong> 上面 <code>eval</code> 的算符栈逻辑，把”边算边压”改成”直接输出”，就得到后缀表达式。<strong>很多人以为这是两个算法，其实是同一个算法的两种用法。</strong></p>
+<p><strong>5. 边界：<code>(3+4)*2</code> 里右括号的处理是”弹到左括号为止”。</strong> 如果输入括号不匹配，<code>ot--</code> 会跳过栈底，<code>op[-1]</code> 越界——真实代码必须先做一次括号匹配检查（就是 3.2.2 那个例子）。<strong>这两个例子放在同一节不是随意的，是有依赖关系的。</strong></p>
+<p><strong>6. 崩溃点：迷宫数组的边界必须是墙。</strong> 我第一版把外圈写成 1（可走），结果 DFS 走出数组，写到 <code>maze[-1][...]</code>，<code>zsh</code> 报 138（SIGBUS）。<strong>凡是靠”边界值”终止搜索的代码，都要先把边界设成”不可走”。</strong></p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 3.2.4 的 <code>maze</code> 用 0&#x2F;1 表示的约定与我这版相反；我统一成 0 墙、1 通路，纯粹为了 <code>printf</code> 里选字符方便</li>
+<li>课本的 <code>NextPos</code> 返回下一个位置的坐标，我在栈元素里直接存方向下标</li>
+<li>课本 3.2.5 用 <code>OperandType</code> 和 <code>OperatorType</code> 两个栈，我只支持一位以上的正整数和四则运算，没有小数点、没有负号</li>
+<li>课本的算符优先表是一张二维表，我用 <code>prec()</code> 函数硬编码优先级</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%A0%88/" class="print-no-link">#栈</a>
+      
+        <a href="/zh/tags/%E8%BF%B7%E5%AE%AB/" class="print-no-link">#迷宫</a>
+      
+        <a href="/zh/tags/%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%B1%82%E5%80%BC/" class="print-no-link">#表达式求值</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11</div>
+      <div>https://sbti.love/zh/maze-and-expression-evaluation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/number-base-conversion-and-line-editing/" title="3.2.1 / 3.2.3 数制转换与行编辑：同一套栈，一个管顺序反过来，一个管撤销">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.2.1 / 3.2.3 数制转换与行编辑：同一套栈，一个管顺序反过来，一个管撤销</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/stack-implementation/" title="3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍">
+                        <span class="hidden-mobile">3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/maze-and-expression-evaluation/" hreflang="en" lang="en">EN</a><a href="/zh/maze-and-expression-evaluation/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

@@ -1,0 +1,1036 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="4.1 讲串的 ADT，4.2 讲三种存储：定长顺序、堆分配、块链。三种里只有定长顺序存储是课本全程在用的——因为后面 4.3 的 Index、SubString 全都按 SString 写。 SString 的定义是 typedef unsigned char SString[MAXSTRLEN + 1]，**ch[0] 存长度，字符从 ch[1] 开始**。这个设计和我平时写的 C 字符串正好">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4.1 &#x2F; 4.2 串的表示和实现：ch[0] 说长度 14，strlen 量出 15">
+<meta property="og:url" content="https://sbti.love/zh/string-representation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="4.1 讲串的 ADT，4.2 讲三种存储：定长顺序、堆分配、块链。三种里只有定长顺序存储是课本全程在用的——因为后面 4.3 的 Index、SubString 全都按 SString 写。 SString 的定义是 typedef unsigned char SString[MAXSTRLEN + 1]，**ch[0] 存长度，字符从 ch[1] 开始**。这个设计和我平时写的 C 字符串正好">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/string-representation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/string-representation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-13T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.025Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="串">
+<meta property="article:tag" content="存储表示">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/string-representation/01-terminal-code.png">
+  
+  
+  
+  <title>4.1 / 4.2 串的表示和实现：ch[0] 说长度 14，strlen 量出 15 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/string-representation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/string-representation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/string-representation/"><link rel="canonical" href="https://sbti.love/zh/string-representation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="4.1 / 4.2 串的表示和实现：ch[0] 说长度 14，strlen 量出 15"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-13 06:40" pubdate>
+          2026年12月13日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.1k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          35 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">4.1 / 4.2 串的表示和实现：ch[0] 说长度 14，strlen 量出 15</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>4.1 讲串的 ADT，4.2 讲三种存储：定长顺序、堆分配、块链。三种里只有定长顺序存储是课本全程在用的——因为后面 4.3 的 <code>Index</code>、<code>SubString</code> 全都按 <code>SString</code> 写。</p>
+<p><code>SString</code> 的定义是 <code>typedef unsigned char SString[MAXSTRLEN + 1]</code>，**<code>ch[0]</code> 存长度，字符从 <code>ch[1]</code> 开始**。这个设计和我平时写的 C 字符串正好错开一位，坑就出在这一位上。</p>
+<h2 id="定长串：长度存在第一个字节里"><a href="#定长串：长度存在第一个字节里" class="headerlink" title="定长串：长度存在第一个字节里"></a>定长串：长度存在第一个字节里</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-meta">#<span class="hljs-keyword">define</span> MAXSTRLEN 16</span><br><span class="hljs-keyword">typedef</span> <span class="hljs-type">unsigned</span> <span class="hljs-type">char</span> SString[MAXSTRLEN + <span class="hljs-number">1</span>];<br></code></pre></td></tr></table></figure>
+
+<p>为什么是 <code>MAXSTRLEN + 1</code> 而不是 <code>MAXSTRLEN</code>？因为要多留一格给长度字节。<strong>开 16 格字符的位置，实际只有 15 格能放字符。</strong></p>
+<p><code>Concat</code> 的课本逻辑很清楚：两段加起来不超过 <code>MAXSTRLEN</code> 就整段接，超了就接第一段加第二段的前半截，返回 0 表示截断。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">Concat</span><span class="hljs-params">(SString T, SString S1, SString S2)</span> &#123;<br>    <span class="hljs-type">int</span> i, uncut = <span class="hljs-number">1</span>;<br>    <span class="hljs-keyword">if</span> (S1[<span class="hljs-number">0</span>] + S2[<span class="hljs-number">0</span>] &lt;= MAXSTRLEN) &#123;<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S1[<span class="hljs-number">0</span>]; i++) T[i] = S1[i];<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S2[<span class="hljs-number">0</span>]; i++) T[S1[<span class="hljs-number">0</span>] + i] = S2[i];<br>        T[<span class="hljs-number">0</span>] = (<span class="hljs-type">unsigned</span> <span class="hljs-type">char</span>)(S1[<span class="hljs-number">0</span>] + S2[<span class="hljs-number">0</span>]);<br>    &#125; <span class="hljs-keyword">else</span> &#123;<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= S1[<span class="hljs-number">0</span>]; i++) T[i] = S1[i];<br>        <span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt;= MAXSTRLEN - S1[<span class="hljs-number">0</span>]; i++) T[S1[<span class="hljs-number">0</span>] + i] = S2[i];<br>        T[<span class="hljs-number">0</span>] = MAXSTRLEN; uncut = <span class="hljs-number">0</span>;<br>    &#125;<br>    <span class="hljs-keyword">return</span> uncut;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>MAXSTRLEN = 16</code>，<code>&quot;data&quot;</code>（4）+ <code>&quot;_structure&quot;</code>（10）&#x3D; 14，放得下：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros"><span class="hljs-attribute">MAXSTRLEN</span>=16, <span class="hljs-attribute">S1</span>=<span class="hljs-string">&quot;data&quot;</span>(4), <span class="hljs-attribute">S2</span>=<span class="hljs-string">&quot;_structure&quot;</span>(10)<br>Concat 返回 1（0 = 被截断），T[0]=14<br>按 ch[0] 长度打印：data_structure<br></code></pre></td></tr></table></figure>
+
+<p>注意第二个分支里 <code>T[0] = MAXSTRLEN</code> 而不是 <code>S1[0] + S2[0]</code>。<strong>长度字段必须和实际写入的字符数一致，否则后面所有按 <code>ch[0]</code> 遍历的循环都会读越界。</strong> 如果 <code>S2</code> 是 15 个字符，<code>4 + 15 = 19 &gt; 16</code>，<code>T</code> 会接 <code>&quot;data&quot;</code> 加上 <code>S2</code> 的前 12 个字符，<code>T[0]</code> 写 16，返回 0——<strong>返回值就是”你拿到的是残本”的唯一提示，而它特别容易被忽略。</strong></p>
+<p><img src="/zh/images/c-ds/string-representation/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：定长串的 Concat 与堆串的 Assign"></p>
+<h2 id="那个-15"><a href="#那个-15" class="headerlink" title="那个 15"></a>那个 15</h2><p>为了确认这串东西能不能直接丢给 <code>printf(&quot;%s&quot;)</code>，我多加了一行 <code>strlen((char *)c + 1)</code>：</p>
+<figure class="highlight autohotkey"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs autohotkey">从 ch+<span class="hljs-number">1</span> 当成 C 字符串打印：dat<span class="hljs-built_in">a_structure</span><br>用 strlen 量 SString：<span class="hljs-number">15</span>（长度字节被当成了串的一部分）<br></code></pre></td></tr></table></figure>
+
+<p><code>T[0] = 14</code>，<code>strlen</code> 说是 15，差了 1。差在哪？</p>
+<p><strong><code>SString</code> 只保证 <code>ch[1]..ch[14]</code> 有内容，它不写 <code>&#39;\0&#39;</code>。</strong> 所以 <code>strlen</code> 从 <code>ch[1]</code> 数到 <code>ch[14]</code> 拿到 14 个字符之后，<strong>并没有停</strong>，继续往后读 <code>ch[15]</code>。这次 <code>ch[15]</code> 里躺着的残留字节是 <code>0x01</code>（SOH，控制字符），不是 0，于是它也被算进长度——数到第 15 个，再往后 <code>ch[16]</code> 恰好是 0，才停下来。</p>
+<p>结论：量出 15 <strong>纯属运气</strong>。<code>ch[15]</code> 和 <code>ch[16]</code> 是栈上的残留字节，换个编译选项、换个函数调用栈、前面多调一个函数，它们可能是任何值。最好的情况 <code>ch[15]</code> 是 0，<code>strlen</code> 量出 14（”看起来对”）；最坏的情况 17 个字节里一个 0 都没有，<code>strlen</code> 就越过数组边界去读相邻的栈变量——<strong>这时候才是真的未定义行为，<code>-fsanitize=address</code> 会直接报 stack-buffer-overflow。</strong></p>
+<p>值得说清楚的是：这一次它没有越界。<code>SString</code> 是 17 字节（下标 0..16），<code>ch[15] = 0x01</code>、<code>ch[16] = 0</code> 都在数组内，所以严格讲这还只是”读到未初始化的字节”，没踩到别人的内存。<strong>但”这次没崩”和”这个写法是对的”是两件事。</strong> 靠残留字节恰好是 0 才能正常工作的代码，在测试环境里永远是绿的，上线换个编译器版本就出事。</p>
+<h2 id="从-ch-直接打印，看起来一切正常"><a href="#从-ch-直接打印，看起来一切正常" class="headerlink" title="从 ch 直接打印，看起来一切正常"></a>从 ch 直接打印，看起来一切正常</h2><figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs dns">从 <span class="hljs-type">ch</span> 直接打印（第一个字节是长度 <span class="hljs-number">14</span>）：<br></code></pre></td></tr></table></figure>
+
+<p>这一行的输出是 <code>data_structure</code>，看着完全正确。实际发生的是：<code>printf(&quot;%s&quot;)</code> 从 <code>ch[0]</code> 开始读，第一个字节是 <code>0x0E</code>（十进制 14，SO 控制字符），<strong>终端不显示控制字符，所以它像空气一样过去了</strong>，接着才打印 <code>data_structure</code>。</p>
+<p>字节上确实多了一个 <code>0x0E</code>。<strong>这种”看着对”的输出最费时间</strong>：等到它被写进文件、被别的程序读、被上传到服务器，就变成”为什么开头有个乱码””为什么比较两个串总是不相等”——而排查的人根本不会想到长度字段被当成了内容。</p>
+<p>想安全混用 C 字符串函数，只有一条路：<strong>自己维护长度，不碰 <code>strlen</code><strong>。所有遍历都写成 <code>for (i = 1; i &lt;= S[0]; i++)</code>。这也是课本全书对 <code>SString</code> 的唯一写法——</strong>它不是课本偷懒，是这个表示法下唯一正确的用法。</strong></p>
+<h2 id="堆分配串：多一个-int，换来能混用"><a href="#堆分配串：多一个-int，换来能混用" class="headerlink" title="堆分配串：多一个 int，换来能混用"></a>堆分配串：多一个 int，换来能混用</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">char</span> *ch; <span class="hljs-type">int</span> length; &#125; HString;<br></code></pre></td></tr></table></figure>
+
+<p>长度单独放一个 <code>int</code>，<code>ch</code> 按实际长度 <code>malloc</code>，末尾补 <code>&#39;\0&#39;</code>：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs routeros">堆串：<span class="hljs-attribute">length</span>=14, <span class="hljs-attribute">ch</span>=data_structure, <span class="hljs-attribute">strlen</span>=14<br></code></pre></td></tr></table></figure>
+
+<p>这次 <code>length</code> 和 <code>strlen</code> 才对得上——因为 <code>HStrAssign</code> 里补了一句 <code>T-&gt;ch[len] = &#39;\0&#39;</code>。</p>
+<p><strong>这 4 个字节买到了什么？</strong> 买到的是”这个串可以交给任何标准库函数”。<code>printf</code>、<code>strcmp</code>、<code>strcpy</code>、正则库、JSON 库，全都要 <code>&#39;\0&#39;</code> 结尾。<strong>代价是一次 <code>malloc</code>、一次 <code>free</code>，以及一个必须和 <code>ch</code> 同步维护的字段</strong>——忘记更新 <code>length</code> 是堆串最常见的 bug，而定长串连”忘记更新”的机会都没有，因为长度就在 <code>ch[0]</code> 里，写字符必然顺手改它。</p>
+<p><img src="/zh/images/c-ds/string-representation/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：定长串与堆串，长度对不上的那 1 位"></p>
+<h2 id="三种表示摆在一起"><a href="#三种表示摆在一起" class="headerlink" title="三种表示摆在一起"></a>三种表示摆在一起</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>定长顺序</th>
+<th>堆分配</th>
+<th>块链</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>长度存哪</td>
+<td><code>ch[0]</code>（1 字节，最大 255）</td>
+<td>独立 <code>int</code></td>
+<td>独立 <code>int</code></td>
+</tr>
+<tr>
+<td>容量上限</td>
+<td><code>MAXSTRLEN</code></td>
+<td>内存</td>
+<td>内存</td>
+</tr>
+<tr>
+<td>能否用 <code>strlen</code>&#x2F;<code>printf</code></td>
+<td><strong>不能</strong></td>
+<td>能</td>
+<td>不能</td>
+</tr>
+<tr>
+<td>存储密度</td>
+<td>≈ 1.0</td>
+<td>≈ 1.0</td>
+<td>0.3~0.9（看块大小）</td>
+</tr>
+<tr>
+<td>中间插入</td>
+<td>O(n) 搬移</td>
+<td>O(n) 搬移</td>
+<td>改指针</td>
+</tr>
+<tr>
+<td>内存管理</td>
+<td>无</td>
+<td><code>malloc</code>&#x2F;<code>free</code></td>
+<td>每块 <code>malloc</code>&#x2F;<code>free</code></td>
+</tr>
+</tbody></table>
+<p>三种里只有块链是”为插入删除而生”的，也只有它明显浪费空间。<code>CHUNKSIZE = 4</code> 时，**每 4 个字符要配 8 个字节指针，存储密度只有 <code>4/12 ≈ 0.33</code>**；块越大越划算，<code>CHUNKSIZE = 80</code> 时密度升到 <code>80/88 ≈ 0.91</code>。</p>
+<p><strong>所以真实的块链串块都很大（一个磁盘页级别），小块块链只活在教科书里。</strong> 下一节单独写它。</p>
+<h2 id="1-based-和-0-based-的摩擦"><a href="#1-based-和-0-based-的摩擦" class="headerlink" title="1-based 和 0-based 的摩擦"></a>1-based 和 0-based 的摩擦</h2><p><code>SString</code> 的 <code>ch[1]</code> 是第一个字符，<code>char *s</code> 的 <code>s[0]</code> 是第一个。混用时每一次下标都要在心里减一。</p>
+<p>这个成本不在 CPU 上，在人身上。**”每次都要想一下”的代码，写的人会累，读的人会怀疑，review 的人会算错。** 课本这么设计有它的年代原因（<code>ch[0]</code> 存长度省一个字段，在以 KB 计内存的时代很实在），但今天写新代码，直接用 <code>char*</code> + 单独的长度，比省那 1 个字节值钱得多。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. <code>SString</code> 把长度塞进 <code>ch[0]</code>，代价是”C 字符串的所有函数都不能用”。</strong> <code>strlen</code> 会把长度字节当成第一个字符；<code>printf(&quot;%s&quot;)</code> 会把 <code>0x0E</code> 当控制字符输出，看不见，但字节真的多了。<strong>用一个自定义的不变式，就得放弃全部依赖 <code>&#39;\0&#39;</code> 的库函数——这两件事必须一起接受，不能只挑一半。</strong></p>
+<p><strong>2. 量出 15 而不是 14，纯属运气。</strong> <code>ch[15]</code> 里碰巧是 <code>0x01</code>，<code>ch[16]</code> 碰巧是 0。换个编译选项、换个调用栈，可能是 14、16、17，甚至越界。**”这次跑对了”和”这个写法是对的”，是两件完全不同的事。**</p>
+<p><strong>3. <code>SString</code> 不写 <code>&#39;\0&#39;</code>，这是设计，不是遗漏。</strong> 空间是 <code>MAXSTRLEN + 1</code>，那 1 格是给长度字节的，不是给终止符的。<strong>看到”少了一个 <code>&#39;\0&#39;</code>“就想补上，是把两种设计混成了一种</strong>——补了之后 <code>ch[0]</code> 还是长度，<code>strlen</code> 还是从长度字节开始数，一点没解决。</p>
+<p><strong>4. 堆串多加一个 <code>int length</code>，换来”能安全混用 C 函数”。</strong> 在”要和外部库交互”的场景下，这 4 字节非常值；如果这个串从头到尾只在自己模块里流转，那它就是纯开销。**”要不要和外部世界说话”是选表示法的第一问。**</p>
+<p><strong>5. 块链串基本不用，原因是存储密度。</strong> 一个块存 4 个字符却要 8 字节指针，密度 30% 左右。只有”串极长、需要分块处理、且频繁插入删除”才划算。<strong>注意今天的文本编辑器用的是 gap buffer，不是块链——动机相同（避免整体搬移），做法更省。</strong></p>
+<p><strong>6. 截断必须让调用方知道。</strong> <code>Concat</code> 返回 0 就是干这个的。**静默截断是最坏的一种”错误处理”**：数据少了、程序不报错、等到用户发现内容不完整，已经过了很久。凡是”可能装不下”的接口，返回值里必须有一个位专门说这件事。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li><code>MAXSTRLEN</code> 课本是 255，这里 16——为了让截断在三行输出里就能看见，不用跑长数据</li>
+<li>课本 <code>Concat</code> 的 <code>uncut</code> 用 <code>Status</code>（<code>TRUE</code>&#x2F;<code>FALSE</code>）返回，这里用 <code>int</code> 的 1&#x2F;0，纯粹为了少 include 一个头文件</li>
+<li>课本没写”定长串和 C 字符串混用会怎样”，这段 <code>strlen</code> 验证是我加的——<strong>它是这一节唯一能让人真正记住”<code>ch[0]</code> 不是字符”的方法</strong></li>
+<li>课本 4.2.3 说块链”存储密度低”但没给数；我按 64 位系统把 32% 算了出来，放在上面那张表里</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E4%B8%B2/" class="print-no-link">#串</a>
+      
+        <a href="/zh/tags/%E5%AD%98%E5%82%A8%E8%A1%A8%E7%A4%BA/" class="print-no-link">#存储表示</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>4.1 / 4.2 串的表示和实现：ch[0] 说长度 14，strlen 量出 15</div>
+      <div>https://sbti.love/zh/string-representation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月13日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/discrete-event-simulation/" title="3.5 离散事件模拟：20 个客户平均等 3.5 分钟，柜台利用率 81.7%">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.5 离散事件模拟：20 个客户平均等 3.5 分钟，柜台利用率 81.7%</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/number-base-conversion-and-line-editing/" title="3.2.1 / 3.2.3 数制转换与行编辑：同一套栈，一个管顺序反过来，一个管撤销">
+                        <span class="hidden-mobile">3.2.1 / 3.2.3 数制转换与行编辑：同一套栈，一个管顺序反过来，一个管撤销</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/string-representation/" hreflang="en" lang="en">EN</a><a href="/zh/string-representation/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

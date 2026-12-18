@@ -1,0 +1,1062 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="第 8 章是这本书里最「不像数据结构」的一章：没有链表、没有树，讲的是堆怎么切、怎么还、怎么拼回去。 我一开始以为这章能跳，直到真正写了个伙伴系统的模拟器，才明白现代 malloc 在小对象分配上做的事，几乎就是这一章的翻版。这一节的程序只用 64 个「单位」的堆，就能把内部碎片、外部碎片、伙伴合并和连锁合并全演示出来。 程序在做什么1234567891011121314堆大小 64 单位，. 空">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格">
+<meta property="og:url" content="https://sbti.love/zh/dynamic-storage-management/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="第 8 章是这本书里最「不像数据结构」的一章：没有链表、没有树，讲的是堆怎么切、怎么还、怎么拼回去。 我一开始以为这章能跳，直到真正写了个伙伴系统的模拟器，才明白现代 malloc 在小对象分配上做的事，几乎就是这一章的翻版。这一节的程序只用 64 个「单位」的堆，就能把内部碎片、外部碎片、伙伴合并和连锁合并全演示出来。 程序在做什么1234567891011121314堆大小 64 单位，. 空">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/dynamic-storage-management/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/dynamic-storage-management/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-18T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="伙伴系统">
+<meta property="article:tag" content="动态存储管理">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/dynamic-storage-management/01-terminal-code.png">
+  
+  
+  
+  <title>8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/dynamic-storage-management/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/dynamic-storage-management/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/dynamic-storage-management/"><link rel="canonical" href="https://sbti.love/zh/dynamic-storage-management/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-18 06:40" pubdate>
+          2026年12月18日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          36 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>第 8 章是这本书里最「不像数据结构」的一章：没有链表、没有树，讲的是堆怎么切、怎么还、怎么拼回去。</p>
+<p>我一开始以为这章能跳，直到真正写了个伙伴系统的模拟器，才明白现代 <code>malloc</code> 在小对象分配上做的事，几乎就是这一章的翻版。这一节的程序只用 64 个「单位」的堆，就能把内部碎片、外部碎片、伙伴合并和连锁合并全演示出来。</p>
+<h2 id="程序在做什么"><a href="#程序在做什么" class="headerlink" title="程序在做什么"></a>程序在做什么</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs clean">堆大小 <span class="hljs-number">64</span> 单位，. 空闲 # 占用<br>初始：<br>  |................................................................|<br><br>分配：<br>  申请  <span class="hljs-number">5</span> 单位 → 向上取整  <span class="hljs-number">8</span>，落在 [ <span class="hljs-number">0</span>,  <span class="hljs-number">8</span>)<br>  |########........................................................|<br>  申请 <span class="hljs-number">10</span> 单位 → 向上取整 <span class="hljs-number">16</span>，落在 [<span class="hljs-number">16</span>, <span class="hljs-number">32</span>)<br>  |########........################................................|<br>  申请 <span class="hljs-number">20</span> 单位 → 向上取整 <span class="hljs-number">32</span>，落在 [<span class="hljs-number">32</span>, <span class="hljs-number">64</span>)<br>  |########........################################################|<br>  申请  <span class="hljs-number">3</span> 单位 → 向上取整  <span class="hljs-number">4</span>，落在 [ <span class="hljs-number">8</span>, <span class="hljs-number">12</span>)<br>  |############....################################################|<br>  申请 <span class="hljs-number">12</span> 单位失败（没有连续空间）<br></code></pre></td></tr></table></figure>
+
+<p><code>used[64]</code> 一个字节数组代表整个堆，0 空闲 1 占用。<code>alloc(n)</code> 先把 n 向上取到 2 的幂（<strong>这是伙伴系统的核心约束</strong>：块大小永远是 <code>2^k</code>，地址也按 <code>2^k</code> 对齐），再从低地址往高地址扫，找第一段对齐且全空的区间。</p>
+<p>四个申请对数一下：</p>
+<table>
+<thead>
+<tr>
+<th>申请</th>
+<th>向上取整</th>
+<th>落点</th>
+<th>内部碎片（占 − 要）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>8</td>
+<td><code>[0, 8)</code></td>
+<td>3</td>
+</tr>
+<tr>
+<td>10</td>
+<td>16</td>
+<td><code>[16, 32)</code></td>
+<td>6</td>
+</tr>
+<tr>
+<td>20</td>
+<td>32</td>
+<td><code>[32, 64)</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td>3</td>
+<td>4</td>
+<td><code>[8, 12)</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td>合计</td>
+<td><strong>60</strong></td>
+<td></td>
+<td><strong>22</strong></td>
+</tr>
+</tbody></table>
+<p>真正要的只有 <code>5+10+20+3 = 38</code> 个单位，实际被 <code>#</code> 占掉 <code>8+16+32+4 = 60</code> 个，碎片 22 个，占已分配空间的 <code>22/60 = 36.7%</code>。<strong>内部碎片是伙伴系统明码标价的成本</strong>：申请 5 得 8，申请 20 得 32。</p>
+<p>这里要纠正我自己第一版草稿里的两处笔误。草稿写「四个申请下来，# 占了 52 个单位」，又写「剩下的空闲是 <code>[8,12)</code> 和 <code>[12,16)</code>，各自 4 个单位，一共 8 个」——拿程序输出逐格数下来都不对：最后那条带里是 12 个 <code>#</code>、4 个 <code>.</code>、48 个 <code>#</code>，<code>#</code> 一共 <strong>60</strong> 个不是 52 个；而 <code>[8,12)</code> 已经是第四个申请 d 占掉的那块 4 单位，空闲只剩 <code>[12,16)</code> 这 4 个单位，不是两块各 4。就剩 4 个空闲单位，当然连 12 单位的请求都凑不出。</p>
+<p>再看 10 单位为什么没落在 <code>[8,16)</code>：<code>[8,16)</code> 只有 8 个单位，放不下 16；伙伴系统不会「从 16 的块里切一半还回去」再拼，它只在初始划分时切分，<strong>地址必须对齐到块大小</strong>，所以 16 单位的块只能落在 0、16、32、48 这些位置。这条对齐规则是后面合并能成立的唯一依据。</p>
+<h2 id="碎片：剩下的-4-个单位谁也用不上"><a href="#碎片：剩下的-4-个单位谁也用不上" class="headerlink" title="碎片：剩下的 4 个单位谁也用不上"></a>碎片：剩下的 4 个单位谁也用不上</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs clean">此刻再申请 <span class="hljs-number">16</span> 单位：  申请 <span class="hljs-number">16</span> 单位失败（没有连续空间）<br>  |############....################################################|<br></code></pre></td></tr></table></figure>
+
+<p>四次分配之后，唯一的空闲区是 <code>[12,16)</code> 这 4 个单位。程序先试了 <code>alloc(12)</code>（向上取 16），又试了 <code>alloc(16)</code>，都失败。这就是外部碎片——哦不对，准确说这里展示的是「总空闲不够 + 对齐限制」：空闲一共 4 个单位，无论连不连续都不够 16。真正的「总量够、连续性不够」的情况要在回收过程中才会出现：比如后面释放 c、a、b 之后，堆里有 60 个空闲单位，但分布在 <code>[0,8)</code>、<code>[12,16)</code>、<code>[16,32)</code>、<code>[32,64)</code> 四块里，此时申请 16 能成（<code>[16,32)</code> 正好是整块），申请 32 能成（<code>[32,64)</code>），但要让程序给你一个「从 12 开始、跨到 44」的 32 单位块就不行，因为地址 12 不是 32 的倍数。<strong>对齐既是合并的地基，也是碎片的来源。</strong></p>
+<p>如果代码里写 <code>if (!p) { /* 重试或报错 */ }</code> 就完事了，真实系统要更麻烦：要么把块挪走（紧凑化，需要重定位指针），要么按大小分桶管理，让空闲块能拼起来。</p>
+<h2 id="合并：off-size-这一行是关键"><a href="#合并：off-size-这一行是关键" class="headerlink" title="合并：off ^ size 这一行是关键"></a>合并：<code>off ^ size</code> 这一行是关键</h2><figure class="highlight clean"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs clean">回收 c（<span class="hljs-number">20</span> 单位，实际占 <span class="hljs-number">32</span>）与 a（<span class="hljs-number">5</span> 单位，实际占 <span class="hljs-number">8</span>）：<br>  释放 [<span class="hljs-number">32</span>, <span class="hljs-number">64</span>)<br>  |############....################................................|<br>  释放 [ <span class="hljs-number">0</span>,  <span class="hljs-number">8</span>)<br>  |........####....################................................|<br><br>回收 b（<span class="hljs-number">10</span> 单位，实际占 <span class="hljs-number">16</span>）：<br>  释放 [<span class="hljs-number">16</span>, <span class="hljs-number">32</span>)<br>  |........####....................................................|<br></code></pre></td></tr></table></figure>
+
+<p><code>release(off, size)</code> 先把这一段标回空闲，然后循环找伙伴：</p>
+<ul>
+<li><code>buddy = off ^ size</code>：伙伴地址 &#x3D; 地址的第 k 位取反（<code>size = 2^k</code>）</li>
+<li><code>off = off &amp; ~size</code>：合并后的新起点 &#x3D; 清掉第 k 位</li>
+<li><code>size &lt;&lt;= 1</code>：块扩大一倍，继续往上找新的伙伴</li>
+</ul>
+<p>为什么是异或？因为一个 <code>2^k</code> 的块，它的伙伴就是<strong>地址第 k 位取反</strong>的那一半。<code>16 ^ 16 = 0</code>（<code>[16,32)</code> 的伙伴是 <code>[0,16)</code>），<code>32 ^ 32 = 0</code>（<code>[32,64)</code> 的伙伴是 <code>[0,32)</code>）——同一个公式，因为 size 不同。合并后要清掉这一位，起点才对得上：<code>16 &amp; ~16 = 0</code>，<code>32 &amp; ~32 = 0</code>。</p>
+<p>把三次释放逐次摊开看：</p>
+<table>
+<thead>
+<tr>
+<th>释放</th>
+<th>块</th>
+<th>伙伴</th>
+<th>伙伴是否全空</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><code>[32,64)</code>（32）</td>
+<td><code>[0,32)</code></td>
+<td>否（a、b 占着）</td>
+<td>单独成块</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>[0,8)</code>（8）</td>
+<td><code>[8,16)</code></td>
+<td>否（d 占着 <code>[8,12)</code>）</td>
+<td>单独成块</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>[16,32)</code>（16）</td>
+<td><code>[0,16)</code></td>
+<td>否（d 还在）</td>
+<td>单独成块</td>
+</tr>
+</tbody></table>
+<p>所以三次释放一次都没合上，最后只剩 d 的 <code>[8,12)</code> 还占着。注意第 1 次释放 <code>[32,64)</code> 时块只有 32 大，它的伙伴是 <code>[0,32)</code> 而不是紧挨着的 <code>[16,32)</code>——<strong>伙伴不是「物理相邻」，而是「同一个父块切出来的另一半」</strong>，父块不同不能合并。</p>
+<p>那么「连锁合并」长什么样？我在临时副本里把最后还占着的 d 也释放掉：</p>
+<figure class="highlight lasso"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs lasso">再释放 d（<span class="hljs-meta">[</span> <span class="hljs-number">8</span>, <span class="hljs-number">12</span>)，<span class="hljs-number">4</span> 单位）：<br>  释放 <span class="hljs-meta">[</span> <span class="hljs-number">8</span>, <span class="hljs-number">12</span>) → 与伙伴合并，扩到 <span class="hljs-number">8</span> → 与伙伴合并，扩到 <span class="hljs-number">16</span> → 与伙伴合并，扩到 <span class="hljs-number">32</span> → 与伙伴合并，扩到 <span class="hljs-number">64</span><br>  |<span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span><span class="hljs-params">...</span>.|<br></code></pre></td></tr></table></figure>
+
+<p>一次释放连着合并四级：4+4 并成 8（<code>[8,16)</code>），8+8 并成 16（<code>[0,16)</code>），16+16 并成 32（<code>[0,32)</code>），32+32 并成 64。这就是伙伴系统「永远不会留下畸形块」的原因：它只认同大小、且地址差正好等于块大小的两块是伙伴。</p>
+<p><img src="/zh/images/c-ds/dynamic-storage-management/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：伙伴系统的 2 的幂分配与 used 位图"></p>
+<p><img src="/zh/images/c-ds/dynamic-storage-management/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：分配、回收与伙伴合并"></p>
+<h2 id="8-2-的可利用空间表，和-8-4-的伙伴系统是什么关系"><a href="#8-2-的可利用空间表，和-8-4-的伙伴系统是什么关系" class="headerlink" title="8.2 的可利用空间表，和 8.4 的伙伴系统是什么关系"></a>8.2 的可利用空间表，和 8.4 的伙伴系统是什么关系</h2><p>8.2 节讲的是「空闲块怎么组织」：把所有空闲块挂进一张可利用空间表，分配时有三种策略可选——</p>
+<ul>
+<li><strong>首次适配</strong>：从头扫，第一个够大的就用。快，但低地址容易越切越碎。</li>
+<li><strong>最佳适配</strong>：找最小的够用块。剩得最少，但每次要扫全表。</li>
+<li><strong>最差适配</strong>：反而挑最大的块切。切剩的块仍然大，但大块很快就被耗光。</li>
+</ul>
+<p>8.4 的伙伴系统相当于把这张表按块大小的 2 的幂分成 7 个桶（<code>1、2、4、8、16、32、64</code>，堆一共 64 单位）。分配时先找到最小的够大的桶；如果那个桶是空的就向上借一档，把大块对半切开，把另一半挂回低一档的桶里。比如从全空的 64 单位堆里要 8 单位，课本的 <code>AllocBuddy</code> 要切三刀：64→32+32、32→16+16、16→8+8，最后拿走一个 8，把 32、16、8 三个伙伴分别挂进对应的桶里。</p>
+<p>我的 <code>used[]</code> 位图实现没有显式分桶，也因为只需要 64 格就用线性扫描找对齐空块；在效果上它等价于「从大块里不断对半切」——它永远不会切出不对齐的块。但真写可用的分配器，桶（空闲链表）是必须的，否则每次分配都要扫 64 格、堆再大一点就慢了。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 伙伴系统用「对齐」换「合并快」。</strong> 代价是内部碎片最坏能到 50%（申请 <code>2^k + 1</code> 个单位，得占 <code>2^(k+1)</code>）。在这张 64 格的堆里试几个数：要 5 得 8（浪费 3，37.5%），要 9 得 16（浪费 7，43.75%），要 17 得 32（浪费 15，46.9%），要 33 得 64（浪费 31，48.4%），一路逼近 50% 但永远到不了。Linux 内核的 buddy allocator 就是这个思路，只是按 page 管理，页内再用 slab 细分小对象——两层结构正好把内部碎片压下去。</p>
+<p><strong>2. 这张位图也能看出「块」在哪里，但看不出「桶」。</strong> 三次释放之后位图上是 <code>........####....................................................</code>，从 12 到 64 连着 52 个空闲格，看起来像一整块；可按伙伴系统的块粒度，它是 <code>[12,16)</code>（4）、<code>[16,32)</code>（16）、<code>[32,64)</code>（32）三块——因为 <code>[16,32)</code> 的伙伴 <code>[0,16)</code> 不空、<code>[32,64)</code> 的伙伴 <code>[0,32)</code> 不空，谁也不能并。写文章时用位图很直观，但真要分析分配行为时，得能看出「哪些空闲格其实是一块、哪些只是相邻」。</p>
+<p><strong>3. 8.5 的无用单元收集（标记-清除）在这本书里只是提了几句，但它是后面所有 GC 的祖宗。</strong> 思路是：从根集合出发标记所有可达对象，没标记的就是垃圾。代价是要暂停程序、要能遍历所有指针——这两个前提在 C 里几乎不可能满足，所以 C 只能手动 <code>free</code>。</p>
+<p><strong>4. 写这种模拟器的技巧：状态永远打印成一行字符画。</strong> <code>|####....####|</code> 比任何数值都直观，一眼就能看出碎片和合并。我后面写缓冲区管理、页表模拟，都是这个套路。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 8.4 的伙伴系统用双向链表维护「空闲块表」（每层一个），我用一个 <code>used[]</code> 数组模拟，省掉指针但保留了全部语义</li>
+<li>课本的 <code>AllocBuddy</code> 返回的是块指针，我返回偏移量（因为数组就是整个堆）</li>
+<li>课本没给「申请失败」的例子，我特意留了 12 和 16 两次失败，并用它引出碎片和对齐的讨论</li>
+<li>课本没算内部碎片的账，我补了 4 次申请的对账表（要 38、占 60、浪费 22 &#x3D; 36.7%），并纠正了草稿里「占 52」「空闲两块各 4」两处笔误</li>
+<li>课本没演示「连锁合并」，我在临时副本里把最后一个占用块也释放掉，跑出了 4→8→16→32→64 的四连并</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%8A%A8%E6%80%81%E5%AD%98%E5%82%A8%E7%AE%A1%E7%90%86/" class="print-no-link">#动态存储管理</a>
+      
+        <a href="/zh/tags/%E4%BC%99%E4%BC%B4%E7%B3%BB%E7%BB%9F/" class="print-no-link">#伙伴系统</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格</div>
+      <div>https://sbti.love/zh/dynamic-storage-management/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月18日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/boundary-tag-method/" title="8.3 边界标识法：块尾那个 size，是回收时唯一的路标">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">8.3 边界标识法：块尾那个 size，是回收时唯一的路标</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/topological-sort-and-critical-path/" title="7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈">
+                        <span class="hidden-mobile">7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/dynamic-storage-management/" hreflang="en" lang="en">EN</a><a href="/zh/dynamic-storage-management/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

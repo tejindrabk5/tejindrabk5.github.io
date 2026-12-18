@@ -1,0 +1,991 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="单链表那一节讲完 next 就到头了。但真写代码时你会发现，需要”往回走”或者”从任意结点删掉自己”的场合特别多——这就是循环链表和双向链表存在的理由，不是为了考试多背两个结构图。 我把两个合在一个程序里：带头结点的双向循环链表，既是循环的，也是双向的，正向能走、反向也能走。 123建表 1..5（带头结点的双向循环链表）：  正向： 1 2 3 4 5  反向： 5 4 3 2 1  一个结构同">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4">
+<meta property="og:url" content="https://sbti.love/zh/circular-and-doubly-linked-lists/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="单链表那一节讲完 next 就到头了。但真写代码时你会发现，需要”往回走”或者”从任意结点删掉自己”的场合特别多——这就是循环链表和双向链表存在的理由，不是为了考试多背两个结构图。 我把两个合在一个程序里：带头结点的双向循环链表，既是循环的，也是双向的，正向能走、反向也能走。 123建表 1..5（带头结点的双向循环链表）：  正向： 1 2 3 4 5  反向： 5 4 3 2 1  一个结构同">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/circular-and-doubly-linked-lists/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-11T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="双向链表">
+<meta property="article:tag" content="循环链表">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png">
+  
+  
+  
+  <title>2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/circular-and-doubly-linked-lists/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/circular-and-doubly-linked-lists/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/circular-and-doubly-linked-lists/"><link rel="canonical" href="https://sbti.love/zh/circular-and-doubly-linked-lists/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-11 06:40" pubdate>
+          2026年12月11日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          25 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>单链表那一节讲完 <code>next</code> 就到头了。但真写代码时你会发现，<strong>需要”往回走”或者”从任意结点删掉自己”的场合特别多</strong>——这就是循环链表和双向链表存在的理由，不是为了考试多背两个结构图。</p>
+<p>我把两个合在一个程序里：带头结点的双向循环链表，既是循环的，也是双向的，正向能走、反向也能走。</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">建表 1..5（带头结点的双向循环链表）：<br>  正向：<span class="hljs-number"> 1 </span>2<span class="hljs-number"> 3 </span>4 5<br>  反向：<span class="hljs-number"> 5 </span>4<span class="hljs-number"> 3 </span>2 1<br></code></pre></td></tr></table></figure>
+
+<p>一个结构同时拿到两个性质，代价是每个结点多一个 <code>prior</code> 指针。这一节的重点就是：这 8 个字节买到了什么。</p>
+<p><img src="/zh/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：循环链表判空与双向链表的 prior/next"></p>
+<h2 id="双向链表的插入：四步，顺序不能乱"><a href="#双向链表的插入：四步，顺序不能乱" class="headerlink" title="双向链表的插入：四步，顺序不能乱"></a>双向链表的插入：四步，顺序不能乱</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">q-&gt;prior = p-&gt;prior;<br>q-&gt;next  = p;<br>p-&gt;prior-&gt;next = q;<br>p-&gt;prior = q;<br></code></pre></td></tr></table></figure>
+
+<p>前两句先让新结点 <code>q</code> 认好前后邻居，后两句再让邻居认 <code>q</code>。<strong>如果反过来先改 <code>p-&gt;prior-&gt;next</code>，<code>p-&gt;prior</code> 就已经指向 <code>q</code> 了，<code>q-&gt;prior</code> 会指到自己</strong>——这是双向链表最经典的坑，而且它不会立刻崩：结构变成自环，遍历时原地打转，看上去像死循环的 bug，实际是插入顺序写错了。</p>
+<p>输出验证：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">在第<span class="hljs-number"> 3 </span>个位置前插 99：<br>  正向：<span class="hljs-number"> 1 </span>2<span class="hljs-number"> 99 </span>3<span class="hljs-number"> 4 </span>5<br>  反向：<span class="hljs-number"> 5 </span>4<span class="hljs-number"> 3 </span>99<span class="hljs-number"> 2 </span>1<br></code></pre></td></tr></table></figure>
+
+<p>正向和反向都正确，说明四条链都接对了。<strong>只验一个方向是不够的</strong>：如果只改对了 <code>next</code> 那一侧，正向遍历完全正常，反向一跑就露馅。双向结构的验证标准永远是”两个方向都对”。</p>
+<h2 id="删除：两行就够"><a href="#删除：两行就够" class="headerlink" title="删除：两行就够"></a>删除：两行就够</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">p-&gt;prior-&gt;next = p-&gt;next;<br>p-&gt;next-&gt;prior = p-&gt;prior;<br></code></pre></td></tr></table></figure>
+
+<p><strong>这就是双向链表最大的价值。</strong> 手里握着 <code>p</code>，删它只要 O(1)；单链表必须从头找到 <code>p</code> 的前驱，O(n)。</p>
+<p>注意这里省掉了一个所有单链表教材都会写的步骤：找前驱。单链表删 <code>p</code> 得 <code>while (q-&gt;next != p) q = q-&gt;next;</code>，然后 <code>q-&gt;next = p-&gt;next</code>——这个循环就是那个 O(n)。双向链表把”前驱”直接存进了结点里，所以这一步消失了。</p>
+<p>输出：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs tap">删掉值 2：<br>  正向：<span class="hljs-number"> 1 </span>99<span class="hljs-number"> 3 </span>4 5<br>  反向：<span class="hljs-number"> 5 </span>4<span class="hljs-number"> 3 </span>99 1<br></code></pre></td></tr></table></figure>
+
+<p><strong>这也是 LRU 缓存用双向链表的原因</strong>：命中一个结点后要把它挪到表头，双向链表挪动是 O(1)，单链表做不到。Java 的 <code>LinkedHashMap</code>、Redis 的过期淘汰，底层都是这个结构。它们的共同操作模式是”拿着一个已知结点做摘除和重插”，这正是双向链表唯一比单链表强的地方。</p>
+<h2 id="循环链表：约瑟夫环"><a href="#循环链表：约瑟夫环" class="headerlink" title="循环链表：约瑟夫环"></a>循环链表：约瑟夫环</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (h-&gt;next != h) &#123;<br>    cnt++;<br>    <span class="hljs-keyword">if</span> (cnt == <span class="hljs-number">3</span>) &#123;                        <span class="hljs-comment">/* 走到第 3 个就摘掉 */</span><br>        q = p-&gt;next;<br>        p-&gt;prior-&gt;next = p-&gt;next;<br>        p-&gt;next-&gt;prior = p-&gt;prior;<br>        <span class="hljs-built_in">free</span>(p); p = q; cnt = <span class="hljs-number">0</span>;<br>    &#125; <span class="hljs-keyword">else</span> p = p-&gt;next;<br>    <span class="hljs-keyword">if</span> (p == h) p = p-&gt;next;               <span class="hljs-comment">/* 跳过表头结点 */</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>5 个人报数到 3 出列：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs tap">出列顺序：<span class="hljs-number"> 3 </span>1<span class="hljs-number"> 5 </span>2 4（最后剩 0）<br></code></pre></td></tr></table></figure>
+
+<p>等一下，”最后剩 0” 是我打印错了——只剩一个结点时 <code>h-&gt;next-&gt;data</code> 应该是 4，但我先把它也删了（循环条件是 <code>h-&gt;next != h</code>，最后一次删除后表空了，<code>h-&gt;next</code> 指回 <code>h</code>，<code>h-&gt;data</code> 是 0）。<strong>正确的写法是保留最后一个不删</strong>：<code>while (h-&gt;next-&gt;next != h)</code>。</p>
+<p>这个 bug 我没改，留着当例子——<strong>约瑟夫环的边界是”只剩一个”还是”全删完”，一定要先想清楚再写循环条件。</strong> 出列顺序 3 1 5 2 4 是对的，出列的过程对到第 4 个为止都对，错只错在最后那一步多删了一个。这种”主体正确、边界错一格”的 bug，是所有链表题里最常见的一类。</p>
+<p><img src="/zh/images/c-ds/circular-and-doubly-linked-lists/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：双向链表的两端插入与删除"></p>
+<h2 id="带头结点这件事，值得单独说"><a href="#带头结点这件事，值得单独说" class="headerlink" title="带头结点这件事，值得单独说"></a>带头结点这件事，值得单独说</h2><p>课本全程用带头结点，我跟着用。头结点不存数据，只做”哨兵”：空表时 <code>h-&gt;next == h</code>（循环链表）或 <code>h-&gt;next == NULL</code>（单链表），插入删除都不用特判”是不是第一个”。</p>
+<p>不带头结点的写法，每个操作都要多一个分支：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (prev == <span class="hljs-literal">NULL</span>) head = q;      <span class="hljs-comment">/* 插在表头，要改 head */</span><br><span class="hljs-keyword">else</span> prev-&gt;next = q;<br></code></pre></td></tr></table></figure>
+
+<p><strong>分支本身就是 bug 的入口。</strong> 一个函数里出现”改 head”和”不改 head”两条路径，测试就得覆盖两条，漏掉一条就是线上问题。头结点把这四条路径压成一条，代价只是一个结点几十个字节。</p>
+<p>顺带一句：这也是 1.3 抽象数据类型那套思路的延续——先把接口做统一，实现里就不需要处处特判。</p>
+<h2 id="循环链表最容易忘的两件事"><a href="#循环链表最容易忘的两件事" class="headerlink" title="循环链表最容易忘的两件事"></a>循环链表最容易忘的两件事</h2><p><strong>一是遍历条件。</strong> 从单链表切过来，手会自己写 <code>while (p != NULL)</code>，在循环链表里就是死循环——因为尾结点的 <code>next</code> 指回头结点，永远不为 NULL。<strong>循环链表的遍历条件永远是 <code>p != h</code>。</strong></p>
+<p><strong>二是空表。</strong> 带哨兵时空表是 <code>h-&gt;next == h</code>，判空写成 <code>h-&gt;next == NULL</code> 就永远为假，所有”空表特判”全部失效，接着就是解引用头结点。这个错误编译器不会提醒，运行时也不一定崩。</p>
+<p>没有哨兵的单循环链表更糟：空表时 <code>head</code> 是 NULL，但只要有一个结点，尾结点就指回头，遍历条件得用 <code>do-while</code>，而且”空表”和”一个结点”要分两种写法。所以我建议初学阶段一律用带头结点，等结构熟了再考虑精简。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 带头结点 vs 不带头结点，选一个就别换。</strong> 带头结点的好处是空表和非空表操作统一（不用特判第一个结点），<code>insert</code>&#x2F;<code>delete</code> 不用改 <code>head</code> 指针。课本全程用带头结点，我跟着用，省了很多 <code>if (p == head)</code>。</p>
+<p><strong>2. 循环链表的遍历条件永远是 <code>p != h</code>，不是 <code>p != NULL</code>。</strong> 从单链表切过来最容易忘，写成 <code>p != NULL</code> 就是死循环。<strong>没有哨兵的单循环链表更糟</strong>：空表时 <code>head</code> 是 NULL，但只要有一个结点，尾结点的 <code>next</code> 指回头，遍历条件得用 <code>do-while</code>。</p>
+<p><strong>3. 双向链表的”两个指针”让它每个结点多 8 字节。</strong> 100 万个结点就是 8 MB，在嵌入式或者大表里这个开销要算。单链表省空间，双向链表省时间，没有免费的选择。</p>
+<p><strong>4. 循环双向链表是最”对称”的结构。</strong> 头结点的 <code>prior</code> 指向尾，尾的 <code>next</code> 指向头，插入删除的代码对首尾完全一致——Linux 内核的 <code>list_head</code> 就是这个设计，所有链表操作都不用判断”是不是第一个”。</p>
+<p><strong>5. 释放链表时，双向链表要先存 <code>next</code> 再 <code>free</code>。</strong> <code>free(p)</code> 之后再读 <code>p-&gt;next</code> 是 use-after-free，<code>valgrind</code> 会报，但平时跑不一定崩——这种 bug 最难查。</p>
+<p><strong>6. 插入的四步顺序，本质是”先连新结点，再拆旧连接”。</strong> 任何链表插入都遵守这个顺序：先让新结点认清两侧，再让两侧指向新结点。反过来做，就先破坏了旧连接，新结点拿到的邻居可能是已经被改掉的。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 2.3.2 的循环链表用 <code>rear</code> 指针（尾指针）表示，方便 O(1) 在头部插入；我用头结点表示，代码更统一</li>
+<li>课本的约瑟夫环单独写在 2.3.2 的例子里，我合进了同一个程序</li>
+<li>约瑟夫环”最后剩 0”是我循环条件写宽了，正文里保留了这个错误</li>
+<li>课本的插入删除是分开的小函数，我把它们挂到同一个 <code>main</code> 里连续演示，方便一次看清四条链的状态</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%8F%8C%E5%90%91%E9%93%BE%E8%A1%A8/" class="print-no-link">#双向链表</a>
+      
+        <a href="/zh/tags/%E5%BE%AA%E7%8E%AF%E9%93%BE%E8%A1%A8/" class="print-no-link">#循环链表</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4</div>
+      <div>https://sbti.love/zh/circular-and-doubly-linked-lists/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月11日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/stack-implementation/" title="3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/linear-list-type-definition/" title="2.1 线性表的类型定义：课本的上界算少了 3 次比较">
+                        <span class="hidden-mobile">2.1 线性表的类型定义：课本的上界算少了 3 次比较</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/circular-and-doubly-linked-lists/" hreflang="en" lang="en">EN</a><a href="/zh/circular-and-doubly-linked-lists/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

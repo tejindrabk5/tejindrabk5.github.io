@@ -1,0 +1,1017 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="5.1 讲数组的定义和顺序表示，5.3 讲压缩存储。课本给了一串 loc(i,j) 公式：对称矩阵是 i(i-1)&#x2F;2 + j，三对角是 2i + j - 3。 公式抄下来只要十秒，能不用错是另一回事。 这一节的公式全都有一个共同点——下标错一位、常数差一点，程序不崩、不越界，只是取回来的是隔壁的值。 所以验证办法只有一个：造两个 6×6 矩阵，一个满的对称矩阵、一个带外全 0 的三对角矩阵，各压">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上">
+<meta property="og:url" content="https://sbti.love/zh/array-sequential-representation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="5.1 讲数组的定义和顺序表示，5.3 讲压缩存储。课本给了一串 loc(i,j) 公式：对称矩阵是 i(i-1)&#x2F;2 + j，三对角是 2i + j - 3。 公式抄下来只要十秒，能不用错是另一回事。 这一节的公式全都有一个共同点——下标错一位、常数差一点，程序不崩、不越界，只是取回来的是隔壁的值。 所以验证办法只有一个：造两个 6×6 矩阵，一个满的对称矩阵、一个带外全 0 的三对角矩阵，各压">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/array-sequential-representation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/array-sequential-representation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-14T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.024Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="数组">
+<meta property="article:tag" content="矩阵压缩">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/array-sequential-representation/01-terminal-code.png">
+  
+  
+  
+  <title>5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/array-sequential-representation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/array-sequential-representation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/array-sequential-representation/"><link rel="canonical" href="https://sbti.love/zh/array-sequential-representation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-14 06:40" pubdate>
+          2026年12月14日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          2.7k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          23 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>5.1 讲数组的定义和顺序表示，5.3 讲压缩存储。课本给了一串 <code>loc(i,j)</code> 公式：对称矩阵是 <code>i(i-1)/2 + j</code>，三对角是 <code>2i + j - 3</code>。</p>
+<p><strong>公式抄下来只要十秒，能不用错是另一回事。</strong> 这一节的公式全都有一个共同点——下标错一位、常数差一点，程序不崩、不越界，只是取回来的是隔壁的值。</p>
+<p>所以验证办法只有一个：造两个 6×6 矩阵，一个满的对称矩阵、一个带外全 0 的三对角矩阵，各压一遍，然后把 36 个位置全部取出来跟原矩阵逐格比。</p>
+<h2 id="两个公式，各有一个坑"><a href="#两个公式，各有一个坑" class="headerlink" title="两个公式，各有一个坑"></a>两个公式，各有一个坑</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-comment">/* 对称：只存下三角，1-based */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">sym_k</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j)</span> &#123; <span class="hljs-keyword">if</span> (i &lt; j) &#123; <span class="hljs-type">int</span> t = i; i = j; j = t; &#125; <span class="hljs-keyword">return</span> i * (i - <span class="hljs-number">1</span>) / <span class="hljs-number">2</span> + j - <span class="hljs-number">1</span>; &#125;<br><span class="hljs-comment">/* 三对角：k = 2i + j - 3 */</span><br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">tri_k</span><span class="hljs-params">(<span class="hljs-type">int</span> i, <span class="hljs-type">int</span> j)</span> &#123; <span class="hljs-keyword">return</span> <span class="hljs-number">2</span> * i + j - <span class="hljs-number">3</span>; &#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>sym_k</code> 里那个交换是必须的。<strong>对称矩阵只存下三角，上三角的元素根本没存</strong>，取 <code>a[1][4]</code> 得先转成 <code>a[4][1]</code> 才能在下三角里找到它。课本公式默认 <code>i &gt;= j</code>，但从来不提”你自己得保证”。</p>
+<p>不交换直接套会怎样？<code>a[1][4]</code> 算出来 <code>k = 1×0/2 + 4 - 1 = 3</code>，而 <code>k = 3</code> 在下三角里对应的是 <code>a[3][1]</code>。<strong>取回来的是另一个位置的数，编译不报错、下标不越界、运行不崩溃，只是结果错的。</strong> 这种 bug 靠 review 代码很难发现，因为公式本身写得”很像课本”。</p>
+<p><code>tri_k</code> 里那个 <code>-3</code> 也是推出来的，不是背的。第 1 行只有 2 个元素（<code>a[1][1]</code>、<code>a[1][2]</code>，因为第 0 行不存在），所以：<code>2×1+1-3 = 0</code> 是 <code>a[1][1]</code>，<code>2×1+2-3 = 1</code> 是 <code>a[1][2]</code>，第 2 行从 <code>2×2+1-3 = 2</code> 开始。<strong>常数写成 <code>-2</code> 会整体错位一格，取出来全是隔壁的值；写成 <code>-4</code> 会从 <code>k = -1</code> 开始，直接越界写。</strong></p>
+<h2 id="实测：36-个位置逐个核对"><a href="#实测：36-个位置逐个核对" class="headerlink" title="实测：36 个位置逐个核对"></a>实测：36 个位置逐个核对</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs tap">N=6<br>普通二维数组<span class="hljs-number"> 36 </span>个格子；对称只存下三角<span class="hljs-number"> 21 </span>个；三对角只存三条带<span class="hljs-number"> 16 </span>个<br><br>对称矩阵<span class="hljs-number"> 36 </span>个元素，错<span class="hljs-number"> 0 </span>处；三对角矩阵<span class="hljs-number"> 36 </span>个元素，错<span class="hljs-number"> 0 </span>处<br></code></pre></td></tr></table></figure>
+
+<p>36 → 21 省 42%，36 → 16 省 56%。<code>n(n+1)/2 = 21</code> 和 <code>3n-2 = 16</code> 跟书上完全一致——<strong>但一致不是目的，目的是”压进去再取出来，36 个位置一个不错”。</strong></p>
+<p>三对角压缩表打出来正好 16 个值，一个 <code>-1</code> 都没剩下：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">35</span> <span class="hljs-number">51</span> <span class="hljs-number">31</span> <span class="hljs-number">21</span> <span class="hljs-number">60</span> <span class="hljs-number">46</span> <span class="hljs-number">95</span> <span class="hljs-number">17</span> <span class="hljs-number">16</span> <span class="hljs-number">98</span> <span class="hljs-number">73</span> <span class="hljs-number">53</span> <span class="hljs-number">36</span> <span class="hljs-number">76</span> <span class="hljs-number">72</span> <span class="hljs-number">47</span><br></code></pre></td></tr></table></figure>
+
+<p>我初始化时把 16 个槽全填成 <code>-1</code>，压完再打印。<strong>一个 <code>-1</code> 都没剩，说明 <code>3n-2</code> 不是”上界”，是刚好用满</strong>——三对角矩阵的非零元素就是 <code>3n-2</code> 个。</p>
+<p>这个数以前只是背下来的，看到 16 个格子全被填满才有实感。**”上界”和”精确值”在公式里长得一样，在内存里完全不一样。**</p>
+<p><img src="/zh/images/c-ds/array-sequential-representation/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：两个下标公式与两套压缩"></p>
+<p><img src="/zh/images/c-ds/array-sequential-representation/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：36 个位置逐个核对，0 处错"></p>
+<h2 id="造数据时的一次自我欺骗"><a href="#造数据时的一次自我欺骗" class="headerlink" title="造数据时的一次自我欺骗"></a>造数据时的一次自我欺骗</h2><p>第一版我图省事，只造了一个矩阵：既要求它对称，又把 <code>|i-j| &gt; 1</code> 的位置清零。跑完两个压缩都”0 处错”，看上去很成功。</p>
+<p><strong>但那次三对角的核对根本没有意义。</strong> 带外全是 0，压不压缩、公式对不对，取出来都是 0——<strong>我把待验证的东西自己抹掉了。</strong> 抽样打印出来一片 0（<code>a[1][3]=0</code>、<code>a[1][5]=0</code>……），当时还以为”数据挺规整”。</p>
+<p>改成两份数据之后才开始有信息量：对称矩阵是满的、随机值铺满 36 个格子；三对角矩阵单独造，才做清零。</p>
+<p><strong>写测试最怕这种”数据太温顺”。测试通过不代表代码对，可能只是这份数据没有能力暴露错误。</strong> 判断标准很简单：<strong>把这行代码故意改错一位，测试会不会红？</strong> 不会红，那这个测试就是装饰。</p>
+<h2 id="收益随-n-怎么变"><a href="#收益随-n-怎么变" class="headerlink" title="收益随 n 怎么变"></a>收益随 n 怎么变</h2><p>压缩比不是常数，它随规模变化：</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>满矩阵 n²</th>
+<th>对称 n(n+1)&#x2F;2</th>
+<th>占比</th>
+<th>三对角 3n-2</th>
+<th>占比</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6</td>
+<td>36</td>
+<td>21</td>
+<td>58%</td>
+<td>16</td>
+<td>44%</td>
+</tr>
+<tr>
+<td>100</td>
+<td>10 000</td>
+<td>5 050</td>
+<td>50.5%</td>
+<td>298</td>
+<td>3.0%</td>
+</tr>
+<tr>
+<td>1 000</td>
+<td>1 000 000</td>
+<td>500 500</td>
+<td>50.05%</td>
+<td>2 998</td>
+<td>0.3%</td>
+</tr>
+</tbody></table>
+<p>**对称矩阵的收益封顶在 50%**——下三角永远占一半，这是几何决定的，再优化也没用。</p>
+<p><strong>三对角的收益趋于 100%<strong>：它只有 <code>O(n)</code> 个非零元，满矩阵是 <code>O(n²)</code>，所以 <code>3n/n² = 3/n</code> 会一路掉到 0。</strong>这条曲线说明一件事：压缩存储的收益不取决于”矩阵多大”，取决于”非零元占比多稀疏”。</strong> 稀疏到极致（三对角、带状、三角），压缩几乎等于免费；只是稍微稀疏（随机缺失 10%），压了也白压。</p>
+<h2 id="1-based-公式配-0-based-数组"><a href="#1-based-公式配-0-based-数组" class="headerlink" title="1-based 公式配 0-based 数组"></a>1-based 公式配 0-based 数组</h2><p>课本全用 1-based 下标，C 数组是 0-based。我的做法是<strong>数组开大一圈</strong>：<code>int A[N+1][N+1]</code>，第 0 行第 0 列空着不用。</p>
+<p>代价是浪费 <code>2N+1</code> 个格子（这里 13 个），收益是<strong>所有下标公式照抄课本，不用逐处减一</strong>。6×6 矩阵浪费 13 个格无所谓；1000×1000 就要多花 2MB，这时候要么改公式，要么接受浪费。</p>
+<p><strong>“为了少改公式而多开一行一列”是个很实用的折中</strong>，尤其是在把课本公式搬进代码的时候——<strong>改公式比改数组大小危险得多</strong>，前者错了不报错，后者错了最多多占点内存。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 对称矩阵压缩必须先交换 <code>i</code>、<code>j</code>。</strong> 课本公式默认 <code>i &gt;= j</code>，只存下三角。取 <code>a[1][4]</code> 要转成 <code>a[4][1]</code>——<strong>不交换直接套，算出的 <code>k = 3</code> 对应 <code>a[3][1]</code>，取回来是另一个位置的数</strong>，不越界、不报错，只是错的。</p>
+<p><strong>2. 公式里的常数项要自己推一遍。</strong> <code>k = 2i + j - 3</code> 的 <code>-3</code> 来自”第 1 行只有 2 个元素”。<strong>课本给的公式，代两个具体下标验证一遍再抄</strong>——两个点就能定住常数，比通读证明快得多。</p>
+<p><strong>3. <code>3n-2</code> 不是上界，是刚好用满。</strong> 三对角矩阵的非零元素精确等于 <code>3n-2</code> 个，压缩表 16 个格子一个空位都没有。<strong>看到”全填满”和”以为只是上界”，是两种完全不同的理解深度。</strong></p>
+<p><strong>4. 测试数据不能自己把待验证的东西抹掉。</strong> 我第一版只造一个矩阵，既要对称又把带外清零，两个压缩都”0 处错”——<strong>但那时候三对角的核对毫无意义。</strong> 一份数据只能验一个性质，验两个性质就得两份数据。</p>
+<p><strong>5. 压缩收益取决于稀疏度，不是矩阵大小。</strong> 对称封顶 50%，三对角趋于 100%，随机稀疏几乎没有收益。<strong>优化前先算”非零元占多少”，再决定要不要动存储结构。</strong></p>
+<p><strong>6. 1-based 公式配 0-based 数组，”数组开大一圈”是最省事也最安全的做法。</strong> 多占一行一列换”公式照抄”，在小矩阵上几乎零成本；<strong>在大矩阵上要么改公式、要么接受浪费，而这个决定应该在写第一行代码之前做。</strong></p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li><code>N</code> 取 6，课本用抽象的 n；<code>n(n+1)/2 = 21</code>、<code>3n-2 = 16</code> 都是能数出来的具体数字</li>
+<li>下标统一 1-based（跟公式一致），数组开成 <code>A[N+1][N+1]</code>，第 0 行第 0 列空着</li>
+<li>课本 5.3.1 还讲了上三角、带状矩阵、稀疏矩阵三元组，这里只做对称和三对角两种——<strong>两种就够把”下标公式必须验证”这件事讲透</strong></li>
+<li>课本没做”压进去再取出来逐格核对”，我加了这一步，也加了”压缩表是否有空位”的检查</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E7%BB%84/" class="print-no-link">#数组</a>
+      
+        <a href="/zh/tags/%E7%9F%A9%E9%98%B5%E5%8E%8B%E7%BC%A9/" class="print-no-link">#矩阵压缩</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上</div>
+      <div>https://sbti.love/zh/array-sequential-representation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/tree-type-definition/" title="6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/generalized-lists/" title="5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点">
+                        <span class="hidden-mobile">5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/array-sequential-representation/" hreflang="en" lang="en">EN</a><a href="/zh/array-sequential-representation/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

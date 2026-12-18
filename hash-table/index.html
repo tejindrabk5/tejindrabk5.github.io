@@ -1,0 +1,1026 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 9.3 is the most practical part of the searching chapter: how to build a hash function, how to resolve collisions, and why the load factor cannot get too large. The textbook gives formulas such">
+<meta property="og:type" content="article">
+<meta property="og:title" content="9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27">
+<meta property="og:url" content="https://sbti.love/hash-table/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 9.3 is the most practical part of the searching chapter: how to build a hash function, how to resolve collisions, and why the load factor cannot get too large. The textbook gives formulas such">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/hash-table/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/hash-table/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-19T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.020Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="collision resolution">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="hash table">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/hash-table/01-terminal-code.png">
+  
+  
+  
+  <title>9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/hash-table/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/hash-table/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/hash-table/"><link rel="canonical" href="https://sbti.love/hash-table/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 06:40" pubdate>
+          December 19, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          57 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 9.3 is the most practical part of the searching chapter: how to build a hash function, how to resolve collisions, and why the load factor cannot get too large. The textbook gives formulas such as <code>½(1 + 1/(1-α))</code> for successful linear-probing search, but what I wanted to know was concrete: <strong>with 11 keys in 13 slots, how many probes does it actually take?</strong></p>
+<h2 id="The-data"><a href="#The-data" class="headerlink" title="The data"></a>The data</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">关键字：<span class="hljs-number"> 19 </span>14<span class="hljs-number"> 23 </span>1<span class="hljs-number"> 68 </span>20<span class="hljs-number"> 84 </span>27<span class="hljs-number"> 55 </span>11 10<br>H(key) = key % 13，装填因子 α = 11/13 = 0.85<br></code></pre></td></tr></table></figure>
+
+<p>I picked 13 as the table size because it is prime — taking a prime modulus helps spread keys evenly, the most basic rule of hash-function construction. The load factor <code>α = 0.85</code> is deliberately high: a sparse table hides the differences between collision strategies.</p>
+<h2 id="Linear-probing-the-insert-trace"><a href="#Linear-probing-the-insert-trace" class="headerlink" title="Linear probing: the insert trace"></a>Linear probing: the insert trace</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs tap">线性探测插入过程：<br> <span class="hljs-number"> 19 </span>→ H=<span class="hljs-number"> 6 </span>探测<span class="hljs-number"> 1 </span>次，落在  6<br> <span class="hljs-number"> 14 </span>→ H=<span class="hljs-number"> 1 </span>探测<span class="hljs-number"> 1 </span>次，落在  1<br> <span class="hljs-number"> 23 </span>→ H=10 探测<span class="hljs-number"> 1 </span>次，落在 10<br>  <span class="hljs-number"> 1 </span>→ H=<span class="hljs-number"> 1 </span>探测<span class="hljs-number"> 2 </span>次，落在  2<br> <span class="hljs-number"> 68 </span>→ H=<span class="hljs-number"> 3 </span>探测<span class="hljs-number"> 1 </span>次，落在  3<br> <span class="hljs-number"> 20 </span>→ H=<span class="hljs-number"> 7 </span>探测<span class="hljs-number"> 1 </span>次，落在  7<br> <span class="hljs-number"> 84 </span>→ H=<span class="hljs-number"> 6 </span>探测<span class="hljs-number"> 3 </span>次，落在  8<br> <span class="hljs-number"> 27 </span>→ H=<span class="hljs-number"> 1 </span>探测<span class="hljs-number"> 4 </span>次，落在  4<br> <span class="hljs-number"> 55 </span>→ H=<span class="hljs-number"> 3 </span>探测<span class="hljs-number"> 3 </span>次，落在  5<br> <span class="hljs-number"> 11 </span>→ H=11 探测<span class="hljs-number"> 1 </span>次，落在 11<br> <span class="hljs-number"> 10 </span>→ H=10 探测<span class="hljs-number"> 3 </span>次，落在 12<br>  插入总探测<span class="hljs-number"> 21 </span>次<br></code></pre></td></tr></table></figure>
+
+<p><code>27</code> has the worst time of it: <code>H = 1</code>, but slots 1, 2 and 3 are already taken (14 in 1, 1 in 2, 68 in 3), so it walks to slot 4 for 4 probes.</p>
+<p>After all insertions the table looks like this:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">槽:  <span class="hljs-number"> 0 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 3 </span> <span class="hljs-number"> 4 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 6 </span> <span class="hljs-number"> 7 </span> <span class="hljs-number"> 8 </span> <span class="hljs-number"> 9 </span><span class="hljs-number"> 10 </span><span class="hljs-number"> 11 </span> 12<br>值:  空 <span class="hljs-number"> 14 </span> <span class="hljs-number"> 1 </span><span class="hljs-number"> 68 </span><span class="hljs-number"> 27 </span><span class="hljs-number"> 55 </span><span class="hljs-number"> 19 </span><span class="hljs-number"> 20 </span><span class="hljs-number"> 84 </span> 空 <span class="hljs-number"> 23 </span><span class="hljs-number"> 11 </span> 10<br></code></pre></td></tr></table></figure>
+
+<p>The seventh key, <code>84</code>, wanted slot 6, found <code>19</code> there, and landed in 8; the ninth key, <code>55</code>, started at 3 and ended in 5. <strong>Linear probing packs synonyms into contiguous runs.</strong> Counting them: slots 1–8 form one run of 8, slots 10–12 form a run of 3 — two clusters, the longest 8 slots. Delete any element in the middle and later lookups break, as we will see.</p>
+<h2 id="Search-cost-1-91-on-success-4-23-on-failure"><a href="#Search-cost-1-91-on-success-4-23-on-failure" class="headerlink" title="Search cost: 1.91 on success, 4.23 on failure"></a>Search cost: 1.91 on success, 4.23 on failure</h2><figure class="highlight abnf"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs abnf">线性探测：成功 ASL <span class="hljs-operator">=</span> <span class="hljs-number">1.91</span>，失败 ASL <span class="hljs-operator">=</span> <span class="hljs-number">4.23</span><br></code></pre></td></tr></table></figure>
+
+<p>The successful search count is just the total number of probes spent inserting each key: sum 21, average <code>21 / 11 = 1.91</code>.</p>
+<p>Failure is measured the way the source code does it: <strong>start from each of the 13 slots, probe right until the first empty slot, and count the steps including that empty slot</strong>. Slot by slot:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">槽号: <span class="hljs-number"> 0 </span><span class="hljs-number"> 1 </span><span class="hljs-number"> 2 </span><span class="hljs-number"> 3 </span><span class="hljs-number"> 4 </span><span class="hljs-number"> 5 </span><span class="hljs-number"> 6 </span><span class="hljs-number"> 7 </span><span class="hljs-number"> 8 </span><span class="hljs-number"> 9 </span>10<span class="hljs-number"> 11 </span>12<br>次数: <span class="hljs-number"> 1 </span><span class="hljs-number"> 9 </span><span class="hljs-number"> 8 </span><span class="hljs-number"> 7 </span><span class="hljs-number"> 6 </span><span class="hljs-number"> 5 </span><span class="hljs-number"> 4 </span><span class="hljs-number"> 3 </span><span class="hljs-number"> 2 </span><span class="hljs-number"> 1 </span><span class="hljs-number"> 4 </span><span class="hljs-number"> 3 </span> 2<br></code></pre></td></tr></table></figure>
+
+<p>The sum is 55, and <code>55 / 13 = 4.23</code>. Starting from slot 1 is the worst: it crosses the whole 8-slot run 1–8 and stops at the empty slot 9, 9 probes. Slot 9 itself is empty, so it stops in 1.</p>
+<p>Plugging α &#x3D; 0.85 into the textbook formulas:</p>
+<ul>
+<li>Success: <code>½(1 + 1/(1 - 0.85)) = ½ × 7.67 ≈ 3.83</code></li>
+<li>Failure: <code>½(1 + 1/(1 - 0.85)²) = ½ × 45.44 ≈ 22.72</code></li>
+</ul>
+<p>Both measured values (1.91 and 4.23) are far below the formulas. The formulas assume <strong>uniformly random</strong> keys and a long-run average load, whereas these are 11 hand-picked keys that happen to spread better than random, and the empty slot 9 means no probe wrapped past the end. <strong>An 11-key sample says little about an expectation</strong>; the formulas describe the trend — as α approaches 1, failure cost shoots up — while the measurement describes one concrete table. Failure costs 2.21 times as much as success here, and that direction matches the formulas.</p>
+<p><img src="/images/c-ds/hash-table/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: linear probing and separate chaining built side by side"></p>
+<h2 id="Separate-chaining"><a href="#Separate-chaining" class="headerlink" title="Separate chaining"></a>Separate chaining</h2><figure class="highlight angelscript"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs angelscript">链地址法结构（同义词用链表挂）：<br><span class="hljs-string">  [ 1]</span>: <span class="hljs-number">27</span> <span class="hljs-number">1</span> <span class="hljs-number">14</span><br><span class="hljs-string">  [ 3]</span>: <span class="hljs-number">55</span> <span class="hljs-number">68</span><br><span class="hljs-string">  [ 6]</span>: <span class="hljs-number">84</span> <span class="hljs-number">19</span><br><span class="hljs-string">  [ 7]</span>: <span class="hljs-number">20</span><br><span class="hljs-string">  [10]</span>: <span class="hljs-number">10</span> <span class="hljs-number">23</span><br><span class="hljs-string">  [11]</span>: <span class="hljs-number">11</span><br>  冲突的关键字 <span class="hljs-number">5</span> 个（<span class="hljs-number">11</span> 个关键字落在 <span class="hljs-number">13</span> 个槽里）<br></code></pre></td></tr></table></figure>
+
+<p>Separate chaining does not probe; synonyms hang on a linked list (the source inserts at the head, so the chain order is the reverse of insertion: 14 → 1 → 27, with 27 at the front). The 11 keys occupy only 6 of the 13 buckets, and the longest chain has 3 nodes (bucket 1: 27 → 1 → 14), leaving 7 buckets empty. The collision count sums “chain length minus one” over non-empty buckets: <code>(3-1)+(2-1)+(2-1)+(2-1) = 5</code>.</p>
+<p>The measured successful ASL for chaining is 17 &#x2F; 11 &#x3D; <strong>1.55</strong>. The chain length distribution is 3, 2, 2, 1, 2, 1 (three chains of length 2, two of length 1); a chain of length m costs <code>(m+1)/2</code> on average from the head, so the total is <code>6 + 3 + 3 + 1 + 3 + 1 = 17</code>. The theoretical value is <code>1 + α/2 = 1 + 0.425 = 1.43</code>. The measured value is 0.12 higher because three of the 11 keys landed in one bucket while the formula assumes uniform hashing. <strong>Changing insertion order changes positions within a chain but not chain lengths</strong>, so the average cost is driven by the lengths, not the order.</p>
+<p>Against linear probing’s 1.91, chaining is cheaper on this sample, and deletion is just unlinking a node — no tombstone needed.</p>
+<p><img src="/images/c-ds/hash-table/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: the actual probe counts for both collision strategies"></p>
+<h2 id="Deleting-68-tombstone-versus-clearing"><a href="#Deleting-68-tombstone-versus-clearing" class="headerlink" title="Deleting 68: tombstone versus clearing"></a>Deleting 68: tombstone versus clearing</h2><p>The real hazard of linear probing is not performance, it is deletion. I ran a controlled experiment on a copy: same 13-slot table as above, delete 68 from slot 3.</p>
+<p><strong>Option A: clear slot 3 to empty.</strong> Then search for 55, 27 and 1:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs tap">清空槽<span class="hljs-number"> 3 </span>后：<br>查<span class="hljs-number"> 55 </span>→<span class="hljs-number"> 1 </span>次探测，在槽<span class="hljs-number"> 3 </span>遇空 → 找不到<br>查<span class="hljs-number"> 27 </span>→<span class="hljs-number"> 3 </span>次探测，在槽<span class="hljs-number"> 3 </span>遇空 → 找不到<br>查 <span class="hljs-number"> 1 </span>→<span class="hljs-number"> 2 </span>次探测，在槽<span class="hljs-number"> 2 </span>找到<br></code></pre></td></tr></table></figure>
+
+<p>55 hashes to 3; it used to be found by “slot 3 occupied → move to 4”, eventually reaching 5. Once slot 3 is empty, the search stops early, and 55 and 27 are still in the table but cannot be found. <strong>Clearing a slot cuts the probe chain.</strong></p>
+<p><strong>Option B: leave a tombstone (deleted marker) in slot 3</strong>, and have search step over tombstones:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs tap">打墓碑后：<br>查<span class="hljs-number"> 55 </span>→<span class="hljs-number"> 3 </span>次探测，找到<br>查<span class="hljs-number"> 27 </span>→<span class="hljs-number"> 4 </span>次探测，找到<br>查 <span class="hljs-number"> 1 </span>→<span class="hljs-number"> 2 </span>次探测，找到<br></code></pre></td></tr></table></figure>
+
+<p>All three keys are found again. The price is that tombstones do not count as empty: a failed search walks over them until a truly empty slot, so accumulating tombstones effectively raises α until you rehash. The textbook mentions marking deleted entries in 9.3; in real code this is the first trap you step into.</p>
+<h2 id="Load-factor-sweep-from-0-35-to-1-00"><a href="#Load-factor-sweep-from-0-35-to-1-00" class="headerlink" title="Load-factor sweep: from 0.35 to 1.00"></a>Load-factor sweep: from 0.35 to 1.00</h2><p>Keeping the same 11 keys and varying the table size P, linear probing gives:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">P</span>    α     成功 ASL   失败 ASL   簇数  最长簇<br><span class="hljs-attribute">13</span>   <span class="hljs-number">0</span>.<span class="hljs-number">85</span>   <span class="hljs-number">1</span>.<span class="hljs-number">91</span>       <span class="hljs-number">4</span>.<span class="hljs-number">23</span>       <span class="hljs-number">2</span>     <span class="hljs-number">8</span><br><span class="hljs-attribute">17</span>   <span class="hljs-number">0</span>.<span class="hljs-number">65</span>   <span class="hljs-number">1</span>.<span class="hljs-number">18</span>       <span class="hljs-number">2</span>.<span class="hljs-number">71</span>       <span class="hljs-number">4</span>     <span class="hljs-number">6</span><br><span class="hljs-attribute">19</span>   <span class="hljs-number">0</span>.<span class="hljs-number">58</span>   <span class="hljs-number">1</span>.<span class="hljs-number">27</span>       <span class="hljs-number">2</span>.<span class="hljs-number">26</span>       <span class="hljs-number">5</span>     <span class="hljs-number">5</span><br><span class="hljs-attribute">23</span>   <span class="hljs-number">0</span>.<span class="hljs-number">48</span>   <span class="hljs-number">1</span>.<span class="hljs-number">00</span>       <span class="hljs-number">1</span>.<span class="hljs-number">83</span>       <span class="hljs-number">5</span>     <span class="hljs-number">3</span><br><span class="hljs-attribute">29</span>   <span class="hljs-number">0</span>.<span class="hljs-number">38</span>   <span class="hljs-number">1</span>.<span class="hljs-number">36</span>       <span class="hljs-number">1</span>.<span class="hljs-number">62</span>       <span class="hljs-number">6</span>     <span class="hljs-number">3</span><br><span class="hljs-attribute">31</span>   <span class="hljs-number">0</span>.<span class="hljs-number">35</span>   <span class="hljs-number">1</span>.<span class="hljs-number">00</span>       <span class="hljs-number">1</span>.<span class="hljs-number">52</span>       <span class="hljs-number">7</span>     <span class="hljs-number">3</span><br></code></pre></td></tr></table></figure>
+
+<p>Failure ASL decreases monotonically as α falls (4.23 → 2.71 → 2.26 → 1.83 → 1.62 → 1.52), which is solid. Success ASL does not: P &#x3D; 29 gives 1.36, worse than P &#x3D; 23’s 1.00, because <code>key % 29</code> happens to cluster a couple of keys. <strong>With only 11 keys, trust the failure trend, not the individual jumps in success.</strong></p>
+<p>One boundary case: <code>P = 11</code> means α &#x3D; 1.00. The 11 keys fill all 11 slots, leaving <strong>no empty slot at all</strong>. The source’s failed-search enumeration (“probe from each slot until an empty slot”) would <strong>loop forever</strong> on a full table. That is not a bug; it is a reminder that linear-probing failure analysis assumes at least one empty slot, so α must stay strictly below 1.</p>
+<p>Chaining under the same sweep:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">P</span>    α     实测成功 ASL   公式 <span class="hljs-number">1</span>+α/<span class="hljs-number">2</span>   最长链<br><span class="hljs-attribute">11</span>   <span class="hljs-number">1</span>.<span class="hljs-number">00</span>   <span class="hljs-number">1</span>.<span class="hljs-number">18</span>           <span class="hljs-number">1</span>.<span class="hljs-number">50</span>          <span class="hljs-number">2</span><br><span class="hljs-attribute">13</span>   <span class="hljs-number">0</span>.<span class="hljs-number">85</span>   <span class="hljs-number">1</span>.<span class="hljs-number">55</span>           <span class="hljs-number">1</span>.<span class="hljs-number">43</span>          <span class="hljs-number">3</span><br><span class="hljs-attribute">17</span>   <span class="hljs-number">0</span>.<span class="hljs-number">65</span>   <span class="hljs-number">1</span>.<span class="hljs-number">09</span>           <span class="hljs-number">1</span>.<span class="hljs-number">32</span>          <span class="hljs-number">2</span><br><span class="hljs-attribute">19</span>   <span class="hljs-number">0</span>.<span class="hljs-number">58</span>   <span class="hljs-number">1</span>.<span class="hljs-number">27</span>           <span class="hljs-number">1</span>.<span class="hljs-number">29</span>          <span class="hljs-number">2</span><br><span class="hljs-attribute">23</span>   <span class="hljs-number">0</span>.<span class="hljs-number">48</span>   <span class="hljs-number">1</span>.<span class="hljs-number">00</span>           <span class="hljs-number">1</span>.<span class="hljs-number">24</span>          <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>At α &#x3D; 1.00, and even above, chaining still inserts and finds keys; chains simply get longer, and the worst case degenerates to sequential search.</p>
+<h2 id="What-I-took-away-choosing-a-collision-strategy"><a href="#What-I-took-away-choosing-a-collision-strategy" class="headerlink" title="What I took away: choosing a collision strategy"></a>What I took away: choosing a collision strategy</h2><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How it works</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linear probing</td>
+<td>On collision, take the next slot</td>
+<td>No extra memory, cache-friendly</td>
+<td>Clusters form easily; deletion needs tombstones</td>
+</tr>
+<tr>
+<td>Quadratic probing</td>
+<td>Jump by <code>±1², ±2²…</code></td>
+<td>Breaks up clusters</td>
+<td>Probe sequence has limited coverage; table can never fill</td>
+</tr>
+<tr>
+<td>Separate chaining</td>
+<td>Hang synonyms on a list</td>
+<td>Simple deletion; load factor can exceed 1</td>
+<td>Pointer overhead, cache-unfriendly</td>
+</tr>
+</tbody></table>
+<p>I checked the coverage limit of quadratic probing quickly: for a prime table size <code>p</code>, <code>i² mod p</code> takes only <code>(p+1)/2</code> distinct values. Measured: <code>p = 7</code> covers <code>{0,1,2,4}</code> (4 values), <code>p = 11</code> covers 6, <code>p = 13</code> covers 7, <code>p = 17</code> covers 9. So a quadratic-probing table must be resized once it is about half full — which is why it is pickier about α than linear probing.</p>
+<p><strong>A load factor of 0.75 is a rule of thumb.</strong> Larger α means more collisions and slower lookups; smaller α wastes memory. Java’s HashMap resizes at 0.75 by default, and Python’s dict at roughly 2&#x2F;3 — not a coincidence, but the balance point between average probes and space utilization. My table at 0.85 already shows the tension: success needs only 1.91 probes, but failure needs 4.23 and the longest cluster spans 8 slots; and if you delete 68 without a tombstone, two keys vanish on the spot.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook uses table size 13 (its 9.3.4 example); I also use 13, but with my own 11 keys</li>
+<li>The textbook’s <code>SearchHash</code> takes <code>p</code> as an increment to support quadratic probing; I implemented only linear probing (<code>p = 1</code>)</li>
+<li>Failure ASL is measured by enumerating “start at every slot and probe to the first empty one”; the textbook derives it theoretically and gives no such enumeration</li>
+<li>I added three things absent from the textbook: the tombstone-versus-clear deletion experiment, the table-size&#x2F;load-factor sweep, and a reconciliation of measured chaining ASL against its formula</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/hash-table/" class="print-no-link">#hash table</a>
+      
+        <a href="/tags/collision-resolution/" class="print-no-link">#collision resolution</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27</div>
+      <div>https://sbti.love/hash-table/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 19, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/garbage-collection/" title="8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/static-search-table/" title="9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97">
+                        <span class="hidden-mobile">9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/hash-table/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/hash-table/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

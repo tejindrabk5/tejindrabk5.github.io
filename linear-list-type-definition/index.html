@@ -1,0 +1,1005 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 2.1 is the only section in this chapter with no code: it gives the linear list ADT, then uses Example 2-1 to merge set B into set A. Everything in 2.2 (sequential list) and 2.3 (linked list) i">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short">
+<meta property="og:url" content="https://sbti.love/linear-list-type-definition/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 2.1 is the only section in this chapter with no code: it gives the linear list ADT, then uses Example 2-1 to merge set B into set A. Everything in 2.2 (sequential list) and 2.3 (linked list) i">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/linear-list-type-definition/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/linear-list-type-definition/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-11T06:20:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.021Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="linear list">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/linear-list-type-definition/01-terminal-code.png">
+  
+  
+  
+  <title>2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/linear-list-type-definition/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/linear-list-type-definition/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/linear-list-type-definition/"><link rel="canonical" href="https://sbti.love/linear-list-type-definition/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-11 06:20" pubdate>
+          December 11, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          51 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 2.1 is the only section in this chapter with no code: it gives the linear list ADT, then uses Example 2-1 to merge set B into set A. Everything in 2.2 (sequential list) and 2.3 (linked list) is that same ADT with a different storage underneath.</p>
+<p>I copied Example 2-1, ran it, and added a comparison counter to check the textbook’s claim of “time complexity O(ListLength(A) × ListLength(B))”. The counter said 31. <code>4 × 7 = 28</code>.</p>
+<p>The gap of three is not a typo. It is the most interesting part of the section.</p>
+<h2 id="Example-2-1-as-written"><a href="#Example-2-1-as-written" class="headerlink" title="Example 2-1 as written"></a>Example 2-1 as written</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">void</span> <span class="hljs-title function_">Union</span><span class="hljs-params">(<span class="hljs-type">int</span> A[], <span class="hljs-type">int</span> *lenA, <span class="hljs-type">const</span> <span class="hljs-type">int</span> B[], <span class="hljs-type">int</span> lenB)</span> &#123;<br>    <span class="hljs-type">int</span> j;<br>    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; lenB; j++)<br>        <span class="hljs-keyword">if</span> (locate(A, *lenA, B[j]) &lt; <span class="hljs-number">0</span>) &#123;<br>            <span class="hljs-keyword">if</span> (*lenA &gt;= LIST_INIT_SIZE) &#123; <span class="hljs-built_in">printf</span>(<span class="hljs-string">&quot;table full, B[%d]=%d does not fit\n&quot;</span>, j, B[j]); <span class="hljs-keyword">continue</span>; &#125;<br>            A[(*lenA)++] = B[j];<br>        &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>locate</code> is the textbook’s <code>LocateElem(A, e, equal)</code> with the callback collapsed to integer equality. Function pointers can wait for an example that actually needs polymorphism; the point of this section is iteration count, not how the comparison is written.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">locate</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">int</span> A[], <span class="hljs-type">int</span> len, <span class="hljs-type">int</span> e)</span> &#123;<br>    <span class="hljs-type">int</span> i;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; len; i++) &#123; g_cmp++; <span class="hljs-keyword">if</span> (A[i] == e) <span class="hljs-keyword">return</span> i; &#125;<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">-1</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>g_cmp</code> sits in the innermost loop, one increment per comparison. <code>locate</code> returns the moment it hits a match, so “not found” scans the whole table while “found” stops early. That early return is what will make the two merge directions differ by a third.</p>
+<h2 id="Where-31-comes-from"><a href="#Where-31-comes-from" class="headerlink" title="Where 31 comes from"></a>Where 31 comes from</h2><p>The textbook’s bound assumes both tables keep their length: seven outer iterations, each searching four elements, at most 28 comparisons.</p>
+<p>In the real run, A grows. By the time the fifth element of B arrives, A holds five elements; by the sixth, six. <code>locate</code> is called with the current <code>*lenA</code>, not the original 4 — <code>Union</code> receives a pointer, so the length updates as insertions happen.</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">A</span> = <span class="hljs-number">7</span> <span class="hljs-number">5</span> <span class="hljs-number">3</span> <span class="hljs-number">11</span>   (len=<span class="hljs-number">4</span>)<br><span class="hljs-attribute">B</span> = <span class="hljs-number">2</span> <span class="hljs-number">6</span> <span class="hljs-number">3</span> <span class="hljs-number">9</span> <span class="hljs-number">5</span> <span class="hljs-number">11</span> <span class="hljs-number">30</span>   (len=<span class="hljs-number">7</span>)<br><span class="hljs-attribute">A</span> union B = <span class="hljs-number">7</span> <span class="hljs-number">5</span> <span class="hljs-number">3</span> <span class="hljs-number">11</span> <span class="hljs-number">2</span> <span class="hljs-number">6</span> <span class="hljs-number">9</span> <span class="hljs-number">30</span>   (len=<span class="hljs-number">8</span>)<br><br><span class="hljs-attribute">comparisons</span> = <span class="hljs-number">31</span>, textbook bound lenA*lenB = <span class="hljs-number">28</span><br></code></pre></td></tr></table></figure>
+
+<p>The extra three come from three successful appends. Element 6 enters when the table is length 5, one extra scan; element 9 when it is 6, two extra; element 30 when it is 7, three extra. That is exactly 31 − 28.</p>
+<p>So <code>O(lenA × lenB)</code> is not wrong — it is an asymptotic upper bound, and a constant of 3 is irrelevant as n grows. It goes wrong the moment you use it as an exact count: size your buffer or your performance budget with it, and that 3 scales into something proportional to n.</p>
+<p>The exact bound looks like <code>lenB × (lenA + lenB - 1)</code>, or you can just count.</p>
+<p><img src="/images/c-ds/linear-list-type-definition/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: locate is called with the current table length"></p>
+<h2 id="Merge-the-other-way-and-the-number-changes"><a href="#Merge-the-other-way-and-the-number-changes" class="headerlink" title="Merge the other way and the number changes"></a>Merge the other way and the number changes</h2><p>Same data, but merge A into B instead of B into A:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">A</span>&#x27; from the same data = <span class="hljs-number">2</span> <span class="hljs-number">6</span> <span class="hljs-number">3</span> <span class="hljs-number">9</span> <span class="hljs-number">5</span> <span class="hljs-number">11</span> <span class="hljs-number">30</span> <span class="hljs-number">7</span>   (len=<span class="hljs-number">8</span>)<br><span class="hljs-attribute">comparisons</span> = <span class="hljs-number">21</span> (different order, different count)<br></code></pre></td></tr></table></figure>
+
+<p>Same resulting set, 31 comparisons become 21. The reason is simple: when the larger table is the base, each element to be inserted is more likely to hit a match early, so <code>locate</code> returns before scanning to the end.</p>
+<figure class="highlight pgsql"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs pgsql">A <span class="hljs-keyword">into</span> B: <span class="hljs-number">31</span>   (small <span class="hljs-keyword">table</span> <span class="hljs-keyword">as</span> base, mostly misses, every scan runs <span class="hljs-keyword">to</span> the <span class="hljs-keyword">end</span>)<br>B <span class="hljs-keyword">into</span> A: <span class="hljs-number">21</span>   (<span class="hljs-keyword">large</span> <span class="hljs-keyword">table</span> <span class="hljs-keyword">as</span> base, high hit rate, <span class="hljs-keyword">returns</span> halfway)<br></code></pre></td></tr></table></figure>
+
+<p>In 2.2 this becomes two concrete quantities: sequential-list <code>ListInsert</code> moves n&#x2F;2 elements on average, linked-list <code>ListInsert</code> moves none. The 31-versus-21 gap here is the prototype for those averages — <strong>“cost depends on where the data lands” already exists at the array-index level, long before linked lists enter the picture.</strong></p>
+<p><img src="/images/c-ds/linear-list-type-definition/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: two merge directions, two different counts"></p>
+<h2 id="Why-the-“table-full”-branch-is-never-triggered-here"><a href="#Why-the-“table-full”-branch-is-never-triggered-here" class="headerlink" title="Why the “table full” branch is never triggered here"></a>Why the “table full” branch is never triggered here</h2><p>I set <code>LIST_INIT_SIZE</code> to 20, <code>A</code> starts with 4 elements, <code>B</code> has 7, so the merged table tops out at 11 and never fills. That print never fires.</p>
+<p>The choice is deliberate. Lower the limit to 8 and it fires, but then the demo can no longer show a complete merge; leave it at 20 and the <code>if (*lenA &gt;= LIST_INIT_SIZE)</code> branch is never exercised. The textbook’s <code>Union</code> skips the check entirely and writes <code>A[lenA++] = e</code>, on the assumption that the table is large enough.</p>
+<p><strong>“It will never be full” is where every out-of-bounds bug starts.</strong> One omitted check saves a line and costs you a corrupted heap at some point. Worse, these bugs often do not crash in debug builds: the extra writes land in alignment padding, the program runs quietly, and the failure only shows up when the release build’s allocator behaves differently.</p>
+<p>So the check stays, even though this run cannot reach it. Actually exercising it needs a separate case with <code>lenA = 20</code> — that is test-suite work and does not belong in a demo.</p>
+<h2 id="One-ADT-several-implementations"><a href="#One-ADT-several-implementations" class="headerlink" title="One ADT, several implementations"></a>One ADT, several implementations</h2><p>Section 2.1 gives the ADT layer: <code>InitList</code>, <code>DestroyList</code>, <code>ListInsert</code>, <code>ListDelete</code>, <code>LocateElem</code>, <code>ListTraverse</code> — not one line of implementation. At the time it reads like padding. By 2.2 it makes sense.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Sequential list</th>
+<th>Linked list</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ListInsert</code></td>
+<td>moves n&#x2F;2 elements on average</td>
+<td>O(1) pointer rewiring, but you must find the position</td>
+</tr>
+<tr>
+<td><code>LocateElem</code></td>
+<td>contiguous, cache-friendly</td>
+<td>node-by-node chase, cache-hostile</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>preallocated, possibly wasted</td>
+<td>allocated on demand, one extra pointer per node</td>
+</tr>
+</tbody></table>
+<p>Same ADT, two storages, completely different performance table. That is why the interface comes first: <strong>only with a fixed interface does “swap the implementation, keep the caller” become a statement rather than a wish.</strong> Section 1.3 made the argument abstractly; 2.1 lands it on a concrete data structure.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. An asymptotic bound is not an exact count.</strong> The textbook says <code>O(lenA × lenB)</code>, I measured 31 against <code>4 × 7 = 28</code>. The textbook is not wrong; I was reading a bound as an equality. <strong>A constant factor inside <code>O()</code> can be anything, and three comparisons is well within tolerance.</strong></p>
+<p><strong>2. When the table grows, the bound has to grow with it.</strong> The exact bound is something like <code>lenB × (lenA + lenB - 1)</code>, because every successful insert makes <code>locate</code> scan one more element. <strong>Any time the loop body changes the loop’s bound, redo the analysis.</strong></p>
+<p><strong>3. Merge direction changes the cost, not the result.</strong> A into B takes 31 comparisons, B into A takes 21. <strong>That is where constant factors actually come from: not mysticism, hit rate.</strong></p>
+<p><strong>4. A counter is the cheapest way to turn a bound into a fact.</strong> A <code>g_cmp++</code> costs nothing, and it tells you within thirty seconds of writing the code whether your derivation holds. <strong>Any loop-based algorithm should carry a counter on its first run.</strong></p>
+<p><strong>5. Skip the full-table branch and you are writing out of bounds.</strong> The textbook assumes space and writes <code>A[lenA++] = e</code> directly. I set <code>LIST_INIT_SIZE = 20</code> precisely so the table can actually fill. <strong>“Assume it never fills” is the source of every out-of-bounds bug.</strong></p>
+<p><strong>6. Deduplicating through <code>locate</code> makes the union O(n×m).</strong> If both sets are sorted, a merge-style union drops it to O(n+m) — <strong>that is the two-pointer scheme from 2.4 polynomial addition, the same idea in a different costume.</strong></p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li><code>LIST_INIT_SIZE</code> is 100 in the textbook; I lowered it to 20 so the “table full” branch is reachable in principle</li>
+<li>The textbook’s <code>Union</code> has no capacity check (it assumes space); I added one, otherwise it writes out of bounds</li>
+<li>The <code>g_cmp</code> counter is not textbook code; it exists so the count is a printable number</li>
+<li>The textbook’s <code>LocateElem</code> takes an <code>equal</code> function pointer; I wrote integer comparison directly and left function pointers for an example that needs them</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/linear-list/" class="print-no-link">#linear list</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short</div>
+      <div>https://sbti.love/linear-list-type-definition/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 11, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/circular-and-doubly-linked-lists/" title="2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/measuring-algorithm-efficiency/" title="1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart">
+                        <span class="hidden-mobile">1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/linear-list-type-definition/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/linear-list-type-definition/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

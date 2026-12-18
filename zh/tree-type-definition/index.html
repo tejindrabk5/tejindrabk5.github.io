@@ -1,0 +1,1019 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="6.1 几乎没有算法，全是定义：结点、度、层次、深度、森林、有序树、无序树。这些词在 6.2 二叉树、6.4 树和森林、7.1 图里会反复出现，只要有一个含糊，后面每一节都要停下来重新想一遍。 我的办法是先造一棵 12 个结点的树，用双亲表示法（一个数组，每个元素存自己的值和父亲的下标）装进去，然后把度、叶子、层次、树高全部算出来，看能不能对上书本里那几条结论。定义这东西，能算出来才算真懂。 双亲">
+<meta property="og:type" content="article">
+<meta property="og:title" content="6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历">
+<meta property="og:url" content="https://sbti.love/zh/tree-type-definition/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="6.1 几乎没有算法，全是定义：结点、度、层次、深度、森林、有序树、无序树。这些词在 6.2 二叉树、6.4 树和森林、7.1 图里会反复出现，只要有一个含糊，后面每一节都要停下来重新想一遍。 我的办法是先造一棵 12 个结点的树，用双亲表示法（一个数组，每个元素存自己的值和父亲的下标）装进去，然后把度、叶子、层次、树高全部算出来，看能不能对上书本里那几条结论。定义这东西，能算出来才算真懂。 双亲">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/tree-type-definition/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/tree-type-definition/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-15T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-18T22:08:27.025Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="双亲表示法">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="树">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/tree-type-definition/01-terminal-code.png">
+  
+  
+  
+  <title>6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/tree-type-definition/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/tree-type-definition/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/tree-type-definition/"><link rel="canonical" href="https://sbti.love/zh/tree-type-definition/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-15 06:40" pubdate>
+          2026年12月15日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.2k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          27 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>6.1 几乎没有算法，全是定义：结点、度、层次、深度、森林、有序树、无序树。这些词在 6.2 二叉树、6.4 树和森林、7.1 图里会反复出现，<strong>只要有一个含糊，后面每一节都要停下来重新想一遍。</strong></p>
+<p>我的办法是先造一棵 12 个结点的树，用<strong>双亲表示法</strong>（一个数组，每个元素存自己的值和父亲的下标）装进去，然后把度、叶子、层次、树高全部算出来，看能不能对上书本里那几条结论。定义这东西，能算出来才算真懂。</p>
+<h2 id="双亲表示法：一个数组装一棵树"><a href="#双亲表示法：一个数组装一棵树" class="headerlink" title="双亲表示法：一个数组装一棵树"></a>双亲表示法：一个数组装一棵树</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">int</span> data; <span class="hljs-type">int</span> parent; &#125; PTNode;<br><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> PTNode nodes[MAXN]; <span class="hljs-type">int</span> r, n; &#125; PTree;<br></code></pre></td></tr></table></figure>
+
+<p>树的父数组是 <code>{-1, 0, 0, 0, 1, 1, 2, 3, 4, 4, 5, 5}</code>，画出来是这样：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs tap">       0<br>     / | \<br>   <span class="hljs-number"> 1 </span><span class="hljs-number"> 2 </span> 3<br>   /|  |   \<br> <span class="hljs-number"> 4 </span>5 <span class="hljs-number"> 6 </span>   7<br> /| |<br>8<span class="hljs-number"> 9 </span>10 11<br></code></pre></td></tr></table></figure>
+
+<p>根 0 有三个孩子；1 有两个；2、3 各一个；4、5 各两个；8 到 11 是叶子。总共 12 个结点、11 条边。</p>
+<p>这个结构只有两个字段，但它把”树的定义”压缩到了极致：<strong>除了根，每个结点恰好有一个父亲</strong>。<code>parent</code> 就是这句话的直接编码，找父亲 O(1)，找孩子要扫全表 O(n)。</p>
+<h2 id="跑出来的数"><a href="#跑出来的数" class="headerlink" title="跑出来的数"></a>跑出来的数</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><code class="hljs tap">结点 双亲   度数 层次<br>0      -1      <span class="hljs-number"> 3 </span>     0<br>1     <span class="hljs-number"> 0 </span>      <span class="hljs-number"> 2 </span>     1<br>2     <span class="hljs-number"> 0 </span>      <span class="hljs-number"> 1 </span>     1<br>3     <span class="hljs-number"> 0 </span>      <span class="hljs-number"> 1 </span>     1<br>4     <span class="hljs-number"> 1 </span>      <span class="hljs-number"> 2 </span>     2<br>5     <span class="hljs-number"> 1 </span>      <span class="hljs-number"> 2 </span>     2<br>6     <span class="hljs-number"> 2 </span>      <span class="hljs-number"> 0 </span>     2<br>7     <span class="hljs-number"> 3 </span>      <span class="hljs-number"> 0 </span>     2<br>8     <span class="hljs-number"> 4 </span>      <span class="hljs-number"> 0 </span>     3<br>9     <span class="hljs-number"> 4 </span>      <span class="hljs-number"> 0 </span>     3<br>10    <span class="hljs-number"> 5 </span>      <span class="hljs-number"> 0 </span>     3<br>11    <span class="hljs-number"> 5 </span>      <span class="hljs-number"> 0 </span>     3<br><br>结点数 n = 12，边数 = 11，n-1 = 11<br>度数之和 = 11（等于边数，因为每个非根结点贡献一条边）<br>叶子结点<span class="hljs-number"> 6 </span>个，分支结点<span class="hljs-number"> 6 </span>个<br>树高（根为第<span class="hljs-number"> 0 </span>层）= 3，按课本“层次从<span class="hljs-number"> 1 </span>起”是 4<br></code></pre></td></tr></table></figure>
+
+<p>四条结论一次对上：</p>
+<ol>
+<li><strong>n 个结点的树有 n-1 条边。</strong> 树的定义是”n 个结点的有限集，有且仅有一个根，其余结点分成 m 个互不相交的子树”——每个非根结点恰好有一条边连到父亲，所以边数 &#x3D; n-1。12 个结点，11 条边。</li>
+<li><strong>度数之和 &#x3D; 边数。</strong> 一个结点的度 &#x3D; 它有几个孩子 &#x3D; 从它往下射出几条边，把 12 个结点的度加起来，得到的就是总边数。程序里 <code>deg[par[i]]++</code> 这个循环边统计边累加 <code>edges</code>，两个数天然相等——<strong>这也是一致性自检：如果它们不等，说明父数组里有不合法的下标。</strong></li>
+<li><strong>叶子数 + 分支结点数 &#x3D; n。</strong> 这句话像废话，但真有人算叶子时忘记”度为 1 的也算分支”。这棵树里度 1 的有两个（2、3），如果把它们漏掉当叶子，叶子数会算成 8，后面所有 <code>n0 = n2 + 1</code> 一类的公式全跟着错。</li>
+<li><strong>树高按层数算，从 0 起和从 1 起差 1。</strong> 程序输出 3，课本写 4，因为课本规定根在第 1 层。<strong>这不是错，是约定</strong>——但写代码时必须挑一个约定贯彻到底，混用就会在”第几层”上反复出错。</li>
+</ol>
+<h2 id="一般树的叶子公式（课本没给，自己推）"><a href="#一般树的叶子公式（课本没给，自己推）" class="headerlink" title="一般树的叶子公式（课本没给，自己推）"></a>一般树的叶子公式（课本没给，自己推）</h2><p>二叉树有 <code>n0 = n2 + 1</code>，一般树没有这么简洁的关系，但有一条更一般的式子。设度为 <code>i</code> 的结点有 <code>n_i</code> 个，则：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs text">n0 = 1 + n2 + 2*n3 + 3*n4 + ... + (m-1)*n_m<br></code></pre></td></tr></table></figure>
+
+<p>推导两行：结点总数 <code>n = n0 + n1 + n2 + ...</code>；边数既等于 <code>n - 1</code>，又等于各结点出度之和 <code>n1 + 2*n2 + 3*n3 + ...</code>。两式相减，<code>n1</code> 消掉，剩下的就是上面的式子。</p>
+<p>拿这棵树验：<code>n0 = 6</code>，<code>n2 = 3</code>（结点 1、4、5），<code>n3 = 1</code>（结点 0），<code>1 + 3 + 2*1 = 6</code>，对得上。<code>n1 = 2</code> 在式子里完全不出现——<strong>度为 1 的结点对叶子数没有贡献，这也解释了为什么二叉树的公式里看不到 <code>n1</code>。</strong></p>
+<p>这条式子在实际代码里没用（谁会先数一遍各类结点再推叶子数），但它是”边数守恒”这个思路的模板，6.2 的 <code>n0 = n2 + 1</code>、6.8 的 Catalan 计数都从同一个守恒关系长出来。</p>
+<h2 id="哨兵必须用一个不可能的下标"><a href="#哨兵必须用一个不可能的下标" class="headerlink" title="哨兵必须用一个不可能的下标"></a>哨兵必须用一个不可能的下标</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> par[MAXN] = &#123;<span class="hljs-number">-1</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span>, <span class="hljs-number">5</span>&#125;;<br></code></pre></td></tr></table></figure>
+
+<p>根的 <code>parent</code> 是 <code>-1</code>，这不是随便挑的。<strong>如果偷懒把根写成 <code>parent = 0</code>（”自己指向自己”），判断”是不是根”时 <code>nodes[0].parent == 0</code> 也成立</strong>，根结点就成了自己的父亲，算层次的 <code>while (p != -1)</code> 永远退不出去——程序不崩，直接卡死。</p>
+<p><code>-1</code> 的好处是它在 C 里天然不可能是合法数组下标：<code>par[-1]</code> 一写就崩，比读到 <code>par[0]</code> 那个”看起来正常”的值安全得多。<strong>哨兵值的挑选标准是”越界访问会立刻失败”，而不是”看着不一样”。</strong></p>
+<h2 id="层次计算的代价"><a href="#层次计算的代价" class="headerlink" title="层次计算的代价"></a>层次计算的代价</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; MAXN; i++) &#123;<br>    depth = <span class="hljs-number">0</span>; <span class="hljs-type">int</span> p = i;<br>    <span class="hljs-keyword">while</span> (p != <span class="hljs-number">-1</span>) &#123; depth++; p = par[p]; &#125;<br>    dep[i] = depth - <span class="hljs-number">1</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>每个结点往上爬到根，单个结点 O(h)，全部结点 O(n·h)。12 个结点、树高 3，一共几十次循环，无所谓。<strong>但换成一条 10 万结点的斜链（h &#x3D; n），这个循环就是 5×10⁹ 次操作</strong>，跑得比建树慢几个数量级。</p>
+<p>两种修法：一是<strong>记忆化</strong>，从结点往上爬时把路径上的点都记下层次，每个结点只算一次，摊还 O(n)；二是<strong>改用孩子表示法做一遍 BFS</strong>，层号自然一层层推下去，也是 O(n)。课本 6.4 讲”树和森林的遍历”时会用到后一种思路——<strong>层次本来就是 BFS 的副产品，不该靠爬父亲去算。</strong></p>
+<p><img src="/zh/images/c-ds/tree-type-definition/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：双亲表示法与度、层次的统计"></p>
+<h2 id="三种表示法怎么选"><a href="#三种表示法怎么选" class="headerlink" title="三种表示法怎么选"></a>三种表示法怎么选</h2><p>课本 6.4 会讲三种表示法，取舍很实际：</p>
+<table>
+<thead>
+<tr>
+<th>表示法</th>
+<th>找父亲</th>
+<th>找孩子</th>
+<th>适合什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>双亲表示</td>
+<td>O(1)</td>
+<td>O(n)，要扫全表</td>
+<td>只往上走，比如并查集</td>
+</tr>
+<tr>
+<td>孩子表示（多重链表 &#x2F; 孩子链表）</td>
+<td>O(n)</td>
+<td>O(度)</td>
+<td>只往下走，比如树的遍历</td>
+</tr>
+<tr>
+<td>孩子兄弟（左孩子右兄弟）</td>
+<td>不方便</td>
+<td>O(1) 第一个孩子 + O(1) 下一个兄弟</td>
+<td>树转二叉树、森林遍历</td>
+</tr>
+</tbody></table>
+<p>这一篇用双亲表示，是因为要算度和层次——两个都是”往上走”的操作，O(1) 拿到父亲，爬到根就知道层次。换成孩子表示，算层次得先把层号从上往下传一遍，等于多做一次遍历。</p>
+<p>**这三种表示法的分野，本质上是”你的主要操作沿哪个方向走”**，而不是”哪个结构更高级”。并查集是双亲表示的极致应用，它连 <code>data</code> 都不要，只要 <code>parent</code>；树的遍历用孩子表示；树转二叉树用孩子兄弟，因为”左孩子右兄弟”本身就是一棵二叉树的形状。</p>
+<p><img src="/zh/images/c-ds/tree-type-definition/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：12 个结点的度、层次、树高"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 定义不是背诵材料，是后面所有公式的基准。</strong> 数错一次度，6.2 的 <code>n0 = n2 + 1</code>、6.6 的哈夫曼 <code>2n-1</code>、6.8 的 Catalan 全都会差一个，而且错得很隐蔽——公式本身没写错，是输入错了。</p>
+<p><strong>2. 边上守恒是所有树公式的源头。</strong> 结点数、边数、度数之和三个量必须自洽，任何一条树的结论都能从”边数 &#x3D; n-1 &#x3D; 各结点出度之和”推出来。<strong>记住这一个关系，比记住十条结论有用。</strong></p>
+<p><strong>3. 层次从 0 起还是从 1 起，选定一个就别混。</strong> 我的程序内部从 0 起（便于算深度），输出时两个都给。混用会出现”树高 4 但层号最大 3”这种自己都解释不清的输出。</p>
+<p><strong>4. 哨兵值要选”越界就崩”的那个。</strong> <code>-1</code> 当父亲下标，误用会立刻崩；<code>0</code> 当哨兵，误用会静默地把根变成自己的父亲。<strong>同一个坑，一个报错、一个死循环，后者成本高得多。</strong></p>
+<p><strong>5. 双亲表示天然支持”往上走”的查询，但层次别靠爬。</strong> 单个查询 O(1) 很诱人，对全体结点批量求层次就退化成 O(n·h)，斜链上等于 O(n²)。记忆化或 BFS 才是正解。</p>
+<p><strong>6. 12 个结点的树足够暴露所有定义问题。</strong> 规模小到能手算，又大到能覆盖度 0&#x2F;1&#x2F;2&#x2F;3 四种情况——<strong>验证定义用的例子不需要大，需要”每种情况都有代表”。</strong></p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本的树是抽象定义，例子用”家族关系”；我用整数下标 + 父数组，方便打印、统计和自检</li>
+<li>课本层次从 1 起，我从 0 起便于算深度，输出时两种都给，避免读者自己换算</li>
+<li>课本没给一般树的叶子公式，我补了 <code>n0 = 1 + Σ(i-1)*n_i</code> 并用这棵树验算（6 &#x3D; 1 + 3 + 2）</li>
+<li>课本没提”哨兵选错会死循环”和”爬父亲求层次是 O(n·h)”这两个实现层面的坑，这两条是写代码时才会撞上的</li>
+<li>没有实现课本 6.1 里”有序树 &#x2F; 无序树”的区别，那一节纯粹是术语，代码里体现不出来</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%A0%91/" class="print-no-link">#树</a>
+      
+        <a href="/zh/tags/%E5%8F%8C%E4%BA%B2%E8%A1%A8%E7%A4%BA%E6%B3%95/" class="print-no-link">#双亲表示法</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>6.1 树的类型定义：12 个结点、11 条边，先把“度”数清楚再谈遍历</div>
+      <div>https://sbti.love/zh/tree-type-definition/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月15日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/multi-dimensional-address-calculation/" title="5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">5.2 多维数组的地址计算：A[2][3][4] 的 24 个格子，换一处乘法就多出四个洞</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/array-sequential-representation/" title="5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上">
+                        <span class="hidden-mobile">5.1 数组的顺序表示：36 个格子压到 21 和 16，一个下标都对得上</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/tree-type-definition/" hreflang="en" lang="en">EN</a><a href="/zh/tree-type-definition/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>
