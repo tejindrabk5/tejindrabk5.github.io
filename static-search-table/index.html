@@ -1,0 +1,1001 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 9.1 presents three static searches — sequential, binary, and block — each with an ASL formula. I have memorized (n+1)&#x2F;2, log2(n+1)-1 and (b+1)&#x2F;2 + (s+1)&#x2F;2 many times over, but I had never chec">
+<meta property="og:type" content="article">
+<meta property="og:title" content="9.1 Static search tables: searching all 1023 keys gives 512.00 &#x2F; 9.01 &#x2F; 32.97">
+<meta property="og:url" content="https://sbti.love/static-search-table/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 9.1 presents three static searches — sequential, binary, and block — each with an ASL formula. I have memorized (n+1)&#x2F;2, log2(n+1)-1 and (b+1)&#x2F;2 + (s+1)&#x2F;2 many times over, but I had never chec">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/static-search-table/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/static-search-table/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-19T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.201Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="ASL">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="searching">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/static-search-table/01-terminal-code.png">
+  
+  
+  
+  <title>9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/static-search-table/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/static-search-table/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/static-search-table/"><link rel="canonical" href="https://sbti.love/static-search-table/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 06:40" pubdate>
+          December 19, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          60 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 9.1 presents three static searches — sequential, binary, and block — each with an ASL formula. I have memorized <code>(n+1)/2</code>, <code>log2(n+1)-1</code> and <code>(b+1)/2 + (s+1)/2</code> many times over, but I had never checked them against actual comparison counts on one concrete table.</p>
+<p>This time the table holds 1023 sorted keys (2, 4, 6, …, 2046). I look up all 1023 keys, add up the comparisons, and divide by 1023 to get the measured ASL.</p>
+<h2 id="Three-implementations"><a href="#Three-implementations" class="headerlink" title="Three implementations"></a>Three implementations</h2><p>Sequential search uses a sentinel: <code>st[0].key = key</code>, so the loop condition is just <code>st[i].key != key</code> instead of <code>i &gt;= 1 &amp;&amp; st[i].key != key</code>. That is the detail from 9.1.1.</p>
+<p>Binary search is the standard <code>low/high/mid</code> loop with <code>mid = (low + high) / 2</code>.</p>
+<p>Block search keeps an index table holding the <strong>maximum</strong> key of each block, scans the index to find the block, then scans inside the block. The block size is 32, which splits 1023 keys into 32 blocks: the first 31 blocks have 32 keys each, and the last block has 31.</p>
+<p>All three share a global counter <code>g_cmp</code>, reset at function entry and read after return into <code>s1 / s2 / s3</code>.</p>
+<p><img src="/images/c-ds/static-search-table/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: three searches sharing one comparison counter"></p>
+<h2 id="Measured-results"><a href="#Measured-results" class="headerlink" title="Measured results"></a>Measured results</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs routeros">表长 <span class="hljs-attribute">N</span>=1023，有序，块大小 32，共 32 块<br>查找全部 1023 个元素，累计比较次数：<br><br>方法        总比较   平均 ASL<br>顺序           522753       511.00<br>折半             9217         9.01<br>分块            33728        32.97<br><br>课本公式：顺序成功 ASL=(n+1)/<span class="hljs-attribute">2</span>=512.0；折半约 log2(n+1)<span class="hljs-attribute">-1</span>=9.0<br>分块成功 ASL 约 (b+1)/2 + (s+1)/2 = 33.0（<span class="hljs-attribute">b</span>=32 块，<span class="hljs-attribute">s</span>=32）<br>命中 1023 次<br></code></pre></td></tr></table></figure>
+
+<p>After the first run I wrote “all three formulas are slightly above the measured values”. Then I recomputed each column by hand and found that the gap in the sequential column is not about data distribution at all — the counter simply misses one comparison.</p>
+<p><img src="/images/c-ds/static-search-table/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: total comparisons for looking up all 1023 keys"></p>
+<h2 id="Adding-back-the-missing-comparison-511-becomes-512"><a href="#Adding-back-the-missing-comparison-511-becomes-512" class="headerlink" title="Adding back the missing comparison: 511 becomes 512"></a>Adding back the missing comparison: 511 becomes 512</h2><p>The sequential counter is:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = n; st[i].key != key; i--) g_cmp++;<br></code></pre></td></tr></table></figure>
+
+<p><code>g_cmp++</code> sits in the loop body — <strong>it only fires on a mismatch, when the scan keeps moving left</strong>. The iteration that matches exits because the condition is false, so it is never counted. For a key at position <code>p</code> the counter records <code>n - p</code> mismatches, while the search actually performs <code>n - p + 1</code> comparisons: the last one compares <code>st[p].key</code> with <code>key</code> and succeeds.</p>
+<p>Over 1023 searches, one comparison is dropped each time — exactly 1023 in total:</p>
+<figure class="highlight basic"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs basic"><span class="hljs-symbol">522753 </span>+ <span class="hljs-number">1023</span> = <span class="hljs-number">523776</span> = <span class="hljs-number">1023</span> × <span class="hljs-number">1024</span> / <span class="hljs-number">2</span><br><span class="hljs-symbol">523776 </span>/ <span class="hljs-number">1023</span> = <span class="hljs-number">512.00</span> = (n + <span class="hljs-number">1</span>) / <span class="hljs-number">2</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>With the missing comparisons restored, the sequential ASL is exactly 512.00 — no gap at all.</strong> Binary and block both increment before comparing (binary increments <code>g_cmp</code> before the <code>if</code>, block increments before each equality test), so those two columns are complete as printed.</p>
+<p>This has nothing to do with the keys being an arithmetic progression: when every key is searched once, the key at position p costs <code>n-p+1</code> comparisons and the sum is always <code>n(n+1)/2</code>, for any input order. <strong>When comparing a measurement against a formula, first check that the counter and the formula count the same things.</strong></p>
+<h2 id="Binary-and-block-numbers-can-be-derived-exactly"><a href="#Binary-and-block-numbers-can-be-derived-exactly" class="headerlink" title="Binary and block numbers can be derived exactly"></a>Binary and block numbers can be derived exactly</h2><p>The binary total of 9217 is not an approximation. <code>1023 = 2^10 - 1</code> is exactly a complete binary decision tree ten levels deep: level <code>d</code> (d &#x3D; 0..9) has <code>2^d</code> nodes and hitting one takes <code>d + 1</code> comparisons. Hence</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs yaml"><span class="hljs-string">Σ(d=0..9)</span> <span class="hljs-number">2</span><span class="hljs-string">^d</span> <span class="hljs-string">·</span> <span class="hljs-string">(d</span> <span class="hljs-string">+</span> <span class="hljs-number">1</span><span class="hljs-string">)</span> <span class="hljs-string">=</span> <span class="hljs-number">10</span> <span class="hljs-string">×</span> <span class="hljs-number">1024</span> <span class="hljs-bullet">-</span> <span class="hljs-number">1023</span> <span class="hljs-string">=</span> <span class="hljs-number">9217</span><br><span class="hljs-number">9217</span> <span class="hljs-string">/</span> <span class="hljs-number">1023</span> <span class="hljs-string">=</span> <span class="hljs-number">9.0098</span><span class="hljs-string">…</span> <span class="hljs-string">→</span> <span class="hljs-number">9.01</span><br></code></pre></td></tr></table></figure>
+
+<p>which agrees with <code>log2(n+1) - 1 = 9</code>. More precisely, that formula is an approximation for the average depth: on this complete tree <code>log2(1024) - 1 = 9</code> is the level number of the deepest level, and the average is 9.01 because the upper levels hold slightly more weight.</p>
+<p>The block total of 33728 also adds up term by term. Any key in block b (0-based) needs <code>b + 1</code> index probes to locate the block, then <code>j</code> comparisons inside the block, where j is its 1-based offset:</p>
+<ul>
+<li>First 31 blocks, 32 keys each: <code>32 × (b+1)</code> index probes per block and <code>1+2+…+32 = 528</code> in-block comparisons; total <code>32 × 496 + 31 × 528 = 15872 + 16368 = 32240</code></li>
+<li>Last block (block 32, 31 keys): <code>31 × 32 = 992</code> index probes and <code>1+…+31 = 496</code> in-block; total <code>1488</code></li>
+</ul>
+<p><code>32240 + 1488 = 33728</code>, average 32.97. The formula 33.0 assumes 32 full blocks (<code>b × s = 1024</code>), one key more than 1023, which explains the 0.03 gap.</p>
+<h2 id="Sweeping-the-block-size-why-32-is-the-bottom"><a href="#Sweeping-the-block-size-why-32-is-the-bottom" class="headerlink" title="Sweeping the block size: why 32 is the bottom"></a>Sweeping the block size: why 32 is the bottom</h2><p>32 blocks of 32 keys looks arbitrary, but <code>√1023 ≈ 31.98</code>. Sweeping the block size from 4 to 256 on the same data and counting rule gives:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs tap">块大小 s   块数 b   实测平均 ASL   公式 (b+1)/2+(s+1)/2<br>4         <span class="hljs-number"> 256 </span>     130.87         131.00<br>8         <span class="hljs-number"> 128 </span>     68.93          69.00<br>16        <span class="hljs-number"> 64 </span>      40.96          41.00<br>32        <span class="hljs-number"> 32 </span>      32.97          33.00<br>64        <span class="hljs-number"> 16 </span>      40.96          41.00<br>128       <span class="hljs-number"> 8 </span>       68.93          69.00<br>256       <span class="hljs-number"> 4 </span>       130.87         131.00<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li>s&#x3D;32 is the only minimum, at 32.97.</li>
+<li>The symmetry is clean: s&#x3D;16 (64 blocks) and s&#x3D;64 (16 blocks) both give 40.96; s&#x3D;8 and s&#x3D;128 both give 68.93; s&#x3D;4 and s&#x3D;256 both give 130.87. The formula <code>(b + s)/2 + 1</code> is invariant when b and s swap, and the measurements reproduce that.</li>
+<li>The minimum follows from <code>b ≈ n/s</code>: cost <code>≈ n/(2s) + s/2</code> is minimized at <code>s = √n</code>. For n &#x3D; 1023, <code>√n ≈ 31.98</code>, so 32 is right on the bottom.</li>
+</ul>
+<h2 id="Failed-searches-what-2047-costs-in-each-method"><a href="#Failed-searches-what-2047-costs-in-each-method" class="headerlink" title="Failed searches: what 2047 costs in each method"></a>Failed searches: what 2047 costs in each method</h2><p>Searching only keys that are present never exercises the failure path, so look up 2047, which is not in the table:</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs routeros">查找不在表里的 2047：<br>顺序   <span class="hljs-attribute">g_cmp</span>=1023，实际比较 1024 次（最后一次是与哨兵 st[0] 比）<br>折半   <span class="hljs-attribute">g_cmp</span>=10<br>分块   <span class="hljs-attribute">g_cmp</span>=32（扫完整个索引表才判定不存在）<br></code></pre></td></tr></table></figure>
+
+<p>Sequential search hits its worst case: all 1023 keys are scanned, then the sentinel <code>st[0]</code> is compared once more, 1024 comparisons before stopping. Binary search takes 10, exactly the tree height. Block search spends 32 comparisons scanning the whole index table before concluding that 2047 is larger than every block maximum — a reminder that <strong>the failure cost of block search lands almost entirely on the index scan</strong>. If you binary-search the index instead of scanning it, failure drops to O(log b).</p>
+<h2 id="The-compile-error-I-hit"><a href="#The-compile-error-I-hit" class="headerlink" title="The compile error I hit"></a>The compile error I hit</h2><p>The first version forgot <code>#include &lt;math.h&gt;</code>, which produced:</p>
+<figure class="highlight fortran"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs fortran">error: <span class="hljs-keyword">call</span> to undeclared library <span class="hljs-function"><span class="hljs-keyword">function</span></span> <span class="hljs-string">&#x27;log2&#x27;</span> with <span class="hljs-keyword">type</span> <span class="hljs-string">&#x27;double (double)&#x27;</span>;<br>ISO C99 and later <span class="hljs-keyword">do</span> not support <span class="hljs-keyword">implicit</span> <span class="hljs-function"><span class="hljs-keyword">function</span></span> declarations<br></code></pre></td></tr></table></figure>
+
+<p>What is more interesting is that the script kept going: <code>run.sh</code> had the compile and the run on two separate lines, so after the compile failed it still executed <code>./ss</code>, mixing two logs together:</p>
+<figure class="highlight vim"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs vim">% clang -std=c99 -Wall -Wextra -<span class="hljs-keyword">o</span> ss static_search.<span class="hljs-keyword">c</span> -<span class="hljs-keyword">lm</span><br>static_search.<span class="hljs-keyword">c</span>:<span class="hljs-number">58</span>:<span class="hljs-number">27</span>: error: <span class="hljs-keyword">call</span> <span class="hljs-keyword">to</span> undeclared library <span class="hljs-keyword">function</span> <span class="hljs-string">&#x27;log2&#x27;</span> ...<br>% ./ss<br>run.<span class="hljs-keyword">sh</span>:<span class="hljs-number">7</span>: <span class="hljs-keyword">no</span> such <span class="hljs-keyword">file</span> <span class="hljs-built_in">or</span> directory: ./ss<br></code></pre></td></tr></table></figure>
+
+<p>At first glance it looks like “the binary is missing”, but in fact no binary was produced. This is the nastiest version of “I changed the code and the output did not change”: it looks like it runs, but it is the stale binary from the previous build. The fix is to chain the two lines with <code>&amp;&amp;</code> so a failed compile stops everything; by 9.3 the <code>run.sh</code> already reads <code>clang ... &amp;&amp; ./hash</code> in one line.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. The sentinel removes a comparison per iteration, not a whole loop.</strong> The condition shrinks from <code>i &gt;= 1 &amp;&amp; st[i].key != key</code> to <code>st[i].key != key</code>; over n iterations that is n comparisons saved. A classic trade of one array slot for one instruction.</p>
+<p><strong>2. Align the counting rule before measuring.</strong> Losing the final successful comparison turned an exact 512.00 into 511.00 and almost produced the wrong conclusion that the measured value beats the formula. Once the 1023 missing comparisons are restored, sequential 512.00, binary 9.01 and block 32.97 all line up.</p>
+<p><strong>3. Binary search is 56× cheaper than sequential — but it requires sorted input.</strong> Keeping the table sorted costs shifts on insertion (or a tree, or a skip list to maintain order). Fast lookup is never free; the bill arrives on the maintenance side.</p>
+<p><strong>4. The optimal block size is <code>sqrt(n)</code>.</strong> Cost <code>(b+1)/2 + (s+1)/2</code> with <code>b × s = n</code> bottoms out at <code>b = s = √n</code>. Sweeping seven block sizes shows the bottom at 32, and the measurements are nearly symmetric around it when s and b trade places.</p>
+<p><strong>5. The real value of block search is that it supports insertion.</strong> Binary search needs the whole table sorted, so one insertion can shift half of it; block search keeps only blocks sorted, so an insertion shifts half a block. That is why the “index plus blocks” layout is still alive in databases.</p>
+<p><strong>6. <code>-Wall -Wextra</code> catches missing declarations but not a misplaced counter.</strong> The compile error was an undeclared <code>log2</code>, the kind the compiler helps with; <code>g_cmp++</code> placed in the mismatch branch is a counting mistake the compiler will not say a word about. You have to verify it against a hand-worked case.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The table length 1023 and block size 32 are mine; the textbook uses abstract n, b and s</li>
+<li>The textbook’s <code>Search_Seq</code> uses an <code>ElemType</code> with a <code>key</code> field; my struct holds only <code>key</code>, dropping the payload</li>
+<li><code>g_cmp</code> is not in the textbook; it turns the ASL formulas into measured numbers. I also added the block-size sweep, failed searches, and the counter audit</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/searching/" class="print-no-link">#searching</a>
+      
+        <a href="/tags/ASL/" class="print-no-link">#ASL</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>9.1 Static search tables: searching all 1023 keys gives 512.00 / 9.01 / 32.97</div>
+      <div>https://sbti.love/static-search-table/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 19, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/hash-table/" title="9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">9.3 Hash tables at load factor 0.85: 1.91 probes on success, 4.23 on failure — and deleting 68 loses 55 and 27</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/boundary-tag-method/" title="8.3 Boundary tags: the size at the tail of a block is the only signpost on free">
+                        <span class="hidden-mobile">8.3 Boundary tags: the size at the tail of a block is the only signpost on free</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/static-search-table/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/static-search-table/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

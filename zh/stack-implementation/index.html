@@ -1,0 +1,981 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="3.1 把栈的 ADT 和两种实现一次讲完：顺序栈（base&#x2F;top&#x2F;stacksize 三个成员）和链栈（只在表头进出）。这一节的代码短到能背下来，但里面藏着一个所有教材都会提、却很少有人真跑出来的坑。 顺序栈满了要 realloc，realloc 之后 base 会变，**top 必须重新算**。这句话我在纸上看了三遍都以为是废话，直到自己写漏了一次，看到 pop 出来一串">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍">
+<meta property="og:url" content="https://sbti.love/zh/stack-implementation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="3.1 把栈的 ADT 和两种实现一次讲完：顺序栈（base&#x2F;top&#x2F;stacksize 三个成员）和链栈（只在表头进出）。这一节的代码短到能背下来，但里面藏着一个所有教材都会提、却很少有人真跑出来的坑。 顺序栈满了要 realloc，realloc 之后 base 会变，**top 必须重新算**。这句话我在纸上看了三遍都以为是废话，直到自己写漏了一次，看到 pop 出来一串">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/stack-implementation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/stack-implementation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-12T06:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.205Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="栈">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/stack-implementation/01-terminal-code.png">
+  
+  
+  
+  <title>3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/stack-implementation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/stack-implementation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/stack-implementation/"><link rel="canonical" href="https://sbti.love/zh/stack-implementation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-12 06:00" pubdate>
+          2026年12月12日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.3k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          28 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>3.1 把栈的 ADT 和两种实现一次讲完：顺序栈（<code>base</code>&#x2F;<code>top</code>&#x2F;<code>stacksize</code> 三个成员）和链栈（只在表头进出）。这一节的代码短到能背下来，但里面藏着一个所有教材都会提、却很少有人真跑出来的坑。</p>
+<p>顺序栈满了要 <code>realloc</code>，<code>realloc</code> 之后 <code>base</code> 会变，**<code>top</code> 必须重新算**。这句话我在纸上看了三遍都以为是废话，直到自己写漏了一次，看到 <code>pop</code> 出来一串垃圾值。</p>
+<h2 id="顺序栈的三件套"><a href="#顺序栈的三件套" class="headerlink" title="顺序栈的三件套"></a>顺序栈的三件套</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">int</span> *base, *top; <span class="hljs-type">int</span> stacksize; &#125; SqStack;<br></code></pre></td></tr></table></figure>
+
+<p>判空 <code>S-&gt;top == S-&gt;base</code>，判满 <code>S-&gt;top - S-&gt;base &gt;= S-&gt;stacksize</code>，取长度 <code>S-&gt;top - S-&gt;base</code>。全部是同一句话的变体：栈里元素个数 &#x3D; <code>top</code> 减 <code>base</code>。</p>
+<p>这个设计的好处是”没有单独的 <code>count</code> 字段”。三件套里的三个成员互相约束，任何一个状态都能从另外两个推出来，也就不存在”<code>count</code> 忘了同步”这种事。代价是不能用 <code>top</code> 直接当下标——每次取值都要 <code>top - base</code>，多一次减法。</p>
+<h2 id="扩容那两行"><a href="#扩容那两行" class="headerlink" title="扩容那两行"></a>扩容那两行</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> *p = <span class="hljs-built_in">realloc</span>(S-&gt;base, (S-&gt;stacksize + STACKINCREMENT) * <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>));<br><span class="hljs-keyword">if</span> (!p) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>S-&gt;base = p; S-&gt;top = S-&gt;base + S-&gt;stacksize; S-&gt;stacksize += STACKINCREMENT;<br></code></pre></td></tr></table></figure>
+
+<p>第三行是关键。<code>realloc</code> 可能把整块内存搬到别处，旧 <code>base</code> 失效；而 <code>top</code> 原来存的是一个<strong>绝对地址</strong>，搬完之后它指向的是新地址空间里一个毫无意义的位置。</p>
+<p>我第一次写漏了 <code>S-&gt;top = S-&gt;base + S-&gt;stacksize</code>。编译零警告，<code>push</code> 也”成功”了——因为 <code>*S-&gt;top++ = e</code> 只是往一个野地址写，小规模测试根本不触发段错误。等到 <code>pop</code>，<code>*--S-&gt;top</code> 读回来的是垃圾值。</p>
+<p>更隐蔽的是第二种错法：两行顺序反了。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">S-&gt;top = S-&gt;base + S-&gt;stacksize;      <span class="hljs-comment">/* 先算 top */</span><br>S-&gt;stacksize += STACKINCREMENT;       <span class="hljs-comment">/* 再改容量 */</span><br></code></pre></td></tr></table></figure>
+
+<p>这么写看起来没问题，但 <code>top</code> 用了<strong>旧</strong>的 <code>stacksize</code>，实际容量已经是 <code>stacksize + 2</code>，于是 <code>top</code> 比正确位置少了两个槽位。效果是栈”看起来少存了两个元素”：压 4 个、长度报 2，<code>push</code> 却还在往里写。同样不报错。</p>
+<p>正确写法里必须用<strong>旧的</strong> <code>stacksize</code> 算 <code>top</code>，也就是先算 <code>top</code> 再加 <code>stacksize</code>——但顺序必须如上：<code>top</code> 用旧值、<code>stacksize</code> 后加。写的时候念一遍”先用旧值定位，再改容量”，就不会错。</p>
+<h2 id="实测"><a href="#实测" class="headerlink" title="实测"></a>实测</h2><p>初始容量 4，每次加 2，压 10 个：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs routeros">  push  1  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=4 <span class="hljs-attribute">len</span>=1<br>  push  4  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=4 <span class="hljs-attribute">len</span>=4<br>  push  5  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=6 <span class="hljs-attribute">len</span>=5<br>  push  7  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=8 <span class="hljs-attribute">len</span>=7<br>  push  9  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=10 <span class="hljs-attribute">len</span>=9<br>  push 10  <span class="hljs-attribute">sq</span>=1 <span class="hljs-attribute">ls</span>=1  顺序栈 <span class="hljs-attribute">stacksize</span>=10 <span class="hljs-attribute">len</span>=10<br><br>依次弹出：<br>  seq: 10 9 8 7 6 5 4 3 2 1<br>  link: 10 9 8 7 6 5 4 3 2 1<br></code></pre></td></tr></table></figure>
+
+<p><code>sq=1 ls=1</code> 是每一步之后两个栈的校验和，正常应该始终相等——顺序栈和链栈压的是同一批数据、同一顺序，弹出来也必须一样。<strong>这一列就是为了在出错的第一时间发现”两个实现已经不同步了”，而不是等到最后对着两串输出一个个比。</strong></p>
+<p>两种实现弹出的顺序完全一样，接口也一样。差别在扩容：顺序栈压 10 个扩了 3 次、搬了 3 次内存；链栈每次 <code>malloc</code> 一个结点，10 次分配、10 次释放。</p>
+<p><img src="/zh/images/c-ds/stack-implementation/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：顺序栈的 realloc 与链栈的 malloc"></p>
+<p><img src="/zh/images/c-ds/stack-implementation/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：两种栈同步压 10 个再弹空"></p>
+<h2 id="课本没说的两件小事"><a href="#课本没说的两件小事" class="headerlink" title="课本没说的两件小事"></a>课本没说的两件小事</h2><p><strong>一是 <code>realloc</code> 失败会怎样。</strong> 课本写 <code>if (!S.base) exit(OVERFLOW)</code>，直接退。我这里返回 0，让调用方决定。差别在于：<code>exit</code> 之后 <code>base</code> 原来的内存泄漏不泄漏已经无所谓了；而返回 0 的话栈还是可用的——旧内容没丢，只是这次没压进去，调用方可以报错、可以稍后重试、也可以降级到别的路径。</p>
+<p><strong>二是空栈 <code>pop</code> 返回 0 有歧义。</strong> 我这里的 <code>pop</code> 返回 0 表示失败，但如果栈里真有元素 0，调用方分不出来。课本用 <code>Status</code> + 引用参数 <code>e</code> 就是为这个——<code>OK/ERROR</code> 和值分开传。C 里没有引用，只能靠指针：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">pop</span><span class="hljs-params">(SqStack *S, <span class="hljs-type">int</span> *e)</span> &#123;          <span class="hljs-comment">/* 0 = 失败，1 = 成功，值写进 *e */</span><br>    <span class="hljs-keyword">if</span> (S-&gt;top == S-&gt;base) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>    *e = *--S-&gt;top;<br>    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>写得啰嗦，但”成功与否”和”取到的值”彻底分开，永远不会歧义。<strong>凡是返回值既要表达状态又要表达数据的函数，都该拆成两个出口</strong>，这不是风格问题，是正确性问题。</p>
+<h2 id="链栈为什么可以不带头结点"><a href="#链栈为什么可以不带头结点" class="headerlink" title="链栈为什么可以不带头结点"></a>链栈为什么可以不带头结点</h2><p>课本 3.1.2 给了带头结点和不带头结点两个版本。链栈可以不带头结点，原因是<strong>栈只在一端操作</strong>：插入和删除都在表头，永远不会”在中间插”或”删除尾部”。而单链表需要头结点，是因为它有 <code>insert(pos)</code> 这种需要特判第一个位置的操作。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">ls_pop</span><span class="hljs-params">(LinkStack *S, <span class="hljs-type">int</span> *e)</span> &#123;<br>    Node *p = S-&gt;top;<br>    <span class="hljs-keyword">if</span> (!p) <span class="hljs-keyword">return</span> <span class="hljs-number">0</span>;<br>    *e = p-&gt;data;                      <span class="hljs-comment">/* 先取值 */</span><br>    S-&gt;top = p-&gt;next;<br>    <span class="hljs-built_in">free</span>(p);                           <span class="hljs-comment">/* 再释放 */</span><br>    <span class="hljs-keyword">return</span> <span class="hljs-number">1</span>;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>顺序不能反：<code>free</code> 之后再读 <code>p-&gt;data</code> 就是 use-after-free。这种错误在单线程里经常”看起来正常”——内存还没被复用，值还在原地，等到哪天分配器改了策略才崩。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. <code>realloc</code> 之后必须重算 <code>top</code>。</strong> <code>top</code> 存的是绝对地址，<code>realloc</code> 可能把整块搬到别处，旧地址失效。**正确写法：先 <code>S-&gt;top = S-&gt;base + S-&gt;stacksize</code>，再 <code>S-&gt;stacksize += STACKINCREMENT</code>**——两行顺序反了，<code>top</code> 就多偏两个位置，而且不报错。</p>
+<p><strong>2. 这类错误在小规模测试里是隐形的。</strong> 漏写那行时，<code>push</code> 往野地址写”成功”了，因为没触发段错误；等到 <code>pop</code> 读回来才是垃圾值。<strong>栈这种”写进去、过一会儿才读出来”的结构，错误会延迟暴露</strong>，测试要覆盖”压满 → 扩容 → 全部弹出”。</p>
+<p><strong>3. <code>pop</code> 返回 0 表示失败，和”栈里真的有 0”冲突。</strong> 这是 C 里最典型的”返回值承载两种语义”。<strong>课本用 <code>Status</code> + 引用参数把”成功与否”和”值”分开传</strong>，写法啰嗦但没歧义；C 里只能退而求其次，用 <code>int *e</code> 出参 + 返回 <code>OK/ERROR</code>。</p>
+<p><strong>4. 顺序栈和链栈的差别不在弹出顺序，在扩容代价。</strong> 压 10 个：顺序栈扩 3 次、搬 3 次内存；链栈 10 次 <code>malloc</code>、10 次 <code>free</code>。**前者是”偶尔很贵”，后者是”每次都贵一点”**——这就是为什么嵌入式里常用顺序栈（避免碎片），而链表适合大小不可预测的场景。</p>
+<p><strong>5. <code>realloc</code> 失败时，旧内存还在。</strong> 课本 <code>exit(OVERFLOW)</code> 直接退，等于放弃；返回 0 让调用方决定，栈里的数据没丢，下次扩容还能再试。**”失败就退出”是教学简化，工程里更常见的是”降级 + 重试”。**</p>
+<p><strong>6. <code>top - base</code> 是栈的全部状态。</strong> 判空、判满、取长度，三个函数都是这一句话的变体。<strong>这不是巧合，是”用两个指针的差表示数量”这个设计带来的</strong>——凡是能用”差”表示的，就别再单独维护一个 <code>count</code>。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li><code>STACK_INIT_SIZE</code> 课本是 100、<code>STACKINCREMENT</code> 是 10，我这里 4 和 2，为了一眼看到扩容</li>
+<li>链栈我写成不带头结点的版本（课本 3.1.2 里也给了不带头结点的），<code>ls_pop</code> 里 <code>free</code> 放在取值之后</li>
+<li>两个栈放在一个 <code>main</code> 里同步跑，为了对比输出，课本是分开两个例子</li>
+<li>每次操作后打印一个”校验和”列，课本没有这个设计，是我为了尽早发现两个实现不同步加的</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%A0%88/" class="print-no-link">#栈</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>3.1 栈的表示和实现：扩容那两行，把 top 重算了一遍</div>
+      <div>https://sbti.love/zh/stack-implementation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月12日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/maze-and-expression-evaluation/" title="3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.2.4–3.2.5 栈的应用：迷宫 15 步回溯走出来，3+4*2 为什么等于 11</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/circular-and-doubly-linked-lists/" title="2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4">
+                        <span class="hidden-mobile">2.3.2–2.3.3 循环链表与双向链表：删除只要两行，约瑟夫环 3 1 5 2 4</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/stack-implementation/" hreflang="en" lang="en">EN</a><a href="/zh/stack-implementation/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

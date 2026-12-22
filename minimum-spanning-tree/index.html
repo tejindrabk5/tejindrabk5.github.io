@@ -1,0 +1,1070 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="The first half of 7.4 covers connectivity and spanning trees (DFS spanning trees, articulation points); the second half presents the two classic minimum spanning tree algorithms, Prim and Kruskal. Aft">
+<meta property="og:type" content="article">
+<meta property="og:title" content="7.4 Minimum spanning trees: Prim and Kruskal both land on 15, and this graph&#39;s MST is actually unique">
+<meta property="og:url" content="https://sbti.love/minimum-spanning-tree/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="The first half of 7.4 covers connectivity and spanning trees (DFS spanning trees, articulation points); the second half presents the two classic minimum spanning tree algorithms, Prim and Kruskal. Aft">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/minimum-spanning-tree/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/minimum-spanning-tree/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-17T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.200Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="Kruskal">
+<meta property="article:tag" content="Prim">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="minimum spanning tree">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/minimum-spanning-tree/01-terminal-code.png">
+  
+  
+  
+  <title>7.4 Minimum spanning trees: Prim and Kruskal both land on 15, and this graph&#39;s MST is actually unique - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/minimum-spanning-tree/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/minimum-spanning-tree/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/minimum-spanning-tree/"><link rel="canonical" href="https://sbti.love/minimum-spanning-tree/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="7.4 Minimum spanning trees: Prim and Kruskal both land on 15, and this graph&#39;s MST is actually unique"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-17 06:40" pubdate>
+          December 17, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.7k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          56 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">7.4 Minimum spanning trees: Prim and Kruskal both land on 15, and this graph&#39;s MST is actually unique</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>The first half of 7.4 covers connectivity and spanning trees (DFS spanning trees, articulation points); the second half presents the two classic minimum spanning tree algorithms, Prim and Kruskal.</p>
+<p>After implementing both, the interesting question is not “which is faster” but “<strong>on the same graph, why do their edge orders differ so much while the result must be identical</strong>“. Pseudocode cannot answer that; you have to print every edge as it is chosen.</p>
+<h2 id="A-6-vertex-10-edge-weighted-graph"><a href="#A-6-vertex-10-edge-weighted-graph" class="headerlink" title="A 6-vertex, 10-edge weighted graph"></a>A 6-vertex, 10-edge weighted graph</h2><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs mathematica"><span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-variable">B</span> <span class="hljs-number">6</span>   <span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span> <span class="hljs-number">1</span>   <span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-built_in">D</span> <span class="hljs-number">5</span>   <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span> <span class="hljs-number">5</span>   <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">E</span> <span class="hljs-number">3</span><br><span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-built_in">D</span> <span class="hljs-number">5</span>   <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-built_in">E</span> <span class="hljs-number">6</span>   <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> <span class="hljs-number">4</span>   <span class="hljs-built_in">D</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> <span class="hljs-number">2</span>   <span class="hljs-built_in">E</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> <span class="hljs-number">6</span><br></code></pre></td></tr></table></figure>
+
+<p>The ten weights add up to 43. With 6 vertices and 10 edges the cycle rank is <code>10 - 6 + 1 = 5</code>, so choosing which 5 edges (<code>n-1</code>) survive as the spanning tree is exactly what the algorithms are for.</p>
+<h2 id="Prim-grow-outward-from-one-vertex"><a href="#Prim-grow-outward-from-one-vertex" class="headerlink" title="Prim: grow outward from one vertex"></a>Prim: grow outward from one vertex</h2><p>Prim’s bookkeeping resembles Dijkstra’s: <code>lowcost[i]</code> is “the cheapest edge from vertex i into the chosen set”. Each round picks the smallest such value and pulls that vertex in, then relaxes the rest using the newcomer. The code keeps a parallel array <code>near[i]</code> recording which chosen vertex supplies that cheapest edge — it is what prints the edge names and reconstructs the final set.</p>
+<figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs mathematica"><span class="hljs-variable">Prim</span>（从 <span class="hljs-variable">A</span> 出发）：<br>  加入 <span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span> 权 <span class="hljs-number">1</span><br>  加入 <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> 权 <span class="hljs-number">4</span><br>  加入 <span class="hljs-variable">F</span><span class="hljs-operator">-</span><span class="hljs-built_in">D</span> 权 <span class="hljs-number">2</span><br>  加入 <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-variable">B</span> 权 <span class="hljs-number">5</span><br>  加入 <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">E</span> 权 <span class="hljs-number">3</span><br>  <span class="hljs-variable">Prim</span> 总权 <span class="hljs-number">15</span><br></code></pre></td></tr></table></figure>
+
+<p>Laying out <code>lowcost</code>&#x2F;<code>near</code> round by round makes the picture sharper (A is chosen; the initial values are A’s direct edge weights, unbounded edges as 99999):</p>
+<table>
+<thead>
+<tr>
+<th>Round</th>
+<th>Picked</th>
+<th>Via</th>
+<th>Weight</th>
+<th>lowcost afterwards (B,C,D,E,F)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>init</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>6, 1, 5, ∞, ∞</td>
+</tr>
+<tr>
+<td>1</td>
+<td>C</td>
+<td>A</td>
+<td>1</td>
+<td>5, 1, 5, 6, 4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>F</td>
+<td>C</td>
+<td>4</td>
+<td>5, 1, 2, 6, 4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>D</td>
+<td>F</td>
+<td>2</td>
+<td>5, 1, 2, 6, 4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>B</td>
+<td>C</td>
+<td>5</td>
+<td>5, 1, 2, 3, 4</td>
+</tr>
+<tr>
+<td>5</td>
+<td>E</td>
+<td>B</td>
+<td>3</td>
+<td>all picked</td>
+</tr>
+</tbody></table>
+<p>Look at the order: <code>A-C(1)</code> → <code>C-F(4)</code> → <code>F-D(2)</code> → <code>C-B(5)</code> → <code>B-E(3)</code>. It does not climb monotonically — <code>F-D(2)</code> is cheaper than the preceding <code>C-F(4)</code> — but D’s cheap neighbour is only visible after F joins the set. Notice also that round 3 changes nothing in <code>lowcost</code>: neither <code>D-B(5)</code> nor <code>D-C(5)</code> beats the current values. Prim spreads along the boundary, not along globally cheapest edges.</p>
+<p>That is the essence of Prim: <strong>it only asks which edge on the boundary of the chosen set is cheapest</strong>, so the sequence inevitably radiates outward from the start vertex.</p>
+<h2 id="Kruskal-start-from-the-cheapest-edge"><a href="#Kruskal-start-from-the-cheapest-edge" class="headerlink" title="Kruskal: start from the cheapest edge"></a>Kruskal: start from the cheapest edge</h2><figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs mathematica"><span class="hljs-variable">Kruskal</span>（边按权排序后逐条试）：<br>  加入 <span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span> 权 <span class="hljs-number">1</span><br>  加入 <span class="hljs-built_in">D</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> 权 <span class="hljs-number">2</span><br>  加入 <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">E</span> 权 <span class="hljs-number">3</span><br>  加入 <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span> 权 <span class="hljs-number">4</span><br>  跳过 <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-built_in">D</span> 权 <span class="hljs-number">5</span>（两端已连通，加了成环）<br>  加入 <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span> 权 <span class="hljs-number">5</span><br>  <span class="hljs-variable">Kruskal</span> 总权 <span class="hljs-number">15</span>，选了 <span class="hljs-number">5</span> 条边<br></code></pre></td></tr></table></figure>
+
+<p>Kruskal follows the weights: 1, 2, 3, 4, 5, 5… The program’s double-loop exchange sort is not stable, so the three weight-5 edges happen to come out as <code>C-D, B-C, A-D</code>. It tries <code>C-D(5)</code> first; by then C and D are already connected through <code>C-F-D</code> (both C-F and D-F are in), so adding it would close a cycle and it is skipped. Next comes <code>B-C(5)</code>, which is taken. Five edges collected, loop stops, and <code>A-D(5)</code> is never even examined.</p>
+<p>The edge sets the two algorithms select are in fact <strong>identical</strong>: <code>{A-C, C-F, F-D, C-B, B-E}</code>. Only the order differs — Prim takes <code>C-F</code> before <code>F-D</code>, Kruskal takes <code>D-F</code> before <code>C-F</code>.</p>
+<h2 id="This-graph’s-MST-happens-to-be-unique"><a href="#This-graph’s-MST-happens-to-be-unique" class="headerlink" title="This graph’s MST happens to be unique"></a>This graph’s MST happens to be unique</h2><p>When I first wrote these notes I added a casual remark: “there are three weight-5 edges (<code>A-D</code>, <code>B-C</code>, <code>C-D</code>), so if the input order changes Kruskal would probably take <code>C-D</code> instead, and the two algorithms really would disagree.” Then I enumerated all 252 five-edge subsets (<code>C(10,5) = 252</code>) and found that claim is false:</p>
+<figure class="highlight mathematica"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs mathematica">枚举 <span class="hljs-number">252</span> 个 <span class="hljs-number">5</span> 边子集，能构成生成树且总权 <span class="hljs-operator">=</span> <span class="hljs-number">15</span> 的只有 <span class="hljs-number">1</span> 棵：<br>  <span class="hljs-variable">A</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span><span class="hljs-operator">,</span> <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">C</span><span class="hljs-operator">,</span> <span class="hljs-variable">B</span><span class="hljs-operator">-</span><span class="hljs-built_in">E</span><span class="hljs-operator">,</span> <span class="hljs-built_in">C</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span><span class="hljs-operator">,</span> <span class="hljs-built_in">D</span><span class="hljs-operator">-</span><span class="hljs-variable">F</span><br></code></pre></td></tr></table></figure>
+
+<p>Only <code>B-C</code> among the three weight-5 edges can enter the MST; the other two cannot, no matter the tie order. The reason is that the four cheaper edges (<code>A-C 1</code>, <code>D-F 2</code>, <code>B-E 3</code>, <code>C-F 4</code>) already split the vertices into two components: <code>{A, C, D, F}</code> and <code>{B, E}</code>.</p>
+<ul>
+<li><code>A-D(5)</code> has both ends inside the first component and closes the cycle <code>A-C-F-D-A</code>, so it is always skipped</li>
+<li><code>C-D(5)</code> also has both ends inside the first component (C-F-D already connects them) and is always skipped</li>
+<li>the only weight-5 edge crossing between the two components is <code>B-C(5)</code>, and it is taken</li>
+</ul>
+<p>So <strong>no matter how tied edges are ordered, Kruskal lands on the same tree</strong>, and Prim started from A produces the same edge set. This is the cut property in action: the unique cheapest edge across any cut belongs to every MST, and in this graph every cut has a unique cheapest edge.</p>
+<p>“Equal weights can make the MST non-unique” is true as a possibility — <strong>but whether it actually happens depends on whether another equal-weight edge can substitute</strong>, not on spotting a tie.</p>
+<p><img src="/images/c-ds/minimum-spanning-tree/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="The source in the terminal: Prim&#39;s lowcost array and Kruskal&#39;s union-find"></p>
+<p><img src="/images/c-ds/minimum-spanning-tree/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: two algorithms, two orders, one total weight of 15"></p>
+<h2 id="What-I-took-away-why-Kruskal-needs-union-find"><a href="#What-I-took-away-why-Kruskal-needs-union-find" class="headerlink" title="What I took away: why Kruskal needs union-find"></a>What I took away: why Kruskal needs union-find</h2><p>Kruskal asks exactly one question per edge: <strong>are these two endpoints already connected?</strong></p>
+<p>Answering it with DFS&#x2F;BFS each time costs <code>O(e·(n+e))</code> over n vertices and e edges — tolerable on sparse graphs, hopeless on dense ones. Union-find answers it in near-constant time (with the two optimisations from 6.5), leaving “sorting the edges” as the bottleneck at <code>O(e log e)</code>.</p>
+<p>That explains why 6.5 sits where it does: <strong>it lives in the tree chapter, but its main battlefield is the graph chapter.</strong> This program reuses the negative-size convention from 6.5: <code>uf[root] = -size</code>, <code>find</code> walks <code>while (uf[x] &gt;= 0) x = uf[x]</code>, and merging is just <code>uf[ru] = rv</code>. It does neither union-by-rank nor path compression, because on a 10-edge graph every answer is correct anyway; at scale both are mandatory or the union tree degenerates into a chain.</p>
+<h2 id="Choosing-between-Prim-and-Kruskal"><a href="#Choosing-between-Prim-and-Kruskal" class="headerlink" title="Choosing between Prim and Kruskal"></a>Choosing between Prim and Kruskal</h2><table>
+<thead>
+<tr>
+<th></th>
+<th>Prim</th>
+<th>Kruskal</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Complexity</td>
+<td>O(n²) with a matrix</td>
+<td>O(e log e)</td>
+</tr>
+<tr>
+<td>Fits</td>
+<td>dense graphs (e near n²)</td>
+<td>sparse graphs (e far below n²)</td>
+</tr>
+<tr>
+<td>Structures</td>
+<td>adjacency matrix + lowcost array</td>
+<td>edge list + union-find</td>
+</tr>
+<tr>
+<td>Start</td>
+<td>must pick a starting vertex</td>
+<td>no starting vertex</td>
+</tr>
+</tbody></table>
+<p>My Prim uses the adjacency matrix because finding the minimum <code>lowcost</code> scans n entries, and that scan is where the <code>O(n²)</code> comes from. With a heap (priority queue) it drops to <code>O(e log n)</code> — the same trick as the heap version of Dijkstra in 7.6.</p>
+<p>One clarification against 7.3, worth repeating: <strong>Prim’s <code>lowcost</code> is not Dijkstra’s <code>dist</code></strong>. <code>lowcost[i]</code> is always the minimum single edge from i into the chosen set, and a relaxation simply assigns the edge weight; Dijkstra’s <code>dist[i]</code> is a whole path length from the source, and a relaxation writes <code>dist[u] + w(u,i)</code>. The two routines look ninety percent the same; the difference is that one line — write an accumulation in Prim’s relaxation, or a bare weight in Dijkstra’s, and you get a program that runs and lies.</p>
+<h2 id="Articulation-points-the-other-half-of-7-4"><a href="#Articulation-points-the-other-half-of-7-4" class="headerlink" title="Articulation points: the other half of 7.4"></a>Articulation points: the other half of 7.4</h2><p>Section 7.4 also defines an articulation point: remove it and the graph falls apart. The algorithm maintains <code>low[]</code> and <code>dfn[]</code> during DFS, where <code>low[v]</code> is the earliest discovery time reachable from v’s subtree through back edges.</p>
+<p>Criterion: for a DFS tree edge <code>(u,v)</code>, if <code>low[v] &gt;= dfn[u]</code> then u is an articulation point (the root is special: it is one only when it has two or more DFS children).</p>
+<p>For this weighted graph I brute-forced the check — delete each vertex in turn and see whether the remaining five stay connected: <strong>removing any of A, B, C, D, E, F leaves the rest connected</strong>, so there are no articulation points. Similarly, deleting any single edge does not disconnect it, so there are no bridges. The graph is 2-vertex-connected and 2-edge-connected, which also explains its five independent cycles.</p>
+<p>I did not put articulation-point code here because it is tightly coupled to DFS from 7.3, and half of it would duplicate that post; it belongs beside the traversal write-up.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook stores Prim’s frontier in a <code>closedge</code> array of <code>{adjvex, lowcost}</code>; I keep two parallel arrays <code>near[]</code> and <code>lowcost[]</code> with the same meaning, but the per-round table is easier to check</li>
+<li>The textbook hands out Kruskal as pseudocode without a concrete union-find implementation (6.5 already covered it); I reused 6.5’s <code>uf[]</code> negative-size convention</li>
+<li>The line “skipped C-D weight 5” is printed so the cycle rejection is visible; the textbook omits it</li>
+<li>The textbook says equal weights may make the MST non-unique; I enumerated all 252 subsets, showed this graph has exactly one MST, and corrected my own earlier claim that a different sort would pick <code>C-D</code></li>
+<li>Added the brute-force articulation-point &#x2F; bridge check (this graph has none) and pointed out that Prim’s lowcost and Dijkstra’s dist differ in one relaxation line</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/minimum-spanning-tree/" class="print-no-link">#minimum spanning tree</a>
+      
+        <a href="/tags/Prim/" class="print-no-link">#Prim</a>
+      
+        <a href="/tags/Kruskal/" class="print-no-link">#Kruskal</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>7.4 Minimum spanning trees: Prim and Kruskal both land on 15, and this graph&#39;s MST is actually unique</div>
+      <div>https://sbti.love/minimum-spanning-tree/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 17, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/graph-storage-structures/" title="7.2 Graph storage: a 36-cell matrix is 144 bytes; 16 arc nodes plus 6 heads come to 352">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">7.2 Graph storage: a 36-cell matrix is 144 bytes; 16 arc nodes plus 6 heads come to 352</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/counting-trees-catalan/" title="6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last">
+                        <span class="hidden-mobile">6.8 Counting binary trees: miss the empty subtree and 14 shapes drop to 9; the pure left chain prints last</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/minimum-spanning-tree/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/minimum-spanning-tree/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

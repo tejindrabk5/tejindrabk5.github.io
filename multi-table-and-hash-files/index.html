@@ -1,0 +1,1113 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 12.5 covers two file organizations that find records without sorting: multi-list files use chains, hash files use modulo. They serve opposite purposes — one looks up by attribute, the other by">
+<meta property="og:type" content="article">
+<meta property="og:title" content="12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does">
+<meta property="og:url" content="https://sbti.love/multi-table-and-hash-files/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 12.5 covers two file organizations that find records without sorting: multi-list files use chains, hash files use modulo. They serve opposite purposes — one looks up by attribute, the other by">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/multi-table-and-hash-files/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/multi-table-and-hash-files/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-23T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.200Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="files">
+<meta property="article:tag" content="hashing">
+<meta property="article:tag" content="multi-list">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/multi-table-and-hash-files/01-terminal-code.png">
+  
+  
+  
+  <title>12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/multi-table-and-hash-files/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/multi-table-and-hash-files/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/multi-table-and-hash-files/"><link rel="canonical" href="https://sbti.love/multi-table-and-hash-files/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 06:40" pubdate>
+          December 23, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          67 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 12.5 covers two file organizations that find records without sorting: <strong>multi-list files use chains, hash files use modulo.</strong> They serve opposite purposes — one looks up by attribute, the other by primary key. The program runs both:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs tap">多重表：9 条记录，4 个系，每个记录多一个 next 指向同系的下一条<br> <span class="hljs-number"> 101 </span>sale  next=-1 <br> <span class="hljs-number"> 102 </span>tech  next=-1 <br> <span class="hljs-number"> 103 </span>sale  next=0  <br> <span class="hljs-number"> 104 </span>hr    next=-1 <br> <span class="hljs-number"> 105 </span>tech  next=1  <br> <span class="hljs-number"> 106 </span>sale  next=2  <br> <span class="hljs-number"> 107 </span>fin   next=-1 <br> <span class="hljs-number"> 108 </span>tech  next=4  <br> <span class="hljs-number"> 109 </span>hr    next=3  <br><br>按系别查（顺链走）：<br>  tech ：3 条，走<span class="hljs-number"> 3 </span>步 ——<span class="hljs-number"> 108 </span>105 102<br>  sale ：3 条，走<span class="hljs-number"> 3 </span>步 ——<span class="hljs-number"> 106 </span>103 101<br>  hr   ：2 条，走<span class="hljs-number"> 2 </span>步 ——<span class="hljs-number"> 109 </span>104<br>  fin  ：1 条，走<span class="hljs-number"> 1 </span>步 —— 107<br><br>杂凑文件：12 个关键字，5 个桶、每桶<span class="hljs-number"> 2 </span>槽，h(k)=k%5<br>  桶0: [25] [85]<br>  桶1: [41] [96]<br>  桶2: [12] [37] → 溢出:<span class="hljs-number"> 52 </span>107<br>  桶3: [63] [118]<br>  桶4: [74] [129]<br>  溢出区共<span class="hljs-number"> 2 </span>条<br><br>杂凑查找（比较次数）：<br>   12：找到，比较<span class="hljs-number"> 1 </span>次<br>   63：找到，比较<span class="hljs-number"> 1 </span>次<br>  129：找到，比较<span class="hljs-number"> 2 </span>次<br>    7：没找到，比较<span class="hljs-number"> 4 </span>次<br>   41：找到，比较<span class="hljs-number"> 1 </span>次<br>   96：找到，比较<span class="hljs-number"> 2 </span>次<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/multi-table-and-hash-files/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: the multi-list next chain and the hash buckets with their overflow chains"></p>
+<h2 id="Multi-list-4-head-pointers-chain-9-records-and-head-insertion-reverses-them"><a href="#Multi-list-4-head-pointers-chain-9-records-and-head-insertion-reverses-them" class="headerlink" title="Multi-list: 4 head pointers chain 9 records, and head insertion reverses them"></a>Multi-list: 4 head pointers chain 9 records, and head insertion reverses them</h2><p><code>next</code> holds an <strong>array index</strong> (0..8 for records 101..109), and <code>-1</code> marks the end. Chains are built by head insertion:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">r[i].next = head[ds[i]];      <span class="hljs-comment">/* new record points at the old chain head */</span><br>head[ds[i]] = i;              <span class="hljs-comment">/* it becomes the new head */</span><br></code></pre></td></tr></table></figure>
+
+<p>So every chain is in reverse order: sale is 106 → 103 → 101, tech is 108 → 105 → 102, hr is 109 → 104, fin is just 107. Four head entries string 9 records into 4 chains; the price is one extra <code>next</code> field per record.</p>
+<p>The printed “走 3 步” counts records on the chain and <strong>ignores the head lookup</strong>: <code>query_multi</code> first runs <code>for (i = 0; i &lt; 4; i++) if (!strcmp(depts[i], d)) p = i;</code> linearly over department names — sale costs 1 string compare, tech 2, hr 3, fin 4. Including the header, the four queries cost 4, 5, 5 and 5 comparisons. With four departments that is noise; with many departments the header needs hashing or sorting too.</p>
+<p>If every record is equally likely to be queried, the average position on a chain is <code>(3×3 + 3×3 + 2×2 + 1×1) / 9 = 16/9 ≈ 1.78</code> record visits, against 5 comparisons for a sequential scan over the same 9 records. <strong>“A department lookup is O(department size), not O(school size)” is 1.78 against 5 in this example.</strong></p>
+<h2 id="Hash-file-h-k-k-5-and-4-of-the-12-keys-collide-in-bucket-2"><a href="#Hash-file-h-k-k-5-and-4-of-the-12-keys-collide-in-bucket-2" class="headerlink" title="Hash file: h(k)&#x3D;k%5, and 4 of the 12 keys collide in bucket 2"></a>Hash file: h(k)&#x3D;k%5, and 4 of the 12 keys collide in bucket 2</h2><p>Twelve keys against 5 buckets × 2 slots &#x3D; 10 primary slots cannot fit, so 2 records spill. But the reason is not total capacity — <strong>bucket 2 alone gets 4 keys</strong>: 12, 37, 52 and 107 are all 2 mod 5; the first two take the primary slots and the last two go to the overflow chain. The other four buckets get exactly two keys each.</p>
+<p>Comparison counts from the program: 12 takes 1, 63 takes 1, 129 takes 2 (bucket 4 checks 74, then 129), 41 takes 1, 96 takes 2, and <strong>7 takes 4</strong> (bucket 2’s slots 12 and 37 are both wrong, then the overflow chain 52 and 107, all four visited before giving up). <strong>A miss costs more than a hit, and that is inherent to hashing</strong>: a hit returns early, a miss must walk the whole chain.</p>
+<p><strong>One sentence in the original note needs correcting.</strong> Takeaway #6 says “here I use one global overflow chain scanned sequentially; a better design hangs an overflow chain off each bucket” — but the code already does the per-bucket version:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (b[bk][BUCKETSZ - <span class="hljs-number">1</span>].next &lt; <span class="hljs-number">0</span>) b[bk][BUCKETSZ - <span class="hljs-number">1</span>].next = t;<br><span class="hljs-keyword">else</span> &#123; <span class="hljs-type">int</span> p = b[bk][BUCKETSZ - <span class="hljs-number">1</span>].next; <span class="hljs-keyword">while</span> (ovf[p].next &gt;= <span class="hljs-number">0</span>) p = ovf[p].next; ovf[p].next = t; &#125;<br></code></pre></td></tr></table></figure>
+
+<p>The overflow chain hangs off the <strong>last slot of the bucket</strong>, and <code>hash_search</code> walks only <code>b[bk][BUCKETSZ - 1].next</code> — bucket 0’s 25 takes 1 comparison and never touches bucket 2’s 52 or 107. <code>ovf[]</code> is merely shared storage for all buckets; the chains are per bucket. The note’s “improvement” is already implemented, so the criticism does not apply.</p>
+<p>There is a real hidden bound instead: <code>ovf[NR]</code> has 9 slots (<code>NR = 9</code>), while the worst case — all 12 keys landing in one bucket — needs 10 overflow entries. I tested that with ASan using twelve keys all ≡ 2 (mod 5) (2, 7, 12, …, 57): writing the tenth overflow entry to <code>ovf[9]</code> reports <code>global-buffer-overflow</code>. The demo only spills 2 records, so it never hits the limit.</p>
+<h2 id="Load-factor-sweeping-0-4-to-4-0-moves-the-hit-average-from-1-0-to-4-9"><a href="#Load-factor-sweeping-0-4-to-4-0-moves-the-hit-average-from-1-0-to-4-9" class="headerlink" title="Load factor: sweeping 0.4 to 4.0 moves the hit average from 1.0 to 4.9"></a>Load factor: sweeping 0.4 to 4.0 moves the hit average from 1.0 to 4.9</h2><p>The note says “keep the load factor below 0.7 and average search stays near 1; past 1 it degenerates into an <code>O(n)</code> linked list”. I took the same 5 buckets × 2 slots and inserted random unique keys from 4 to 40 (load 0.4 → 4.0), measuring the hit average over every inserted key and the miss average over 200 absent keys:</p>
+<table>
+<thead>
+<tr>
+<th>keys n</th>
+<th>load factor</th>
+<th>overflow entries</th>
+<th>hit mean</th>
+<th>miss mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>0.4</td>
+<td>0</td>
+<td>1.00</td>
+<td>2.00</td>
+</tr>
+<tr>
+<td>6</td>
+<td>0.6</td>
+<td>0</td>
+<td>1.17</td>
+<td>2.00</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.8</td>
+<td>0</td>
+<td>1.38</td>
+<td>2.00</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1.0</td>
+<td>2</td>
+<td>1.70</td>
+<td>2.43</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1.2</td>
+<td>4</td>
+<td>2.08</td>
+<td>2.85</td>
+</tr>
+<tr>
+<td>14</td>
+<td>1.4</td>
+<td>5</td>
+<td>2.29</td>
+<td>3.06</td>
+</tr>
+<tr>
+<td>16</td>
+<td>1.6</td>
+<td>7</td>
+<td>2.44</td>
+<td>3.41</td>
+</tr>
+<tr>
+<td>20</td>
+<td>2.0</td>
+<td>10</td>
+<td>2.75</td>
+<td>3.96</td>
+</tr>
+<tr>
+<td>24</td>
+<td>2.4</td>
+<td>14</td>
+<td>3.29</td>
+<td>4.70</td>
+</tr>
+<tr>
+<td>30</td>
+<td>3.0</td>
+<td>20</td>
+<td>4.07</td>
+<td>5.80</td>
+</tr>
+<tr>
+<td>40</td>
+<td>4.0</td>
+<td>30</td>
+<td>4.92</td>
+<td>7.84</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>“Below 0.7 stays near 1” is basically right</strong>: n&#x3D;4&#x2F;6&#x2F;8 average 1.00 &#x2F; 1.17 &#x2F; 1.38 for hits, 2.00 for misses (both slots of the bucket get checked).</li>
+<li><strong>“Past 1 it degenerates to O(n)” is too dramatic</strong>: load 1.0 averages 1.70 comparisons on a hit, 2.0 averages 2.75, 4.0 averages 4.92 — a gentle straight rise (the average chain grows linearly with <code>n/5</code>), with no cliff at 1.0. What climbs steeply is the miss average: 2.43 → 3.96 → 7.84.</li>
+<li><strong>You can spill below a load factor of 1</strong>: at n&#x3D;10 there are exactly 10 slots and random keys still push 2 records into overflow. Overflow depends on collision distribution, not total capacity.</li>
+<li>The original example’s load factor 12&#x2F;10 &#x3D; 1.2 sits at the “n&#x3D;12, 4 overflow” row (it only spills 2 because its key distribution is friendlier than random). Those 12 keys mod 5 distribute 2&#x2F;2&#x2F;4&#x2F;2&#x2F;2 — very even except bucket 2.</li>
+</ul>
+<h2 id="Choosing-a-modulus-“pick-a-prime”-is-not-enough"><a href="#Choosing-a-modulus-“pick-a-prime”-is-not-enough" class="headerlink" title="Choosing a modulus: “pick a prime” is not enough"></a>Choosing a modulus: “pick a prime” is not enough</h2><p>The note says the divisor method should pick a prime. Running the example’s 12 keys against different moduli:</p>
+<table>
+<thead>
+<tr>
+<th>modulus m</th>
+<th>largest bucket</th>
+<th>empty buckets</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>7</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>8</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr>
+<td>11</td>
+<td><strong>9</strong></td>
+<td>7</td>
+</tr>
+<tr>
+<td>13</td>
+<td>3</td>
+<td>4</td>
+</tr>
+</tbody></table>
+<p><strong>11 is prime, yet it shoves 9 of the 12 keys into one bucket.</strong> The reason is in the keys: 52, 63, 74, 85, 96, 107, 118, 129 form an arithmetic progression with step 11, so mod 11 they all land in bucket 8. Picking a prime only guards against keys that are an arithmetic progression in the modulus itself; it does nothing when the key differences happen to be another number. The usual fix is to mix the key first (multiplicative hashing, a mixing function), or follow Java <code>HashMap</code>: bucket count a power of two, then XOR the high bits into the low bits.</p>
+<p>The note’s claim that <code>k % 8</code> pushes all even keys into even buckets is correct: twelve consecutive even keys mod 8 land in buckets 0&#x2F;2&#x2F;4&#x2F;6 three each, while 1&#x2F;3&#x2F;5&#x2F;7 stay empty — 8 is a power of two, so the low bits of the key become the low bits of the bucket unchanged.</p>
+<p><img src="/images/c-ds/multi-table-and-hash-files/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: a department chain finishes in 3 steps, looking up 7 takes 4 comparisons"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. A multi-list file is a database’s secondary index.</strong> Primary-key lookups use a hash or a B+ tree; non-key attributes like department use a multi-list file. Each chain’s length equals that attribute value’s record count, so a department lookup is O(department size): 4 chains over 9 records average 1.78 visits, against 5 for a sequential scan.</p>
+<p><strong>2. Head insertion reverses the chain — an implementation detail, not a bug.</strong> If the business rules require insertion order, append at the tail or sort afterwards. Tutorial diagrams usually show ascending order, which makes people assume chain order equals record order; the actual output here is 106 103 101.</p>
+<p><strong>3. Storing an index in <code>next</code> beats storing a pointer: it can be dumped and serialized.</strong> A file of raw pointers is worthless on another machine where addresses change. A “pointer” on disk has to be an offset or index to mean anything.</p>
+<p><strong>4. The measured load-factor curve is a slope, not a cliff.</strong> From 0.4 to 0.8 hits average 1.00–1.38 comparisons; 1.0 averages 1.70; 4.0 averages 4.92. Misses cost more than hits (2.00 → 7.84) because a miss checks both bucket slots and the whole overflow chain. Real hash tables resize around 0.75 to cut the miss tail.</p>
+<p><strong>5. Choosing a modulus is about key distribution, not just primality.</strong> The example’s keys contain an arithmetic run with step 11, so the prime 11 puts 9 keys in one bucket while 5 peaks at 4. Check for arithmetic structure first, or use a mixing function directly.</p>
+<p><strong>6. The overflow chain in this code is already per-bucket; the note’s criticism is wrong.</strong> The chain hangs off <code>b[bk][BUCKETSZ-1].next</code> and lookups walk only their own bucket’s chain; <code>ovf[]</code> is merely shared storage. What actually needs fixing is capacity: <code>ovf[NR]</code> has 9 slots, and 12 keys in one bucket overflow it on the 10th entry (reproduced with ASan).</p>
+<p><strong>7. Together, these two structures are today’s database.</strong> B+ tree for primary indexes, inverted files for full-text search, hash indexes for equality lookups (MySQL’s MEMORY engine, PostgreSQL’s hash index). This section looks old, but it is the ancestor of every index.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook teaches multi-list files with “student record + department pointer”; I use 9 records with head-inserted chains, print the <code>next</code> values, and add the header lookup cost (1–4 <code>strcmp</code> across 4 departments) plus the average chain position of 1.78 under a uniform query distribution.</li>
+<li>The textbook’s hash example gives no overflow area and no miss case; I added both and point out that the 2 overflow records both come from bucket 2 alone.</li>
+<li>The textbook covers “chaining” and “open addressing”; I use “buckets + per-bucket overflow chain” (a chaining variant). The note called it a global overflow chain, which contradicts the code; corrected here.</li>
+<li>The textbook does not discuss load factor or modulus choice; I added measured tables: hit&#x2F;miss averages for load 0.4–4.0 and the largest bucket for the 12 sample keys under moduli 5&#x2F;7&#x2F;8&#x2F;10&#x2F;11&#x2F;13 (prime 11 is the worst, 9 keys in one bucket).</li>
+<li>Verified with ASan that <code>ovf[NR]</code> (9 slots) overflows when 12 keys all hash to one bucket.</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/files/" class="print-no-link">#files</a>
+      
+        <a href="/tags/multi-list/" class="print-no-link">#multi-list</a>
+      
+        <a href="/tags/hashing/" class="print-no-link">#hashing</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does</div>
+      <div>https://sbti.love/multi-table-and-hash-files/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 23, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/isam-index-sequential-file/" title="12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/external-sorting-method/" title="11.1 External sorting: 2-way does 7 passes and 1.4M record I/Os, 8-way does 3 passes and 600K — the saving is 57%, not 55%, and comparisons are not 3x either">
+                        <span class="hidden-mobile">11.1 External sorting: 2-way does 7 passes and 1.4M record I/Os, 8-way does 3 passes and 600K — the saving is 57%, not 55%, and comparisons are not 3x either</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/multi-table-and-hash-files/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/multi-table-and-hash-files/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

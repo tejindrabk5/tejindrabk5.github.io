@@ -1,0 +1,1045 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Merge sort and radix sort are the two most counterintuitive sections of this chapter, at least to me: merge spends extra memory to buy stability, and radix sort never compares keys at all. I put both">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25">
+<meta property="og:url" content="https://sbti.love/merge-and-radix-sort/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Merge sort and radix sort are the two most counterintuitive sections of this chapter, at least to me: merge spends extra memory to buy stability, and radix sort never compares keys at all. I put both">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/merge-and-radix-sort/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/merge-and-radix-sort/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-21T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.200Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="merge sort">
+<meta property="article:tag" content="radix sort">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/merge-and-radix-sort/01-terminal-code.png">
+  
+  
+  
+  <title>10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/merge-and-radix-sort/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/merge-and-radix-sort/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/merge-and-radix-sort/"><link rel="canonical" href="https://sbti.love/merge-and-radix-sort/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-21 06:40" pubdate>
+          December 21, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          59 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Merge sort and radix sort are the two most counterintuitive sections of this chapter, at least to me: merge spends extra memory to buy stability, and radix sort <strong>never compares keys at all</strong>.</p>
+<p>I put both algorithms in one program, fed them the same ten 3-digit numbers, counted merge’s comparisons and printed radix’s bucket trace pass by pass:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><code class="hljs tap">原始：<span class="hljs-number"> 278 </span>109 <span class="hljs-number"> 63 </span>930<span class="hljs-number"> 589 </span>184<span class="hljs-number"> 505 </span>269  <span class="hljs-number"> 8 </span> 83<br><br>归并排完  <span class="hljs-number"> 8 </span><span class="hljs-number"> 63 </span><span class="hljs-number"> 83 </span>109<span class="hljs-number"> 184 </span>269<span class="hljs-number"> 278 </span>505<span class="hljs-number"> 589 </span>930<br>  归并比较<span class="hljs-number"> 20 </span>次（理论约 n·log2(n) = 33）<br><br>基数排序三趟：<br>  第<span class="hljs-number"> 1 </span>趟（个位）后：<span class="hljs-number"> 930 </span><span class="hljs-number"> 63 </span><span class="hljs-number"> 83 </span>184<span class="hljs-number"> 505 </span>278  <span class="hljs-number"> 8 </span>109<span class="hljs-number"> 589 </span>269<br>  第<span class="hljs-number"> 2 </span>趟（十位）后：<span class="hljs-number"> 505 </span> <span class="hljs-number"> 8 </span>109<span class="hljs-number"> 930 </span><span class="hljs-number"> 63 </span>269<span class="hljs-number"> 278 </span><span class="hljs-number"> 83 </span>184 589<br>  第<span class="hljs-number"> 3 </span>趟（百位）后：  <span class="hljs-number"> 8 </span><span class="hljs-number"> 63 </span><span class="hljs-number"> 83 </span>109<span class="hljs-number"> 184 </span>269<span class="hljs-number"> 278 </span>505<span class="hljs-number"> 589 </span>930<br>基数排完  <span class="hljs-number"> 8 </span><span class="hljs-number"> 63 </span><span class="hljs-number"> 83 </span>109<span class="hljs-number"> 184 </span>269<span class="hljs-number"> 278 </span>505<span class="hljs-number"> 589 </span>930<br><br>基数排序比较次数 = 0：它不做关键字比较，只做“分配 + 收集”<br></code></pre></td></tr></table></figure>
+
+<h2 id="Merge-sort-20-comparisons-less-than-n·log2-n-33"><a href="#Merge-sort-20-comparisons-less-than-n·log2-n-33" class="headerlink" title="Merge sort: 20 comparisons, less than n·log2(n) &#x3D; 33"></a>Merge sort: 20 comparisons, less than n·log2(n) &#x3D; 33</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (i &lt;= mid &amp;&amp; j &lt;= hi) &#123; cmp++; tmp[k++] = (a[i] &lt;= a[j]) ? a[i++] : a[j++]; &#125;<br><span class="hljs-keyword">while</span> (i &lt;= mid) tmp[k++] = a[i++];<br><span class="hljs-keyword">while</span> (j &lt;= hi) tmp[k++] = a[j++];<br><span class="hljs-keyword">for</span> (i = lo; i &lt;= hi; i++) a[i] = tmp[i];<br></code></pre></td></tr></table></figure>
+
+<p>Comparisons happen only in the first <code>while</code>, and every comparison consumes one element. Once one half runs out, the other half is copied over without a single comparison. So the count depends entirely on how interleaved the two halves are.</p>
+<p>The original note offered two bounds: “upper <code>n·log2 n - n + 1</code> (&#x3D; 24.2), lower around <code>n·log2 n / 2</code> (≈ 16.6)”. I computed the exact range for <code>n = 10</code> with dynamic programming and brute force:</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>min comparisons</th>
+<th>max comparisons</th>
+<th><code>n·log2n - n + 1</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5.0</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5</td>
+<td>8</td>
+<td>7.6</td>
+</tr>
+<tr>
+<td>6</td>
+<td>7</td>
+<td>11</td>
+<td>10.5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>9</td>
+<td>14</td>
+<td>13.7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>12</td>
+<td>17</td>
+<td>17.0</td>
+</tr>
+<tr>
+<td>10</td>
+<td>15</td>
+<td>25</td>
+<td>24.2</td>
+</tr>
+<tr>
+<td>12</td>
+<td>20</td>
+<td>33</td>
+<td>32.0</td>
+</tr>
+</tbody></table>
+<p>For <code>n = 4..8</code> I enumerated every permutation (up to 40,320) and counted each one; the results match the recurrence exactly. For <code>n = 10</code> I also sampled 2 million random permutations: observed min 15, max 25, mean 19.29.</p>
+<ul>
+<li><strong>The upper bound is 25, not 24.2.</strong> It is exactly <code>n·⌈log2 n⌉ - 2^⌈log2 n⌉ + 1 = 10×4 - 16 + 1 = 25</code> (and <code>n = 12</code> agrees: <code>12×4 - 16 + 1 = 33</code>). The note’s <code>n·log2 n - n + 1</code> happens to be right only when <code>n</code> is a power of two (<code>n = 8</code>: both give 17).</li>
+<li><strong>The lower bound is 15, not “about 16.6”.</strong> The minimum occurs when the halves are completely separated, so every comparison empties one side: a descending input of 10 numbers takes 15 comparisons; an ascending input takes 19.</li>
+<li>The sample’s 20 is just above the random mean of 19.29 — unremarkable.</li>
+</ul>
+<p><strong>What’s expensive is writing, not comparing.</strong> On the sample, 10 elements cause 34 writes into <code>tmp</code> plus 34 copies back — 68 writes in total, 6.8 per element. That lines up with section 10.7’s <code>n = 20000</code> run: merge does 574,464 moves, or 28.7 per element, against quicksort’s 114,043. The note said moves are “on the order of <code>n·log2(n)</code>“ — true, but the constant is 2: every element is written twice per level (once into <code>tmp</code>, once back into <code>a</code>), so it’s about <code>2n·log2 n</code>.</p>
+<h2 id=""><a href="#" class="headerlink" title="&lt;= or &lt;: stability is a single character"></a><code>&lt;=</code> or <code>&lt;</code>: stability is a single character</h2><p>Merge sort is stable provided ties go to the left. I flipped the comparison to <code>&lt;</code> and ran 8 tagged records with repeated keys:</p>
+<figure class="highlight x86asm"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs x86asm">&lt;= 排序后: <span class="hljs-number">1b</span> 1e <span class="hljs-number">1h</span> <span class="hljs-number">2d</span> 2g 2j 3a 3c 3f 3i   （比较 <span class="hljs-number">22</span>）<br>&lt;  排序后: <span class="hljs-number">1h</span> 1e <span class="hljs-number">1b</span> 2j 2g <span class="hljs-number">2d</span> 3i 3f 3c 3a   （比较 <span class="hljs-number">22</span>）<br></code></pre></td></tr></table></figure>
+
+<p>With <code>&lt;=</code>, every equal-key group keeps its original relative order; with <code>&lt;</code>, every equal-key group comes out <strong>exactly reversed</strong>. The reason: on a tie, <code>&lt;</code> is false, so <code>a[j++]</code> takes from the right half, and right-side duplicates leave first. Both versions do the same 22 comparisons — stability costs no time, only the right operator.</p>
+<p><img src="/images/c-ds/merge-and-radix-sort/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: two-way merge plus LSD radix distribute and collect"></p>
+<h2 id="Radix-sort-three-distribute-collect-passes-zero-comparisons"><a href="#Radix-sort-three-distribute-collect-passes-zero-comparisons" class="headerlink" title="Radix sort: three distribute-collect passes, zero comparisons"></a>Radix sort: three distribute-collect passes, zero comparisons</h2><p>Each pass walks the current list, drops every node into one of ten buckets by a single digit, appends in O(1) using <code>tail[]</code>, then concatenates buckets from 9 down to 0. The bucket contents across the three passes:</p>
+<figure class="highlight dust"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs dust"><span class="language-xml">第 1 趟（个位）: 0号</span><span class="hljs-template-variable">&#123;930&#125;</span><span class="language-xml"> 3号</span><span class="hljs-template-variable">&#123;63,83&#125;</span><span class="language-xml"> 4号</span><span class="hljs-template-variable">&#123;184&#125;</span><span class="language-xml"> 5号</span><span class="hljs-template-variable">&#123;505&#125;</span><span class="language-xml"> 8号</span><span class="hljs-template-variable">&#123;278,8&#125;</span><span class="language-xml"> 9号</span><span class="hljs-template-variable">&#123;109,589,269&#125;</span><span class="language-xml"></span><br><span class="language-xml">第 2 趟（十位）: 0号</span><span class="hljs-template-variable">&#123;505,8,109&#125;</span><span class="language-xml"> 3号</span><span class="hljs-template-variable">&#123;930&#125;</span><span class="language-xml"> 6号</span><span class="hljs-template-variable">&#123;63,269&#125;</span><span class="language-xml"> 7号</span><span class="hljs-template-variable">&#123;278&#125;</span><span class="language-xml"> 8号</span><span class="hljs-template-variable">&#123;83,184,589&#125;</span><span class="language-xml"></span><br><span class="language-xml">第 3 趟（百位）: 0号</span><span class="hljs-template-variable">&#123;8,63,83&#125;</span><span class="language-xml"> 1号</span><span class="hljs-template-variable">&#123;109,184&#125;</span><span class="language-xml"> 2号</span><span class="hljs-template-variable">&#123;269,278&#125;</span><span class="language-xml"> 5号</span><span class="hljs-template-variable">&#123;505,589&#125;</span><span class="language-xml"> 9号</span><span class="hljs-template-variable">&#123;930&#125;</span><br></code></pre></td></tr></table></figure>
+
+<p>Look at bucket 0 on pass 2: <code>505</code>, <code>8</code>, and <code>109</code> all have tens digit 0, and their order inside the bucket is exactly the order they had at the end of pass 1 (<code>505</code> still ahead of <code>278</code>‘s neighbour, <code>8</code> still ahead of <code>109</code>). That is the whole secret of LSD radix sort: <strong>every pass must be a stable sort</strong>, so the low-order information already established is preserved for the next pass.</p>
+<p>Two claims in the original note are worth verifying by hand:</p>
+<p><strong>1. Reversing the collect direction yields descending order.</strong> I changed the concatenation to run forward (prepend buckets 0 through 9):</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">正确（9→0 倒着串）: 第3趟后 <span class="hljs-number"> 8 </span><span class="hljs-number"> 63 </span><span class="hljs-number"> 83 </span>109<span class="hljs-number"> 184 </span>269<span class="hljs-number"> 278 </span>505<span class="hljs-number"> 589 </span>930<br>错版（0→9 正着串）: 第3趟后<span class="hljs-number"> 930 </span>589<span class="hljs-number"> 505 </span>278<span class="hljs-number"> 269 </span>184<span class="hljs-number"> 109 </span><span class="hljs-number"> 83 </span><span class="hljs-number"> 63 </span>  8<br></code></pre></td></tr></table></figure>
+
+<p>The wrong version produces exactly the reverse of the right one. Each of its passes flips the whole list, and three passes is an odd number of flips, so the result is descending. The note’s “my first attempt … came out descending” holds up.</p>
+<p><strong>2. Too few digits fails silently.</strong> Passing <code>digits = 3</code> for the 4-digit list <code>[21, 1234, 5, 999, 10]</code>:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs tap">第<span class="hljs-number"> 3 </span>趟后:  <span class="hljs-number"> 5 </span><span class="hljs-number"> 10 </span><span class="hljs-number"> 21 </span>1234 999<br></code></pre></td></tr></table></figure>
+
+<p><code>1234</code> lands after <code>999</code> because the thousands digit never participates: its three sorted low digits “234” are greater than 999 still. Radix sort’s speed is bought with the assumption that key width is bounded and known: a 32-bit integer with 8-bit digits and 256 buckets needs 4 passes, a 64-bit integer 8 passes, a string as many passes as its longest length. With many digits it is not necessarily faster than a comparison sort.</p>
+<p><strong>3. Negative numbers write out of bounds.</strong> The bucket index <code>(p-&gt;key / div) % 10</code> stays negative in C. Running <code>[7, -5, 12, 3]</code> for one pass:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs tap">结果:<span class="hljs-number"> 12 </span>3<span class="hljs-number"> 7 </span>3<br></code></pre></td></tr></table></figure>
+
+<p><code>-5</code> disappeared and <code>3</code> became two copies — the index <code>-5</code> wrote to <code>bucket[-5]</code> and <code>tail[-5]</code>, clobbering other stack variables: undefined behavior. That is what “radix sort can’t handle negatives or decimals” actually looks like in practice — not a wrong order, but corrupted memory. The fix is an offset to make keys non-negative, or split by sign bit; floats need conversion to a comparable integer bit pattern first.</p>
+<p>One more detail: <code>radix</code> <code>malloc</code>s a <code>Node</code> for every element and never frees any of them. Leaking 10 nodes in a demo is harmless, but real code allocates <code>n × d</code> nodes across passes and must free them, or use the textbook’s static linked list &#x2F; a counting array.</p>
+<p><img src="/images/c-ds/merge-and-radix-sort/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: merge passes and the three radix passes"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Merge sort is the only “stable + worst-case O(n log n)” option.</strong> Quicksort is <code>O(n²)</code> in the worst case, heap sort is unstable, Shell sort is unstable with no proven bound. When stability is required, merge is it — at the cost of <code>O(n)</code> extra space. That’s why Java’s <code>Arrays.sort(Object[])</code> uses TimSort (a merge variant) while <code>Arrays.sort(int[])</code> uses quicksort: primitives don’t need stability.</p>
+<p><strong>2. Allocate the scratch array once.</strong> Doing <code>malloc</code> inside every recursive call is much slower. Allocate a single <code>tmp[n]</code> outside the recursion and share it — the intervals being merged don’t overlap, so only one of them touches <code>tmp</code> at a time.</p>
+<p><strong>3. The comparison bounds can be computed exactly.</strong> The range for <code>n = 10</code> is 15–25, not “around <code>n log2 n</code>“. Use <code>n·⌈log2 n⌉ - 2^⌈log2 n⌉ + 1</code> as the upper bound and the recurrence <code>M(n) = M(⌈n/2⌉) + M(⌊n/2⌋) + min(⌈n/2⌉, ⌊n/2⌋)</code> as the lower bound.</p>
+<p><strong>4. Radix sort runs in <code>O(d(n + r))</code></strong>, where <code>d</code> is the digit count and <code>r</code> the radix. Its speed depends on bounded key width; too few digits mis-sort silently, and negatives corrupt memory.</p>
+<p><strong>5. A linked-list implementation is easy but costs memory.</strong> Each element carries a pointer, cache locality suffers, and node lifetime is manual. An array version is just counting sort in two passes: count bucket sizes, prefix-sum them, then place elements backwards (backwards, or stability is lost).</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s <code>Merge</code> (10.5) uses a fixed <code>MAXSIZE</code> scratch array; I use a global <code>tmp[N]</code>.</li>
+<li>The textbook’s <code>Distribute</code> &#x2F; <code>Collect</code> (10.6) use a static linked list (with <code>r[0]</code> as head node); mine uses dynamic <code>malloc</code> (and never frees in the demo).</li>
+<li>The textbook never compares actual comparison counts; I added counters and got 20 for merge versus 0 for radix.</li>
+<li>The original note’s two merge bounds were off (upper should be 25, not 24.2; lower should be 15); I corrected them by brute force plus DP and added ascending 19 &#x2F; descending 15 as concrete cases.</li>
+<li>The note only described “collecting the wrong way gives descending”; I printed the full three-pass trace and result, and added two failure experiments: too few digits and negative keys.</li>
+<li>Added the tagged <code>&lt;=</code> versus <code>&lt;</code> comparison (equal-key groups come out reversed) and the breakdown of the 68 writes (34 into <code>tmp</code> + 34 copies back).</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/merge-sort/" class="print-no-link">#merge sort</a>
+      
+        <a href="/tags/radix-sort/" class="print-no-link">#radix sort</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25</div>
+      <div>https://sbti.love/merge-and-radix-sort/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 21, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/internal-sorting-comparison/" title="10.7 Seven internal sorts measured on the same 20,000 random integers: comparison and move counts are deterministic, milliseconds are not">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">10.7 Seven internal sorts measured on the same 20,000 random integers: comparison and move counts are deterministic, milliseconds are not</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/quicksort/" title="10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops">
+                        <span class="hidden-mobile">10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/merge-and-radix-sort/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/merge-and-radix-sort/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

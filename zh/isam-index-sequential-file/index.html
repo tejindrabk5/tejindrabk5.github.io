@@ -1,0 +1,1130 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="ISAM（Indexed Sequential Access Method）是数据库索引的“老祖宗”。思路很朴素：数据按关键字顺序放在块里，每块记一个“最大关键字”，查找时先比最大值锁定块，再在块里顺序扫，扫不到再去溢出区。 程序把 9 条记录放进 3 个数据块、每块 3 条，完整输出如下： 1234567891011121314151617181920212223242526建好的 ISAM（每">
+<meta property="og:type" content="article">
+<meta property="og:title" content="12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid &#x3D; hi 的落块写法实际打错 6 个键">
+<meta property="og:url" content="https://sbti.love/zh/isam-index-sequential-file/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="ISAM（Indexed Sequential Access Method）是数据库索引的“老祖宗”。思路很朴素：数据按关键字顺序放在块里，每块记一个“最大关键字”，查找时先比最大值锁定块，再在块里顺序扫，扫不到再去溢出区。 程序把 9 条记录放进 3 个数据块、每块 3 条，完整输出如下： 1234567891011121314151617181920212223242526建好的 ISAM（每">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/isam-index-sequential-file/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/isam-index-sequential-file/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-23T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.204Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="ISAM">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="文件">
+<meta property="article:tag" content="索引">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/isam-index-sequential-file/01-terminal-code.png">
+  
+  
+  
+  <title>12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/isam-index-sequential-file/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/isam-index-sequential-file/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/isam-index-sequential-file/"><link rel="canonical" href="https://sbti.love/zh/isam-index-sequential-file/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 06:40" pubdate>
+          2026年12月23日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.9k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>ISAM（Indexed Sequential Access Method）是数据库索引的“老祖宗”。思路很朴素：<strong>数据按关键字顺序放在块里，每块记一个“最大关键字”，查找时先比最大值锁定块，再在块里顺序扫，扫不到再去溢出区。</strong></p>
+<p>程序把 9 条记录放进 3 个数据块、每块 3 条，完整输出如下：</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs dns">建好的 ISAM（每块 <span class="hljs-number">3</span> 条，<span class="hljs-number">3</span> 个块）：<br>  数据块:<br>    块<span class="hljs-number">0</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">105</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">101</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> <span class="hljs-number">103</span><span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> <span class="hljs-number">105</span><span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">1</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">111</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">107</span><span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> <span class="hljs-number">109</span><span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span> <span class="hljs-number">111</span><span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">2</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">117</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">113</span><span class="hljs-punctuation">(</span>G<span class="hljs-punctuation">)</span> <span class="hljs-number">115</span><span class="hljs-punctuation">(</span>H<span class="hljs-punctuation">)</span> <span class="hljs-number">117</span><span class="hljs-punctuation">(</span>I<span class="hljs-punctuation">)</span><br>  溢出区: 空<br><br>查找：<br>  查 <span class="hljs-number">103</span>：访问 <span class="hljs-number">4</span> 个记录位，命中 B<br>  查 <span class="hljs-number">101</span>：访问 <span class="hljs-number">3</span> 个记录位，命中 <span class="hljs-keyword">A</span><br>  查 <span class="hljs-number">115</span>：访问 <span class="hljs-number">4</span> 个记录位，命中 H<br>  查 <span class="hljs-number">112</span>：访问 <span class="hljs-number">5</span> 个记录位，没有<br>  查 <span class="hljs-number">900</span>：访问 <span class="hljs-number">5</span> 个记录位，没有<br><br>再插三条（块全满，只能进溢出区）：<br>  插入 <span class="hljs-number">104</span><span class="hljs-punctuation">(</span>X<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">0</span> 已满，进溢出区第 <span class="hljs-number">0</span> 条<br>  插入 <span class="hljs-number">108</span><span class="hljs-punctuation">(</span>Y<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">1</span> 已满，进溢出区第 <span class="hljs-number">1</span> 条<br>  插入 <span class="hljs-number">120</span><span class="hljs-punctuation">(</span>Z<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">2</span> 已满，进溢出区第 <span class="hljs-number">2</span> 条<br>  数据块:<br>    块<span class="hljs-number">0</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">105</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">101</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> <span class="hljs-number">103</span><span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> <span class="hljs-number">105</span><span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">1</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">111</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">107</span><span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> <span class="hljs-number">109</span><span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span> <span class="hljs-number">111</span><span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">2</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">117</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">113</span><span class="hljs-punctuation">(</span>G<span class="hljs-punctuation">)</span> <span class="hljs-number">115</span><span class="hljs-punctuation">(</span>H<span class="hljs-punctuation">)</span> <span class="hljs-number">117</span><span class="hljs-punctuation">(</span>I<span class="hljs-punctuation">)</span><br>  溢出区: <span class="hljs-number">104</span><span class="hljs-punctuation">(</span>X<span class="hljs-punctuation">)</span> <span class="hljs-number">108</span><span class="hljs-punctuation">(</span>Y<span class="hljs-punctuation">)</span> <span class="hljs-number">120</span><span class="hljs-punctuation">(</span>Z<span class="hljs-punctuation">)</span><br><br>查刚插进溢出区的 <span class="hljs-number">108</span>：<br>  查 <span class="hljs-number">108</span>：访问 <span class="hljs-number">7</span> 个记录位，命中 Y（先扫完块 <span class="hljs-number">1</span> 的 <span class="hljs-number">3</span> 条，再扫溢出区）<br></code></pre></td></tr></table></figure>
+
+<p><img src="/zh/images/c-ds/isam-index-sequential-file/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：索引集折半落块 + 块内顺序 + 溢出区扫描"></p>
+<h2 id="索引集：每块只留一个最大值"><a href="#索引集：每块只留一个最大值" class="headerlink" title="索引集：每块只留一个最大值"></a>索引集：每块只留一个最大值</h2><p><code>blkmax[0..2] = 105 / 111 / 117</code> 就是索引集——每块只存最大关键字，9 条记录缩成 3 个 <code>int</code>。主索引更稀：只留每块的第一个，实际查找全靠这 3 个最大值做折半：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (lo &lt;= hi) &#123;                            <span class="hljs-comment">/* 折半，只比索引集，不碰数据 */</span><br>    mid = (lo + hi) / <span class="hljs-number">2</span>; (*blocks)++;<br>    <span class="hljs-keyword">if</span> (blkmax[mid] == key) <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">if</span> (blkmax[mid] &gt; key) hi = mid - <span class="hljs-number">1</span>; <span class="hljs-keyword">else</span> lo = mid + <span class="hljs-number">1</span>;<br>&#125;<br><span class="hljs-keyword">if</span> (lo &gt; hi) mid = (lo &gt;= NBLK) ? NBLK - <span class="hljs-number">1</span> : lo;   <span class="hljs-comment">/* 第一个 max&gt;=key 的块 */</span><br></code></pre></td></tr></table></figure>
+
+<p>折半只比 3 个最大值，最多 2 次；退出时 <code>lo</code> 是“第一个 <code>blkmax &gt;= key</code> 的块”。<code>lo &gt;= NBLK</code>（查 900 时 <code>lo</code> 会走到 3）夹到最后一个块，不夹就越界读 <code>data[3]</code>。</p>
+<h2 id="查找：折半找块-→-块内顺序-→-扫溢出"><a href="#查找：折半找块-→-块内顺序-→-扫溢出" class="headerlink" title="查找：折半找块 → 块内顺序 → 扫溢出"></a>查找：折半找块 → 块内顺序 → 扫溢出</h2><p>原程序只打了 5 个查询。我把 9 个存在的键全跑一遍，逐个记访问次数：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>117</th>
+<th>平均</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访问次数（溢出区空）</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td><strong>3.89</strong></td>
+</tr>
+</tbody></table>
+<p><strong>“访问 4 个记录位”里包含折半的那两下</strong>——计数器把索引集比较也记进去了。比如查 103：折半 2 次（<code>mid=1</code> 的 111 &gt; 103，<code>mid=0</code> 的 105 &gt; 103），落块 0，块内摸 101、103 两条，共 4 次。查 105 是 5 次：折半先比 111、再比 105 命中（2 次），块内又摸 101、103、105（3 次）——<strong>折半命中索引键那一下和块内最后一条是同一个值，白记了一次</strong>。</p>
+<p>原笔记标题说“一次查找要摸 4<del>7 个记录位”。按实测，溢出区为空时 9 个键的命中范围是 **3</del>5 次**，平均 3.89；未命中（112、900）是 5 次。7 次是“插进溢出区以后”的数字，不是基线。</p>
+<h2 id="mid-hi-的坑：不是错-1-个键，是-6-个"><a href="#mid-hi-的坑：不是错-1-个键，是-6-个" class="headerlink" title="mid = hi 的坑：不是错 1 个键，是 6 个"></a><code>mid = hi</code> 的坑：不是错 1 个键，是 6 个</h2><p>原笔记说把落块写成 <code>mid = hi</code> 会“查 115 落错块”。我把两种写法在 9 个键上各跑了一遍，实际后果比这严重：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>117</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mid = lo</code>（原版）</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+<td>命中</td>
+</tr>
+<tr>
+<td><code>mid = hi</code>（错法）</td>
+<td><code>mid=-1</code> 越界</td>
+<td><code>mid=-1</code> 越界</td>
+<td>命中</td>
+<td>静默未中</td>
+<td>静默未中</td>
+<td>命中</td>
+<td>静默未中</td>
+<td>静默未中</td>
+<td>命中</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>只有 3 个块的最大值（105、111、117）还能找到</strong>，因为折半会在索引集上直接命中它们。</li>
+<li><strong>107、109、113、115 这 4 个键静默返回“没有”</strong>：查 115 时折半第二下 <code>blkmax[2] = 117 &gt; 115</code> 把 <code>hi</code> 压到 1，退出后落块 1（107~111），扫完说没有。</li>
+<li><strong>101、103 更糟</strong>：折半一路把 <code>hi</code> 压到 -1，<code>mid = hi = -1</code>，接着读 <code>data[-1][...]</code>——越界访问，C 里是未定义行为，可能读到别的变量或直接崩。</li>
+</ul>
+<p>所以 <code>mid = lo</code> 不是随手写的：索引存的是块最大键，未命中时必须落到“第一个 max ≥ key 的块”，这正是下界 <code>lo</code> 的定义。12-01 的稀疏索引存的是块首键，方向相反要用 <code>hi</code>——两篇对照着看就清楚了。</p>
+<h2 id="插入：块满了进溢出区，代价全算在后面的查找上"><a href="#插入：块满了进溢出区，代价全算在后面的查找上" class="headerlink" title="插入：块满了进溢出区，代价全算在后面的查找上"></a>插入：块满了进溢出区，代价全算在后面的查找上</h2><p>三条插入分别命中三个已满的块，全部进溢出区：<code>104(X) → 溢出第 0 条</code>、<code>108(Y) → 第 1 条</code>、<code>120(Z) → 第 2 条</code>。<strong>数据块一条没动（仍是 101~117），溢出区按插入顺序堆放，没有排序。</strong> 查 108 要 7 次：折半 2 次（<code>mid=1</code> 的 111 &gt; 108 把 <code>hi</code> 压到 0，再比 <code>mid=0</code> 的 105 &lt; 108 得 <code>lo=1</code>），落块 1 扫 107、109、111（3 次），再扫溢出区 104、108（2 次），共 2+3+2&#x3D;7。</p>
+<p>原程序只插了 3 条，我把溢出区从 0 填到满（<code>NOVF = 6</code>），看 9 个典型查询的访问次数怎么变：</p>
+<table>
+<thead>
+<tr>
+<th>溢出区条数</th>
+<th>101（块内命中）</th>
+<th>103（块内命中）</th>
+<th>115（块内命中）</th>
+<th>110（未命中）</th>
+<th>104（溢出命中）</th>
+<th>108（溢出命中）</th>
+<th>120（溢出命中）</th>
+<th>900（未命中）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1（+104）</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>2（+108）</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+<td>6</td>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>3（+120）</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>8</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>6（满）</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>11</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>11</td>
+</tr>
+</tbody></table>
+<p>几条读数：</p>
+<ul>
+<li><strong>在块内就命中的查找完全不受溢出区影响</strong>：101 始终 3 次、103 始终 4 次、115 始终 4 次——它们扫到本块就返回，根本不进溢出区那段循环。</li>
+<li><strong>凡是块内没命中的查找，每多一条溢出记录就多一次访问</strong>：110 从 5 涨到 8（3 条时），溢出区满时 2 次折半 + 3 条块内 + 6 条溢出 &#x3D; 11 次。900 同样 5 → 11。</li>
+<li><strong>溢出命中的代价取决于它在溢出区的第几个</strong>：104 是第 1 条（2+3+1&#x3D;6），108 第 2 条（7），120 第 3 条（8），插到第 6 条附近的 116 要 11 次。溢出区是线性数组，不分块、不排序，查找只能从头扫。</li>
+<li>溢出区满了以后第 7 条插入直接失败（我试插 121，<code>insert()</code> 返回 0），程序里只打印“溢出区满了，失败”。</li>
+</ul>
+<p>原笔记心得说“ISAM 的 4<del>7 次”。实测：溢出区空时命中 3</del>5 次，插 3 条后溢出命中 6<del>8 次、未命中 5</del>8 次，溢出区满时未命中 11 次。<strong>“4~7 次”只是插 3 条前后那一小段，溢出区没有上限的增长才是 ISAM 真正的软肋。</strong></p>
+<h2 id="为什么-B-树赢了"><a href="#为什么-B-树赢了" class="headerlink" title="为什么 B+ 树赢了"></a>为什么 B+ 树赢了</h2><p>溢出区是 ISAM 的死穴：数据静态时它完美，一旦频繁插入，溢出链越拉越长，查找退化成“块内扫完再扫溢出”。B+ 树的做法是把“溢出”换成“分裂”：块满了就对半劈开，把新块的最大值插进父节点，索引层跟着长高。代价是插入变慢、要维护父节点，但查找永远稳定在树高次 I&#x2F;O。</p>
+<p>另外索引集必须和数据块一致更新：<code>insert()</code> 块内还有空位时有 <code>if (key &gt; blkmax[mid]) blkmax[mid] = key;</code>。这份 demo 的块一开始就是满的，这条分支一次都没走到——<strong>如果块内有空位又没更新 <code>blkmax</code>，下次按 max 折半就定位错块</strong>，这种“冗余信息必须同步”的 bug 在数据库、缓存、搜索引擎里到处都是。</p>
+<p><img src="/zh/images/c-ds/isam-index-sequential-file/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：查 108 要摸 7 个记录位"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. ISAM 的索引是稀疏的，这是省空间的关键。</strong> 每块只在索引里占一个 <code>max</code>，不是每条记录一个索引项。代价是查到块之后还要块内顺序扫——索引省下的空间，用块内扫描的时间还回来。</p>
+<p><strong>2. 块内顺序扫不是浪费，因为一块通常就是一次磁盘读。</strong> 3 条记录一次读进内存，扫 3 条和扫 1 条只差内存里的几次比较。块很大（比如 100 条）时才必须块内再折半，那就是“块内索引”。</p>
+<p><strong>3. 溢出区是 ISAM 的死穴，也是 B+ 树诞生的原因。</strong> 实测溢出区 0 → 6 条，未命中从 5 次涨到 11 次，每次插入都让后续所有落错块的查找更贵。B+ 树用分裂替代溢出，把最坏情况锁在 <code>O(log n)</code>。</p>
+<p><strong>4. 索引集必须和数据块一致更新，这是最容易漏的。</strong> 插入把 max 变大时要同步 <code>blkmax</code>，否则折半就定位错块。</p>
+<p><strong>5. 折半找不到时落在哪，要专门设计。</strong> 标准折半只回答“在不在”，ISAM 要回答“应该在哪个块”。前者返回 -1 就行，后者必须返回一个合法块号（第一个 <code>max &gt;= key</code> 的块）；存块首键的文件则反过来要用 <code>hi</code>。写索引结构前先把“找不到怎么落位”想清楚。</p>
+<p><strong>6. 记录位访问次数是文件结构的核心指标。</strong> 这里一次访问 ≈ 一次块读或比较：ISAM 命中 3<del>5 次、未命中 5 次起，溢出一多就往 11 次走；B+ 树是树高次（3</del>4 层），杂凑是 1~2 次。这就是数据库默认索引用 B+ 树而不是 ISAM 的原因——树高比溢出链更可控。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本讲“主文件 + 索引表 + 溢出区”的概念图，我把它落成 3 块 × 3 条的可运行结构</li>
+<li>课本没给访问次数，我把 9 个存在键全数了一遍（命中 3~5 次、平均 3.89），并把溢出区从 0 填到 6 条记录未命中的增长（5 → 11）</li>
+<li>原笔记“一次查找要摸 4<del>7 个记录位”只对应插 3 条前后的小段；实测溢出区空时命中 3</del>5 次，溢出区满时未命中 11 次</li>
+<li>原笔记只提到 <code>mid = hi</code> “查 115 错一块”，实测 9 个键里 6 个出问题：4 个静默未中（107、109、113、115），2 个落成 <code>mid = -1</code> 越界读 <code>data[-1]</code></li>
+<li>补了溢出区满后再插直接失败（第 7 条返回 0）与“块内空位插入要同步更新 blkmax”的说明</li>
+<li>课本把 ISAM 和 VSAM 并列介绍，我只做 ISAM，把 B+ 树的对比放在心得里</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%96%87%E4%BB%B6/" class="print-no-link">#文件</a>
+      
+        <a href="/zh/tags/ISAM/" class="print-no-link">#ISAM</a>
+      
+        <a href="/zh/tags/%E7%B4%A2%E5%BC%95/" class="print-no-link">#索引</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键</div>
+      <div>https://sbti.love/zh/isam-index-sequential-file/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月23日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/files/" title="12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/multi-table-and-hash-files/" title="12.5 多重表与杂凑文件：4 个表头串起 9 条记录，12 个键 10 槽溢出 2 条；装载因子 1.0 命中 1.7 次、4.0 时 4.9 次；原笔记「全局溢出链」与代码不符">
+                        <span class="hidden-mobile">12.5 多重表与杂凑文件：4 个表头串起 9 条记录，12 个键 10 槽溢出 2 条；装载因子 1.0 命中 1.7 次、4.0 时 4.9 次；原笔记「全局溢出链」与代码不符</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/isam-index-sequential-file/" hreflang="en" lang="en">EN</a><a href="/zh/isam-index-sequential-file/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

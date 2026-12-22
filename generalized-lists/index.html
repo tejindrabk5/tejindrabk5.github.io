@@ -1,0 +1,1012 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="The generalised list is the only data type in this book whose structure is itself recursive: a list can be empty, it can be an atom, or it can be a list containing lists. The textbook definition is on">
+<meta property="og:type" content="article">
+<meta property="og:title" content="5.4 Generalised lists: ((a,b),c,(d,(e))) has length 3, depth 3 and 8 nodes">
+<meta property="og:url" content="https://sbti.love/generalized-lists/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="The generalised list is the only data type in this book whose structure is itself recursive: a list can be empty, it can be an atom, or it can be a list containing lists. The textbook definition is on">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/generalized-lists/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/generalized-lists/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-14T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.199Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="generalised list">
+<meta property="article:tag" content="recursion">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/generalized-lists/01-terminal-code.png">
+  
+  
+  
+  <title>5.4 Generalised lists: ((a,b),c,(d,(e))) has length 3, depth 3 and 8 nodes - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/generalized-lists/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/generalized-lists/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/generalized-lists/"><link rel="canonical" href="https://sbti.love/generalized-lists/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="5.4 Generalised lists: ((a,b),c,(d,(e))) has length 3, depth 3 and 8 nodes"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-14 06:40" pubdate>
+          December 14, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          57 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">5.4 Generalised lists: ((a,b),c,(d,(e))) has length 3, depth 3 and 8 nodes</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>The generalised list is the only data type in this book whose <strong>structure is itself recursive</strong>: a list can be empty, it can be an atom, or it can be a list containing lists.</p>
+<p>The textbook definition is one sentence: <code>LS = (a1, a2, ..., an)</code>, where each <code>ai</code> is either an atom or a sublist. The difficulty shows up the moment you write code, because “length” and “depth” sound like they describe the same thing and in fact describe two different things.</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs dns">原表 L = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  长度 len<span class="hljs-punctuation">(</span>L<span class="hljs-punctuation">)</span>   = <span class="hljs-number">3</span>（最外层元素个数）<br>  深度 depth<span class="hljs-punctuation">(</span>L<span class="hljs-punctuation">)</span> = <span class="hljs-number">3</span>（括号最多套几层）<br>  原子个数      = <span class="hljs-number">5</span><br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/generalized-lists/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: length, depth and CopyGList for a generalised list"></p>
+<h2 id="Length-and-depth-are-not-the-same-measurement"><a href="#Length-and-depth-are-not-the-same-measurement" class="headerlink" title="Length and depth are not the same measurement"></a>Length and depth are not the same measurement</h2><p>The outermost level of <code>((a,b),c,(d,(e)))</code> holds three elements: <code>(a,b)</code>, <code>c</code>, <code>(d,(e))</code>. So <strong>length 3</strong> — length counts comma-separated items at the top level and does not care what is inside them.</p>
+<p>Depth counts how many parentheses nest: outer level 1, <code>(a,b)</code> level 2, the <code>(e)</code> inside <code>(d,(e))</code> level 3. So <strong>depth 3</strong>.</p>
+<p><strong>The classic mistake is <code>(a,b)</code>, a sublist containing only atoms — its depth is 2, not 1</strong>, because the outer parentheses already used up one level. By the same definition, the empty list <code>()</code> has depth 1, not 0.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">depth</span><span class="hljs-params">(GList l)</span> &#123;<br>    <span class="hljs-type">int</span> max = <span class="hljs-number">1</span>, d;<br>    <span class="hljs-keyword">for</span> (; l; l = l-&gt;tp) &#123;<br>        <span class="hljs-keyword">if</span> (l-&gt;tag == LIST) &#123; d = depth(l-&gt;v.hp) + <span class="hljs-number">1</span>; <span class="hljs-keyword">if</span> (d &gt; max) max = d; &#125;<br>    &#125;<br>    <span class="hljs-keyword">return</span> max;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>The <code>max = 1</code> initial value is exactly “the empty list has depth 1”. <strong>Write <code>max = 0</code> out of mathematical habit and the empty list returns 0, a list of pure atoms returns 0, and every depth is off by one.</strong> Initial values that encode definitions will silently shift everything — <strong>which is why a recursive function’s base value comes from the definition, not from intuition.</strong></p>
+<h2 id="Storage-a-tag-a-union-two-pointers"><a href="#Storage-a-tag-a-union-two-pointers" class="headerlink" title="Storage: a tag, a union, two pointers"></a>Storage: a tag, a union, two pointers</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> &#123;</span><br>    Tag tag;<br>    <span class="hljs-class"><span class="hljs-keyword">union</span> &#123;</span> <span class="hljs-type">char</span> atom; <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> *<span class="hljs-title">hp</span>;</span> &#125; v;   <span class="hljs-comment">/* hp 指向子表 */</span><br>    <span class="hljs-class"><span class="hljs-keyword">struct</span> <span class="hljs-title">GLNode</span> *<span class="hljs-title">tp</span>;</span>                           <span class="hljs-comment">/* tp 指向同层下一个 */</span><br>&#125; GLNode, *GList;<br></code></pre></td></tr></table></figure>
+
+<p>This is the <strong>head-tail linked representation</strong>: <code>hp</code> descends into a sublist, <code>tp</code> walks to the next sibling. Two orthogonal pointer directions — which makes a generalised list a first-child next-sibling binary tree in memory. <strong>The generalised list in 5.4 and the tree in 6.4 are the same shape.</strong></p>
+<p><code>tag</code> cannot be omitted. <code>atom</code> and <code>hp</code> share storage inside the union, so <strong>without <code>tag</code> there is no way to know whether the bytes are a character or a pointer</strong>: read as a character, a pointer is truncated to one byte; read as a pointer, a character becomes a wild address. <strong>This is the archetypal undefined behaviour in C, and it usually stays silent until the dereference — hundreds of lines away from the actual mistake.</strong></p>
+<p>The textbook also presents an “extended linear” variant with three fields per node, where atoms get their own node. <strong>The only difference is whether an atom occupies a node of its own</strong>: head-tail saves nodes, extended linear makes traversal uniform. I use head-tail, because the savings are real.</p>
+<p>While here, count the eight nodes — almost nobody does:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Nodes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Outer <code>((a,b), c, (d,(e)))</code></td>
+<td>3 (sublist, atom c, sublist)</td>
+</tr>
+<tr>
+<td><code>(a,b)</code></td>
+<td>2 (a, b)</td>
+</tr>
+<tr>
+<td><code>(d,(e))</code></td>
+<td>2 (d, sublist)</td>
+</tr>
+<tr>
+<td><code>(e)</code></td>
+<td>1 (e)</td>
+</tr>
+<tr>
+<td>Total</td>
+<td><strong>8</strong></td>
+</tr>
+</tbody></table>
+<h2 id="Copying-no-copy-means-sharing-and-sharing-means-aliasing"><a href="#Copying-no-copy-means-sharing-and-sharing-means-aliasing" class="headerlink" title="Copying: no copy means sharing, and sharing means aliasing"></a>Copying: no copy means sharing, and sharing means aliasing</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> GList <span class="hljs-title function_">copy</span><span class="hljs-params">(GList l)</span> &#123;<br>    <span class="hljs-keyword">for</span> (; l; l = l-&gt;tp) &#123;<br>        n = <span class="hljs-built_in">malloc</span>(<span class="hljs-keyword">sizeof</span>(GLNode));<br>        n-&gt;tag = l-&gt;tag; n-&gt;tp = <span class="hljs-literal">NULL</span>;<br>        <span class="hljs-keyword">if</span> (l-&gt;tag == ATOM) n-&gt;v.atom = l-&gt;v.atom;<br>        <span class="hljs-keyword">else</span> n-&gt;v.hp = copy(l-&gt;v.hp);      <span class="hljs-comment">/* 子表递归复制 */</span><br>        ...<br>    &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Verified:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs dns">把 C 的第一个原子改成 z 后：<br>  L = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br>  C = <span class="hljs-punctuation">(</span><span class="hljs-punctuation">(</span>z,b<span class="hljs-punctuation">)</span>,c,<span class="hljs-punctuation">(</span>d,<span class="hljs-punctuation">(</span>e<span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>Changing <code>C</code> leaves <code>L</code> untouched, so this is a deep copy. <strong>Write <code>n-&gt;v.hp = l-&gt;v.hp</code> instead — sharing the sublist — and changing <code>C</code>‘s <code>a</code> also changes <code>L</code>‘s</strong>, because both lists now have <code>hp</code> pointing at the same sublist.</p>
+<p>This is <strong>the most common bug in copying recursive structures</strong>, and it applies identically to trees, graphs, generalised lists and JSON objects. It is especially hard to find because right after the copy the two structures look independent; the aliasing only surfaces when you modify one and later read the other. <strong>By then you are almost certainly blaming some unrelated piece of logic.</strong></p>
+<p>The test is mechanical: every <code>malloc</code> in <code>copy</code> corresponds to one node in the source. <strong>If a single <code>malloc</code> is supposed to duplicate a subtree, it must recurse.</strong> A pointer assignment is sharing.</p>
+<p><img src="/images/c-ds/generalized-lists/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: length, depth, and the two structures compared after a deep copy"></p>
+<h2 id="Parsing-the-cursor-has-to-be-global"><a href="#Parsing-the-cursor-has-to-be-global" class="headerlink" title="Parsing: the cursor has to be global"></a>Parsing: the cursor has to be global</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">const</span> <span class="hljs-type">char</span> *s;<br><span class="hljs-type">static</span> GList <span class="hljs-title function_">parse_list</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> &#123;<br>    GList head = <span class="hljs-literal">NULL</span>, tail = <span class="hljs-literal">NULL</span>, node;<br>    s++;                                            <span class="hljs-comment">/* 跳过 &#x27;(&#x27; */</span><br>    <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;)&#x27;</span>) &#123; s++; <span class="hljs-keyword">return</span> <span class="hljs-literal">NULL</span>; &#125;             <span class="hljs-comment">/* 空表 */</span><br>    <span class="hljs-keyword">for</span> (;;) &#123;<br>        node = parse();<br>        <span class="hljs-keyword">if</span> (!head) head = tail = node; <span class="hljs-keyword">else</span> &#123; tail-&gt;tp = node; tail = node; &#125;<br>        <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;,&#x27;</span>) &#123; s++; <span class="hljs-keyword">continue</span>; &#125;<br>        <span class="hljs-keyword">if</span> (*s == <span class="hljs-string">&#x27;)&#x27;</span>) &#123; s++; <span class="hljs-keyword">break</span>; &#125;<br>    &#125;<br>    <span class="hljs-keyword">return</span> head;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>s</code> is a global cursor marching over the input, and <code>parse</code> and <code>parse_list</code> call each other.</p>
+<p><strong>Why can it not be a local pointer?</strong> Because after a recursive call returns, the enclosing level must know where the inner level stopped. Pass <code>char *p</code> by value, let the inner level advance it ten times, and the outer level still holds the original position — <strong>so the outer level re-parses the <code>)</code> and <code>,</code> it already consumed, which means infinite recursion or a shifted structure.</strong> Either a global cursor (as here), a <code>char **</code>, or a parser context struct threaded through every call. <strong>Every recursive-descent parser needs this, whether it parses JSON, arithmetic expressions or a config language.</strong></p>
+<p>The limitations deserve stating: no spaces (<code>( a , b )</code> breaks), and no nested empty list <code>(())</code> — the inner <code>()</code> returns <code>NULL</code>, and the enclosing level treats it as an empty sublist, which happens to work or happens not to. <strong>The textbook’s <code>CreateGList</code> is equally strict, because it assumes canonical input, and real input never is.</strong></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. A generalised list is a special case of a tree, and also Lisp’s s-expression.</strong> <code>(a (b c) d)</code> is a list in Lisp; <code>car</code> takes the head, <code>cdr</code> the tail. <strong>After this section, Lisp’s core data structure is fully understood</strong> — only macros and evaluation rules remain.</p>
+<p><strong>2. <code>tag</code> plus <code>union</code> is how C expresses polymorphism.</strong> The same pattern recurs in JSON parsers (number, string, array, object), compiler ASTs (expression, statement, declaration), protocol parsers (fixed, variable, TLV). <strong>Recognise it: an <code>enum</code> for the kind, a <code>union</code> for the payload, a switch outside.</strong></p>
+<p><strong>3. Decide what “empty” returns before writing a recursive function.</strong> <code>len(NULL) = 0</code>, <code>depth(NULL) = 1</code>, <code>atoms(NULL) = 0</code> — three different answers, <strong>because they follow from the definitions rather than from intuition.</strong> Reading the definition first is cheaper than debugging afterwards.</p>
+<p><strong>4. <code>Head</code> and <code>Tail</code> are enough to decompose any substructure.</strong> <code>Head(L)</code> gives the first element (possibly a sublist), <code>Tail(L)</code> gives the rest (always a list). With recursion those two implement every traversal — <strong>and they are the prototype of <code>car</code>&#x2F;<code>cdr</code>, which is the core functional-design idea: express all structure through two primitives.</strong></p>
+<p><strong>5. Recursive descent needs a global cursor or a double pointer.</strong> A local pointer loses position on return, and that is the canonical failure of this parser shape. <strong>The trap is language-independent; write the same parser in Python and it bites identically.</strong></p>
+<p><strong>6. The test for a deep copy: one <code>malloc</code> per node.</strong> One allocation per node, recurring on every substructure. <strong>A pointer assignment is sharing, sharing is aliasing, and aliasing bugs always explode somewhere else.</strong></p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>Section 5.5 uses the head-tail representation; so do I, but <code>atom</code> is hard-wired to <code>char</code> (the textbook uses <code>AtomType</code>, which can hold anything)</li>
+<li><code>CreateGList</code> reads from a string with strict formatting; mine is equally strict, rejecting spaces and nested empty lists, and the limits are written into the comments and this post rather than left implicit</li>
+<li>The textbook never demonstrates “copy, then modify one node”; I added that comparison, because <strong>running it once proves the difference between deep and shallow copying better than any explanation of pointer semantics</strong></li>
+<li>The textbook leaves length, depth and atom count as exercises; I implement and print all three, and count the eight nodes as well — <strong>the node count is the only evidence of what the head-tail representation actually costs in memory</strong></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/generalised-list/" class="print-no-link">#generalised list</a>
+      
+        <a href="/tags/recursion/" class="print-no-link">#recursion</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>5.4 Generalised lists: ((a,b),c,(d,(e))) has length 3, depth 3 and 8 nodes</div>
+      <div>https://sbti.love/generalized-lists/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 14, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/array-sequential-representation/" title="5.1 Sequential representation of arrays: 36 cells squeezed into 21 and 16, with every index still correct">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">5.1 Sequential representation of arrays: 36 cells squeezed into 21 and 16, with every index still correct</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/text-editing-and-word-index/" title="4.4 Text editing and word indexes: 13 distinct words, 18 occurrences, and structure found in one lookup">
+                        <span class="hidden-mobile">4.4 Text editing and word indexes: 13 distinct words, 18 occurrences, and structure found in one lookup</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/generalized-lists/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/generalized-lists/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

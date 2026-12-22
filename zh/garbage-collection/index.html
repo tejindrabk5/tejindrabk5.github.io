@@ -1,0 +1,1006 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="8.5 在书里只有几页，却是今天最有生命力的一节：标记-清除、引用计数、可达性、暂停时间，这些词在 Java、Go、Python、Swift 的文档里每天都能看到。 我用 8 个对象、两条从根出发的链、一个 1→3→5→6→7→1 的环，把「标记-清除」和「引用计数」并排跑了一遍。所有数字都来自 gc.c 的真实输出，后面还有几个我在副本里补做的实验。 123456789  场景 1：根只有 0，">
+<meta property="og:type" content="article">
+<meta property="og:title" content="8.5 无用单元收集：标记法清掉 7 个，引用计数只清掉 2 个就被环卡住">
+<meta property="og:url" content="https://sbti.love/zh/garbage-collection/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="8.5 在书里只有几页，却是今天最有生命力的一节：标记-清除、引用计数、可达性、暂停时间，这些词在 Java、Go、Python、Swift 的文档里每天都能看到。 我用 8 个对象、两条从根出发的链、一个 1→3→5→6→7→1 的环，把「标记-清除」和「引用计数」并排跑了一遍。所有数字都来自 gc.c 的真实输出，后面还有几个我在副本里补做的实验。 123456789  场景 1：根只有 0，">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/garbage-collection/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/garbage-collection/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-19T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.203Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="垃圾回收">
+<meta property="article:tag" content="引用计数">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="标记清除">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/garbage-collection/01-terminal-code.png">
+  
+  
+  
+  <title>8.5 无用单元收集：标记法清掉 7 个，引用计数只清掉 2 个就被环卡住 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/garbage-collection/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/garbage-collection/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/garbage-collection/"><link rel="canonical" href="https://sbti.love/zh/garbage-collection/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="8.5 无用单元收集：标记法清掉 7 个，引用计数只清掉 2 个就被环卡住"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-19 06:40" pubdate>
+          2026年12月19日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.6k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          31 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">8.5 无用单元收集：标记法清掉 7 个，引用计数只清掉 2 个就被环卡住</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>8.5 在书里只有几页，却是今天最有生命力的一节：标记-清除、引用计数、可达性、暂停时间，这些词在 Java、Go、Python、Swift 的文档里每天都能看到。</p>
+<p>我用 8 个对象、两条从根出发的链、一个 1→3→5→6→7→1 的环，把「标记-清除」和「引用计数」并排跑了一遍。所有数字都来自 <code>gc.c</code> 的真实输出，后面还有几个我在副本里补做的实验。</p>
+<figure class="highlight jboss-cli"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><code class="hljs jboss-cli">  场景 1：根只有 0，环 1→3→5→6→7→1 挂在 0 下面，全部可达<br>    对象:  0<span class="hljs-params">(<span class="hljs-attr">rc</span>=0,<span class="hljs-attr">m</span>=0)</span> 1<span class="hljs-params">(<span class="hljs-attr">rc</span>=2,<span class="hljs-attr">m</span>=0)</span> 2<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 3<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 4<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 5<span class="hljs-params">(<span class="hljs-attr">rc</span>=2,<span class="hljs-attr">m</span>=0)</span> 6<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span> 7<span class="hljs-params">(<span class="hljs-attr">rc</span>=1,<span class="hljs-attr">m</span>=0)</span><br>    指针:  0→1,2 1→3 2→4 3→5 4→5 5→6 6→7 7→1<br>  标记-清除：标记 8 个，回收 0 个（这次没有垃圾）<br><br>场景 2：把 0 的两条出边切断（模拟 0 被置空），1.<span class="hljs-string">.7</span> 全部不可达<br>  标记-清除：标记 1 个，回收 7 个<br>  引用计数：仍有 6 个对象 rc &gt; 0（环里互相引用，谁都等对方先释放）<br>  环上 rc： 1<span class="hljs-function">:1</span> 2<span class="hljs-function">:0</span> 3<span class="hljs-function">:1</span> 4<span class="hljs-function">:1</span> 5<span class="hljs-function">:2</span> 6<span class="hljs-function">:1</span> 7<span class="hljs-function">:1</span><br></code></pre></td></tr></table></figure>
+
+<p>第一眼看到的是「标记法收 7 个，引用计数留下 6 个」。但把 <code>rc</code> 真的拿去跑一遍回收循环，结论会更准：<strong>引用计数能收掉 2 和 4 两个环外对象，真正卡死的是环里的 5 个。</strong> 下面把这两件事拆开说。</p>
+<h2 id="对象图与一个-4-字段的结构体"><a href="#对象图与一个-4-字段的结构体" class="headerlink" title="对象图与一个 4 字段的结构体"></a>对象图与一个 4 字段的结构体</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">typedef</span> <span class="hljs-class"><span class="hljs-keyword">struct</span> &#123;</span> <span class="hljs-type">int</span> id; <span class="hljs-type">int</span> mark; <span class="hljs-type">int</span> rc; <span class="hljs-type">int</span> nref; <span class="hljs-type">int</span> ref[<span class="hljs-number">3</span>]; &#125; Obj;<br></code></pre></td></tr></table></figure>
+
+<ul>
+<li><code>mark</code>：标记位，0 未标记 &#x2F; 1 已标记</li>
+<li><code>rc</code>：引用计数，有多少条指针指向我</li>
+<li><code>ref[]</code>：我指向谁，<code>nref</code> 是出边的条数</li>
+</ul>
+<p>对象图是固定的：</p>
+<figure class="highlight basic"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs basic"><span class="hljs-symbol">0 </span>→ <span class="hljs-number">1</span>, <span class="hljs-number">2</span><br><span class="hljs-symbol">1 </span>→ <span class="hljs-number">3</span><br><span class="hljs-symbol">2 </span>→ <span class="hljs-number">4</span><br><span class="hljs-symbol">3 </span>→ <span class="hljs-number">5</span><br><span class="hljs-symbol">4 </span>→ <span class="hljs-number">5</span><br><span class="hljs-symbol">5 </span>→ <span class="hljs-number">6</span><br><span class="hljs-symbol">6 </span>→ <span class="hljs-number">7</span><br><span class="hljs-symbol">7 </span>→ <span class="hljs-number">1</span>        ← 环：<span class="hljs-number">1</span>→<span class="hljs-number">3</span>→<span class="hljs-number">5</span>→<span class="hljs-number">6</span>→<span class="hljs-number">7</span>→<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>全图 9 条边：<code>rc</code> 的总和也正好是 9（0+2+1+1+1+2+1+1）。这个「边数 &#x3D; rc 总和」本身就是 <code>add_rc()</code> 写对了的第一道自检。</p>
+<p><img src="/zh/images/c-ds/garbage-collection/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：mark 递归 + 引用计数重算"></p>
+<h2 id="标记：从根出发，能摸到的都活着"><a href="#标记：从根出发，能摸到的都活着" class="headerlink" title="标记：从根出发，能摸到的都活着"></a>标记：从根出发，能摸到的都活着</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">mark</span><span class="hljs-params">(<span class="hljs-type">int</span> id)</span> &#123;<br>    <span class="hljs-keyword">if</span> (id &lt; <span class="hljs-number">0</span> || id &gt;= NOBJ || heap[id].mark) <span class="hljs-keyword">return</span>;    <span class="hljs-comment">/* 越界/已标记就停 */</span><br>    heap[id].mark = <span class="hljs-number">1</span>;<br>    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; heap[id].nref; j++) mark(heap[id].ref[j]);<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>就三行：判停、标记自己、递归标记所有孩子。两个细节都不能省：</p>
+<ol>
+<li><strong>已标记判断必须在递归里再做一次。</strong> 环 1→3→5→6→7→1 在 7 那里会再次指回 1；不判停就是无限递归，直接爆栈。实测场景 1 里 <code>mark()</code> 一共被调用 10 次，其中 2 次是提前返回：7→1 撞上已标记的 1、4→5 撞上已标记的 5；剩下 8 次各标记一个对象。</li>
+<li><strong>越界判断 <code>id &lt; 0 || id &gt;= NOBJ</code>。</strong> 野指针传进来要能活着返回，而不是把 8 当合法下标去读。</li>
+</ol>
+<p>递归最深的一条路是 0→1→3→5→6→7（或 0→2→4→5→6→7），调用栈 6 层。8 个对象当然没关系，但真实堆里一条 n 长的链表就能把递归深度推到 n——这也是课本的 <code>Mark</code> 用显式栈模拟递归的原因，我在这个规模上偷懒用了递归。</p>
+<p><strong>标记就是一次从根集合出发的 DFS。</strong> 标记-清除 &#x3D; DFS + 线性扫一遍，没有别的新东西。</p>
+<h2 id="清除：没标记的就是垃圾"><a href="#清除：没标记的就是垃圾" class="headerlink" title="清除：没标记的就是垃圾"></a>清除：没标记的就是垃圾</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++) <span class="hljs-keyword">if</span> (!heap[i].mark) collected++;<br></code></pre></td></tr></table></figure>
+
+<p>课本的清除还要把垃圾块挂回空闲表、把 <code>mark</code> 位清零。这里只统计数量，因为「怎么把块还回去」是分配器的事，不是 GC 的事。</p>
+<p><strong>注意清除扫的是整个堆，不是「还活着的对象」。</strong> 这里对象数组只有 8 格，扫 8 次；真实堆有几 GB，就得从头到尾扫几 GB，代价与堆大小成正比，而不是与存活对象成正比——<strong>这正是标记-清除「暂停时间长」的根源</strong>。</p>
+<p>场景 2 把 <code>heap[0].nref = 0</code>（0 的两条出边被切断），再跑一次：根只有 0 自己，<code>mark(0)</code> 只标记 0，扫出 7 个未标记，<code>collected = 7</code>。环里 5 个对象加上环外的 2、4，一个都没逃掉。</p>
+<h2 id="引用计数：6-只是快照，级联之后剩-5"><a href="#引用计数：6-只是快照，级联之后剩-5" class="headerlink" title="引用计数：6 只是快照，级联之后剩 5"></a>引用计数：6 只是快照，级联之后剩 5</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">add_rc</span><span class="hljs-params">(<span class="hljs-type">void</span>)</span> &#123;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++) heap[i].rc = <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NOBJ; i++)<br>        <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; heap[i].nref; j++) heap[heap[i].ref[j]].rc++;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>规则很简单：<strong>谁指向我，<code>rc</code> 加一；不指了，<code>rc</code> 减一；<code>rc</code> 归零就立即回收。</strong> 它最大的优点是即时：最后一个引用消失的瞬间对象就能释放，不用等一次全局暂停。C++ 的 <code>shared_ptr</code>、Swift 的 ARC、CPython 的对象头，都是这个思路。</p>
+<p>它的死穴在场景 2 的输出里。但这里有个容易读错的地方：程序打印的「仍有 6 个对象 rc &gt; 0」只是<strong>切断 0 的出边、重算完 rc 那一瞬间的快照</strong>，不是回收跑完的结果。我在副本里补了一段真正的级联回收：</p>
+<ul>
+<li>断链后 <code>rc[2] = 0</code>，回收 2；</li>
+<li>回收 2 时要递减它指向的对象，<code>rc[4]</code> 从 1 变 0，回收 4；</li>
+<li>回收 4 时递减 <code>rc[5]</code>，从 2 变 1，停住；</li>
+<li>最终立刻被收走的是 2、4 两个（再加上空壳 0 本身），<strong>剩下 5 个：1、3、5、6、7，每个 rc 恰好都是 1。</strong></li>
+</ul>
+<p>所以更准确的说法是：<strong>引用计数能清掉环外那两条尾巴，环里的 5 个互相撑着，一个也收不掉。</strong> 另外输出里那行「环上 rc」其实把 2 也列进去了（2 不在环上），标签起得不太严谨；判断谁在环上要看图，不是看这行字。</p>
+<p>这组数字还暴露了一个实现细节：场景 1 里 <strong>0 号对象的 <code>rc</code> 是 0</strong>。它是根，没有任何对象指向它，如果不把根算作一个持有者，朴素引用计数第一步就会把 0 当垃圾回收掉。真实的实现里，全局变量、栈变量、寄存器里的引用都必须计入 <code>rc</code>：C++ 里根是一个 <code>shared_ptr</code> 变量本身，Python 里根是模块或栈帧里的一个引用。<strong>「根」的持有计数不能漏。</strong></p>
+<p><strong>引用计数问的是「有没有人指我」，标记问的是「有没有路从根到我」。</strong> 一字之差，环上全输。</p>
+<p><img src="/zh/images/c-ds/garbage-collection/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：标记法回收 7 个，引用计数留下 6 个"></p>
+<h2 id="把环剪断：一条边-7→1-值-8-条命"><a href="#把环剪断：一条边-7→1-值-8-条命" class="headerlink" title="把环剪断：一条边 7→1 值 8 条命"></a>把环剪断：一条边 7→1 值 8 条命</h2><p>既然引用计数只输在环上，那做第二个副本实验：在切断 <code>0→1, 0→2</code> 的同时，再把 <code>7→1</code> 这条边也删掉，其余不动。重算后 rc 是：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">1</span>:<span class="hljs-number">0</span> <span class="hljs-number">2</span>:<span class="hljs-number">0</span> <span class="hljs-number">3</span>:<span class="hljs-number">1</span> <span class="hljs-number">4</span>:<span class="hljs-number">1</span> <span class="hljs-number">5</span>:<span class="hljs-number">2</span> <span class="hljs-number">6</span>:<span class="hljs-number">1</span> <span class="hljs-number">7</span>:<span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>链式回收一路走完：1、2 归零 → 1 收掉后 <code>rc[3]=0</code> → 3 收掉；2 收掉后 <code>rc[4]=0</code> → 4 收掉后 <code>rc[5]</code> 2→1→0 → 5、6、7 依次归零。<strong>8 个对象全部回收。</strong> 标记法这边仍然是标记 1、回收 7。</p>
+<p>两边的差别就只有一条 <code>7→1</code> 的边：环一断，引用计数立刻退化成一条普通的链式回收；环一在，它就永远等不到「最后一个引用消失」。同样是 7 个垃圾，标记法不看形状，只看可达性，所以全收；引用计数只看局部入度，所以被 5 个节点的环困住。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 判断「垃圾」的标准是可达性，不是引用数。</strong> 这是这一节最值钱的一句话。内存里的对象、文件系统的目录项、数据库里的行，问「还有没有用」都应该问「从根能不能走到」，而不是「有没有人指着我」。</p>
+<p><strong>2. 标记法要「暂停世界」。</strong> 标记期间程序不能改指针，否则会漏标或错标；清除又要按堆大小线性扫。场景里 8 个对象当然瞬间完成，但这就是 Java 的 G1、ZGC 花十几年去缩短的停顿时间。</p>
+<p><strong>3. 引用计数适合「没有环」的结构，标记法适合「任意图」。</strong> 目录树、DAG 这类结构可以用引用计数（硬链接就是 rc）；一旦对象图里有环，就得靠标记。所以 CPython 同时用引用计数 + 分代标记清除，<code>gc</code> 模块专门处理环。</p>
+<p><strong>4. C 里很难做自动 GC，核心是「找不到根」。</strong> 栈上的指针、寄存器里的指针，编译器不会告诉你；全局区的指针，运行时也没法完整枚举。Boehm GC 这类保守式 GC 是直接扫整个栈和静态区，把「长得像指针」的值都当指针猜——代价是会误判，把整数当指针，导致该收的收不掉。</p>
+<p><strong>5. 分代假说把 GC 从 O(堆) 拉到 O(存活)。</strong> 「大部分对象朝生夕死」：把新对象放年轻代，只扫年轻代就能回收绝大多数垃圾。这是 Java 的 Young&#x2F;Old 分代、V8 的 scavenge 的理论基础，课本没有讲，但它是现代 GC 的基石。</p>
+<p><strong>6. 三色标记是并发 GC 的核心。</strong> 白（未访问）、灰（已访问但孩子没扫完）、黑（扫完），用户线程和 GC 线程可以同时跑，靠写屏障保证不漏标。Go 的 GC 就是三色标记加混合写屏障。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本的标记-清除基于「堆 + 空闲表」，我用对象数组模拟，省掉了真实的指针操作和空闲链</li>
+<li>课本提到了引用计数（8.5.1），但没给「环」的具体例子；我构造了 1→3→5→6→7→1 这个环，并让两种方法并排输出</li>
+<li>课本的 <code>Mark</code> 用显式栈模拟递归，我直接用递归（8 个对象不会爆栈）</li>
+<li>课本没做「两种方法对比」；我额外做了三个副本实验：引用计数级联回收、根对象 rc&#x3D;0 的问题、剪断 7→1 后全部回收，还统计了 <code>mark()</code> 的调用次数和提前返回次数</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E5%9E%83%E5%9C%BE%E5%9B%9E%E6%94%B6/" class="print-no-link">#垃圾回收</a>
+      
+        <a href="/zh/tags/%E6%A0%87%E8%AE%B0%E6%B8%85%E9%99%A4/" class="print-no-link">#标记清除</a>
+      
+        <a href="/zh/tags/%E5%BC%95%E7%94%A8%E8%AE%A1%E6%95%B0/" class="print-no-link">#引用计数</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>8.5 无用单元收集：标记法清掉 7 个，引用计数只清掉 2 个就被环卡住</div>
+      <div>https://sbti.love/zh/garbage-collection/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月19日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/sorting-overview/" title="10.1 排序概述：把「稳定」翻成输出——选择排序如何把 5a 5c 5e 变成 5c 5a 5e">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">10.1 排序概述：把「稳定」翻成输出——选择排序如何把 5a 5c 5e 变成 5c 5a 5e</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/hash-table/" title="9.3 哈希表：装填因子 0.85 时成功 1.91 次、失败 4.23 次，删一个 68 会连带弄丢 55 和 27">
+                        <span class="hidden-mobile">9.3 哈希表：装填因子 0.85 时成功 1.91 次、失败 4.23 次，删一个 68 会连带弄丢 55 和 27</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/garbage-collection/" hreflang="en" lang="en">EN</a><a href="/zh/garbage-collection/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

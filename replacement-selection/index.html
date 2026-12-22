@@ -1,0 +1,1094 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="External sorting from the previous section has a hard limit: the number of initial runs is pinned by memory size, n&#x2F;M runs and not one fewer. This section attacks both ends of the problem — replacemen">
+<meta property="og:type" content="article">
+<meta property="og:title" content="11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I&#x2F;Os — but “120 down to 74” splices two different examples">
+<meta property="og:url" content="https://sbti.love/replacement-selection/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="External sorting from the previous section has a hard limit: the number of initial runs is pinned by memory size, n&#x2F;M runs and not one fewer. This section attacks both ends of the problem — replacemen">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/replacement-selection/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/replacement-selection/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-22T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.201Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="Huffman">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="external sorting">
+<meta property="article:tag" content="replacement selection">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/replacement-selection/01-terminal-code.png">
+  
+  
+  
+  <title>11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/replacement-selection/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/replacement-selection/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/replacement-selection/"><link rel="canonical" href="https://sbti.love/replacement-selection/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-22 06:40" pubdate>
+          December 22, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          75 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>External sorting from the previous section has a hard limit: <strong>the number of initial runs is pinned by memory size</strong>, <code>n/M</code> runs and not one fewer. This section attacks both ends of the problem — <strong>replacement selection up front makes each run longer (fewer runs), and the best merge tree at the back lets short runs merge first (cheaper per pass).</strong></p>
+<p>The program prints both examples:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs tap">置换-选择排序（内存<span class="hljs-number"> 6 </span>个，共<span class="hljs-number"> 30 </span>条记录）：<br> <span class="hljs-number"> 2 </span>4<span class="hljs-number"> 8 </span>15<span class="hljs-number"> 19 </span>21<span class="hljs-number"> 33 </span>45<span class="hljs-number"> 51 </span>62<span class="hljs-number"> 70 </span> 段 1：11 条<br> <span class="hljs-number"> 1 </span>3<span class="hljs-number"> 9 </span>11<span class="hljs-number"> 27 </span>30<span class="hljs-number"> 39 </span>41<span class="hljs-number"> 50 </span>55<span class="hljs-number"> 66 </span> 段 2：11 条<br> <span class="hljs-number"> 7 </span>12<span class="hljs-number"> 18 </span>26<span class="hljs-number"> 35 </span>44<span class="hljs-number"> 60 </span>71  段 3：8 条<br><br>  共<span class="hljs-number"> 3 </span>个段，合计<span class="hljs-number"> 30 </span>条（朴素“读满就排”会有<span class="hljs-number"> 5 </span>个段）<br><br>最佳归并树：6 个段，长度<span class="hljs-number"> 9 </span>7<span class="hljs-number"> 5 </span>4<span class="hljs-number"> 3 </span>2，2 路归并<br>  合并顺序：(2+3=5) (4+5=9) (5+7=12) (9+9=18) (12+18=30) <br>  总 I/O =<span class="hljs-number"> 74 </span>条（每次合并都把两段全读写一遍）<br>  对比按原顺序从左到右合并（9+7→16, +5→21, +4→25, +3→28, +2→30）：120 条，多 62%<br></code></pre></td></tr></table></figure>
+
+<p>The headline “5 runs squeezed into 3, I&#x2F;O from 120 down to 74” is actually <strong>half of one example and half of another</strong>: the 3 runs come from the 30-record example, while 74 and 120 come from the six-run example (9 7 5 4 3 2). Let me get each example’s arithmetic straight first, then look at the <code>&gt;=</code> and the dummy-run rule in replacement selection.</p>
+<h2 id="Replacement-selection-6-records-of-memory-11-record-runs"><a href="#Replacement-selection-6-records-of-memory-11-record-runs" class="headerlink" title="Replacement selection: 6 records of memory, 11-record runs"></a>Replacement selection: 6 records of memory, 11-record runs</h2><p><strong>Memory holds 6 records, yet the program writes 11-record sorted runs.</strong> Run length is no longer bounded by memory capacity — that is the trick.</p>
+<p>In one sentence: keep a min-heap in memory (the <code>heap[]</code> array in the code) and <strong>emit the root while pulling one new record from the input stream</strong>. If the newcomer is &gt;&#x3D; what was just emitted, it can still extend this run and goes back into the heap; otherwise it belongs to the next run and is parked aside (<code>fu[]</code>). When the heap empties, the run is closed and the parked records are pushed back to start the next one.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">v = pop(heap, &amp;hn);                 <span class="hljs-comment">/* take the smallest and emit it */</span><br><span class="hljs-type">int</span> nx = next_input();<br><span class="hljs-keyword">if</span> (nx &gt;= v) push(heap, &amp;hn, nx);   <span class="hljs-comment">/* can stay in this run */</span><br><span class="hljs-keyword">else</span> push(fu, &amp;fn, nx);             <span class="hljs-comment">/* keep for the next run */</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>That <code>nx &gt;= v</code> test is the crux.</strong> As long as the newcomer is not smaller than what was just emitted, the run’s non-decreasing order is intact and it can stay. This is also what lets a run outgrow memory: the heap always holds M rolling candidates, one leaves and one comes in, and as long as the newcomer fits, the run keeps writing. How long it grows on average is a question for simulation, below.</p>
+<p><img src="/images/c-ds/replacement-selection/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: variable-length initial runs from replacement selection plus a Huffman merge tree"></p>
+<h2 id="Flipping-to-invisible-on-the-sample-5x-on-all-equal-input"><a href="#Flipping-to-invisible-on-the-sample-5x-on-all-equal-input" class="headerlink" title="Flipping &gt;= to &gt;: invisible on the sample, 5x on all-equal input"></a>Flipping <code>&gt;=</code> to <code>&gt;</code>: invisible on the sample, 5x on all-equal input</h2><p>The original note says the equality in <code>nx &gt;= v</code> affects stability and run length, and that <code>&gt;</code> pushes equal elements into the next run, shortening it. I re-ran the same logic (min-heap + <code>fu</code> array) in Python with both operators:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th><code>&gt;=</code></th>
+<th><code>&gt;</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>The 30-record sample (all distinct)</td>
+<td>[11, 11, 8]</td>
+<td>[11, 11, 8]</td>
+</tr>
+<tr>
+<td>30 records all equal (5), M&#x3D;6</td>
+<td>[30], 1 run</td>
+<td>[6, 6, 6, 6, 6], 5 runs</td>
+</tr>
+<tr>
+<td>[3,1,2] repeated 4 times, M&#x3D;3</td>
+<td>[5, 6, 1], 3 runs</td>
+<td>[4, 3, 3, 2], 4 runs</td>
+</tr>
+</tbody></table>
+<p>The answer splits in two: <strong>the sample happens to contain no duplicate values, so <code>&gt;</code> and <code>&gt;=</code> produce identical output</strong> — looking only at this 30-record example you would never notice what the equality does. <strong>Once duplicates are present, <code>&gt;</code> shunts every equal element into the next run</strong>: on all-equal input <code>&gt;=</code> finishes in one 30-record run, while <code>&gt;</code> collapses to five runs of exactly M each, no better than “fill M, sort, dump”. The textbook’s <code>&gt;=</code> is right, and on duplicate-heavy keys (say sorting by a 0&#x2F;1 flag) the effect is large.</p>
+<p>Also, sizing <code>fu[M]</code> at M is <strong>exactly enough</strong>: every step pops one from the heap and pushes one into either the heap or fu, so <code>heap size + fu size</code> stays equal to M (it only decreases once the input is exhausted). fu can hold at most M records and never overflows.</p>
+<h2 id="What-the-average-run-length-really-is-four-sizes-2-000-simulations"><a href="#What-the-average-run-length-really-is-four-sizes-2-000-simulations" class="headerlink" title="What the average run length really is: four sizes, 2,000 simulations"></a>What the average run length really is: four sizes, 2,000 simulations</h2><p>The original note says “average run length reaches 2M — on random data, about half of new elements fit”. The first half is an asymptotic statement; the second is a loose explanation. I simulated the same algorithm on random permutations 2,000 times per configuration (20 trials for the N&#x3D;100000 row):</p>
+<table>
+<thead>
+<tr>
+<th>N</th>
+<th>M</th>
+<th>Average runs</th>
+<th>Naive runs <code>ceil(N/M)</code></th>
+<th>Average run length</th>
+<th>Run length &#x2F; M</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>30</td>
+<td>6</td>
+<td>3.33</td>
+<td>5</td>
+<td>9.0</td>
+<td>1.50</td>
+</tr>
+<tr>
+<td>200</td>
+<td>20</td>
+<td>5.99</td>
+<td>10</td>
+<td>33.4</td>
+<td>1.67</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>100</td>
+<td>6.00</td>
+<td>10</td>
+<td>166.7</td>
+<td>1.67</td>
+</tr>
+<tr>
+<td>100000</td>
+<td>1000</td>
+<td>51.00</td>
+<td>100</td>
+<td>1960.8</td>
+<td>1.96</td>
+</tr>
+</tbody></table>
+<p>Two things stand out:</p>
+<ul>
+<li><strong>At M&#x3D;6 the average run length is only 1.50M; it takes M&#x3D;1000 to reach 1.96M.</strong> The 11 &#x2F; 11 &#x2F; 8 runs of this 30-record sample (average 10 records &#x3D; 1.67M) are <strong>better than average</strong> — over 2,000 trials with N&#x3D;30, M&#x3D;6 the mean was 3.33 runs, and this sample used 3. Quoting the 11-record run as “2M on average” overestimates.</li>
+<li>“About half the new elements fit” is only intuition. At M&#x3D;1000 each run emits about 2,000 records; whether an element fits depends on its size relative to the current heap top (the last emitted value), and as the top climbs the probability changes too — it is not a constant 1&#x2F;2. <strong>The only trustworthy numbers here are the simulated ones.</strong></li>
+</ul>
+<h2 id="Best-merge-tree-74-against-120-is-about-merge-order-not-replacement-selection"><a href="#Best-merge-tree-74-against-120-is-about-merge-order-not-replacement-selection" class="headerlink" title="Best merge tree: 74 against 120 is about merge order, not replacement selection"></a>Best merge tree: 74 against 120 is about merge order, not replacement selection</h2><p>When run lengths differ (9 7 5 4 3 2), the merge order changes total I&#x2F;O. The textbook uses a Huffman tree: <strong>always merge the two shortest runs</strong>.</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs dns">合并顺序：<span class="hljs-punctuation">(</span><span class="hljs-number">2</span>+<span class="hljs-number">3</span>=<span class="hljs-number">5</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">(</span><span class="hljs-number">4</span>+<span class="hljs-number">5</span>=<span class="hljs-number">9</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">(</span><span class="hljs-number">5</span>+<span class="hljs-number">7</span>=<span class="hljs-number">12</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">(</span><span class="hljs-number">9</span>+<span class="hljs-number">9</span>=<span class="hljs-number">18</span><span class="hljs-punctuation">)</span> <span class="hljs-punctuation">(</span><span class="hljs-number">12</span>+<span class="hljs-number">18</span>=<span class="hljs-number">30</span><span class="hljs-punctuation">)</span><br>总 I/O = <span class="hljs-number">5</span> + <span class="hljs-number">9</span> + <span class="hljs-number">12</span> + <span class="hljs-number">18</span> + <span class="hljs-number">30</span> = <span class="hljs-number">74</span><br></code></pre></td></tr></table></figure>
+
+<p>Merging left to right in the original order (9+7→16, 16+5→21, 21+4→25, 25+3→28, 28+2→30) costs <code>16 + 21 + 25 + 28 + 30 = 120</code>. <strong>74 vs 120: 38% less, or 120 is 62% more than 74.</strong></p>
+<p>I enumerated every binary merge tree over those six weights: <strong>the minimum is 74, the maximum is 120, and there are 47 distinct totals.</strong> So 120 is not some arbitrary order — it is the worst possible (merge the two largest each time), while 74 is the optimal Huffman tree. In that light, 74 and 120 compare <strong>two merge orders of the same six runs</strong>.</p>
+<p>But the headline spliced two examples together. Now the real before&#x2F;after of replacement selection <strong>within the same 30-record example</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Scheme</th>
+<th>Runs</th>
+<th>2-way best merge (Huffman)</th>
+<th>2-way left-to-right merge</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Naive “fill and sort”</td>
+<td>5 runs × 6 records</td>
+<td>72</td>
+<td>84</td>
+</tr>
+<tr>
+<td>Replacement selection</td>
+<td>3 runs [11, 11, 8]</td>
+<td>49</td>
+<td>52</td>
+</tr>
+</tbody></table>
+<ul>
+<li>Naive 5 runs (6,6,6,6,6): Huffman <code>6+6=12, 6+6=12, 6+12=18, 12+18=30</code>, total <code>12+12+18+30 = 72</code> (enumerated min 72, max 84)</li>
+<li>Replacement selection 3 runs (11,11,8): Huffman <code>8+11=19, 11+19=30</code>, total <code>19+30 = 49</code> (enumerated min 49, max 52)</li>
+</ul>
+<p><strong>Within the same example, replacement selection cuts I&#x2F;O from 72 to 49, a 32% saving</strong>; if both sides use the naive left-to-right merge, it is 84 → 52, a 38% saving. That is how “from X down to Y” should have been written.</p>
+<p><img src="/images/c-ds/replacement-selection/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: initial run length distribution and merge-tree weighted path length"></p>
+<h2 id="The-dummy-run-claim-needs-rewriting-2-way-merging-never-needs-dummy-runs"><a href="#The-dummy-run-claim-needs-rewriting-2-way-merging-never-needs-dummy-runs" class="headerlink" title="The dummy-run claim needs rewriting: 2-way merging never needs dummy runs"></a>The dummy-run claim needs rewriting: 2-way merging never needs dummy runs</h2><p>Takeaway #3 of the original note says:</p>
+<blockquote>
+<p>For example, with 2-way merging 6 runs just pair up into 3 pairs; with 5 runs, you have to add a zero-length dummy run.</p>
+</blockquote>
+<p>That is wrong. <strong>The dummy-run rule is <code>(m - 1) mod (k - 1) = 0</code> for a full k-ary tree; with k &#x3D; 2 the divisor is 1, every m is 0 mod 1, so 2-way merging never needs a dummy.</strong> Six runs don’t work because they “happen to pair into 3 pairs” — five runs merge just as well: the 5 × 6 table above built a Huffman tree without any dummy and cost 72. The program’s six-run example adds no dummy either.</p>
+<p>Dummy runs only appear for k &gt;&#x3D; 3:</p>
+<ul>
+<li>k &#x3D; 3, four runs [9,7,5,4]: <code>(4-1) mod 2 = 1 ≠ 0</code> → one zero-length dummy; cost 34 (<code>0+4+5=9</code>, <code>7+9+9=25</code>, total 34)</li>
+<li>k &#x3D; 3, five runs: <code>(5-1) mod 2 = 0</code> → none needed</li>
+<li>k &#x3D; 3, six runs: <code>(6-1) mod 2 = 1</code> → one dummy needed</li>
+</ul>
+<p>So the “where this departs” line in the original note (“my six-run example happens to be a multiple of 2, so it never triggered a dummy”) stems from the same confusion: <strong>with 2-way, a dummy is never triggered at all.</strong></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. The heap in replacement selection is mandatory; you cannot just sort an array.</strong> New elements have to be inserted <strong>dynamically</strong> while order is maintained, and a static sort cannot do that incrementally. That is the essential difference from “fill M, sort, dump”.</p>
+<p><strong>2. The equality in <code>nx &gt;= v</code> is not decoration.</strong> The sample has no duplicates so you cannot see the difference; on all-equal input <code>&gt;=</code> produces one 30-record run while <code>&gt;</code> falls back to five runs of length M. The textbook uses <code>&gt;=</code>; keep it, especially with duplicate-heavy keys.</p>
+<p><strong>3. The best merge tree is a Huffman tree, but keep the two comparisons apart.</strong> Same runs, different merge order (74 vs 120; 47 distinct costs, min 74, max 120); same example, before and after replacement selection (72 vs 49). Those two sentences must not be mashed into one.</p>
+<p><strong>4. Dummy runs belong to k &gt;&#x3D; 3 only.</strong> The criterion is <code>(m-1) mod (k-1) = 0</code>, and k&#x3D;2 always satisfies it. A dummy has weight 0: it changes the tree shape, not the cost.</p>
+<p><strong>5. Average run length 2M is asymptotic.</strong> Measured 1.50M at M&#x3D;6, 1.67M at M&#x3D;20 and M&#x3D;100, 1.96M at M&#x3D;1000; “about half the new elements fit” is not a reliable explanation. Don’t estimate run counts with 2M when M is small.</p>
+<p><strong>6. In real systems replacement selection is a bonus, not the main event.</strong> The bottleneck is I&#x2F;O: every emitted record costs one read, and seek time dominates. Modern external sorting leans toward larger initial runs plus higher k, rather than squeezing run length.</p>
+<p><strong>7. Together the two algorithms give the full external-sorting pipeline</strong>: replacement selection produces long, few initial runs; k-way merging cuts the number of passes; the best merge tree adjusts the merge order when run lengths differ. All three target one quantity: total records read and written.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s replacement selection picks the minimum with a loser tree; I use a min-heap (equivalent, and a heap is easier to get right).</li>
+<li>The textbook’s <code>fu[]</code> is the “pending area outside the output buffer”; I use a plain array of capacity M (the invariant <code>heap + fu = M</code> guarantees no overflow).</li>
+<li>The textbook’s best merge tree handles dummy runs; I added k&#x3D;3 examples (four runs need one dummy, cost 34; five runs need none) and corrected the original note’s “2-way with 5 runs needs a dummy, 6 runs pair up into 3 pairs” — 2-way never needs one.</li>
+<li>The original note’s headline splices “5 runs into 3” from the 30-record example with “120 down to 74” from the six-run example; within one example the real saving from replacement selection is 72 → 49 (32%), and 74 vs 120 is purely merge order.</li>
+<li>The original note never tested <code>&gt;</code> against <code>&gt;=</code>; I did: identical on the duplicate-free sample; on all-equal input <code>&gt;=</code> gives one 30-record run and <code>&gt;</code> gives five runs of 6; on [3,1,2] repeated four times with M&#x3D;3, <code>&gt;=</code> gives 3 runs and <code>&gt;</code> gives 4.</li>
+<li>The original note says “average run length reaches 2M”; I ran 2,000 randomized trials giving measured averages for M&#x3D;6&#x2F;20&#x2F;100&#x2F;1000 (1.50M to 1.96M), and noted that the sample’s 11-record runs are above average.</li>
+<li>The original note only summed record counts for merge-tree cost; I enumerated all 47 merge trees over the six runs and confirmed the cost range [74, 120].</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/external-sorting/" class="print-no-link">#external sorting</a>
+      
+        <a href="/tags/replacement-selection/" class="print-no-link">#replacement selection</a>
+      
+        <a href="/tags/Huffman/" class="print-no-link">#Huffman</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples</div>
+      <div>https://sbti.love/replacement-selection/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 22, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/external-sorting/" title="11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/internal-sorting-comparison/" title="10.7 Seven internal sorts measured on the same 20,000 random integers: comparison and move counts are deterministic, milliseconds are not">
+                        <span class="hidden-mobile">10.7 Seven internal sorts measured on the same 20,000 random integers: comparison and move counts are deterministic, milliseconds are not</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/replacement-selection/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/replacement-selection/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

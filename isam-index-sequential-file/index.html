@@ -1,0 +1,1130 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="ISAM (Indexed Sequential Access Method) is the grandfather of database indexing. The idea is plain: records sit in key order inside blocks, each block keeps the max key it holds, a lookup compares aga">
+<meta property="og:type" content="article">
+<meta property="og:title" content="12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the &#96;mid &#x3D; hi&#96; fallback breaks 6 of 9 keys">
+<meta property="og:url" content="https://sbti.love/isam-index-sequential-file/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="ISAM (Indexed Sequential Access Method) is the grandfather of database indexing. The idea is plain: records sit in key order inside blocks, each block keeps the max key it holds, a lookup compares aga">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/isam-index-sequential-file/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/isam-index-sequential-file/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-23T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.200Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="ISAM">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="files">
+<meta property="article:tag" content="indexing">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/isam-index-sequential-file/01-terminal-code.png">
+  
+  
+  
+  <title>12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/isam-index-sequential-file/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/isam-index-sequential-file/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/isam-index-sequential-file/"><link rel="canonical" href="https://sbti.love/isam-index-sequential-file/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 06:40" pubdate>
+          December 23, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          65 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>ISAM (Indexed Sequential Access Method) is the grandfather of database indexing. The idea is plain: <strong>records sit in key order inside blocks, each block keeps the max key it holds, a lookup compares against those maxima to pick a block, scans inside the block, and falls through to the overflow area if the block does not have it.</strong></p>
+<p>The program puts 9 records into 3 blocks of 3. Full output:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><code class="hljs dns">建好的 ISAM（每块 <span class="hljs-number">3</span> 条，<span class="hljs-number">3</span> 个块）：<br>  数据块:<br>    块<span class="hljs-number">0</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">105</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">101</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> <span class="hljs-number">103</span><span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> <span class="hljs-number">105</span><span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">1</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">111</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">107</span><span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> <span class="hljs-number">109</span><span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span> <span class="hljs-number">111</span><span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">2</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">117</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">113</span><span class="hljs-punctuation">(</span>G<span class="hljs-punctuation">)</span> <span class="hljs-number">115</span><span class="hljs-punctuation">(</span>H<span class="hljs-punctuation">)</span> <span class="hljs-number">117</span><span class="hljs-punctuation">(</span>I<span class="hljs-punctuation">)</span><br>  溢出区: 空<br><br>查找：<br>  查 <span class="hljs-number">103</span>：访问 <span class="hljs-number">4</span> 个记录位，命中 B<br>  查 <span class="hljs-number">101</span>：访问 <span class="hljs-number">3</span> 个记录位，命中 <span class="hljs-keyword">A</span><br>  查 <span class="hljs-number">115</span>：访问 <span class="hljs-number">4</span> 个记录位，命中 H<br>  查 <span class="hljs-number">112</span>：访问 <span class="hljs-number">5</span> 个记录位，没有<br>  查 <span class="hljs-number">900</span>：访问 <span class="hljs-number">5</span> 个记录位，没有<br><br>再插三条（块全满，只能进溢出区）：<br>  插入 <span class="hljs-number">104</span><span class="hljs-punctuation">(</span>X<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">0</span> 已满，进溢出区第 <span class="hljs-number">0</span> 条<br>  插入 <span class="hljs-number">108</span><span class="hljs-punctuation">(</span>Y<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">1</span> 已满，进溢出区第 <span class="hljs-number">1</span> 条<br>  插入 <span class="hljs-number">120</span><span class="hljs-punctuation">(</span>Z<span class="hljs-punctuation">)</span> → 块 <span class="hljs-number">2</span> 已满，进溢出区第 <span class="hljs-number">2</span> 条<br>  数据块:<br>    块<span class="hljs-number">0</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">105</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">101</span><span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> <span class="hljs-number">103</span><span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> <span class="hljs-number">105</span><span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">1</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">111</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">107</span><span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> <span class="hljs-number">109</span><span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span> <span class="hljs-number">111</span><span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span><br>    块<span class="hljs-number">2</span><span class="hljs-punctuation">(</span>max=<span class="hljs-number">117</span><span class="hljs-punctuation">)</span>: <span class="hljs-number">113</span><span class="hljs-punctuation">(</span>G<span class="hljs-punctuation">)</span> <span class="hljs-number">115</span><span class="hljs-punctuation">(</span>H<span class="hljs-punctuation">)</span> <span class="hljs-number">117</span><span class="hljs-punctuation">(</span>I<span class="hljs-punctuation">)</span><br>  溢出区: <span class="hljs-number">104</span><span class="hljs-punctuation">(</span>X<span class="hljs-punctuation">)</span> <span class="hljs-number">108</span><span class="hljs-punctuation">(</span>Y<span class="hljs-punctuation">)</span> <span class="hljs-number">120</span><span class="hljs-punctuation">(</span>Z<span class="hljs-punctuation">)</span><br><br>查刚插进溢出区的 <span class="hljs-number">108</span>：<br>  查 <span class="hljs-number">108</span>：访问 <span class="hljs-number">7</span> 个记录位，命中 Y（先扫完块 <span class="hljs-number">1</span> 的 <span class="hljs-number">3</span> 条，再扫溢出区）<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/isam-index-sequential-file/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: binary search over the index set, linear scan inside the block, then the overflow area"></p>
+<h2 id="The-index-set-one-maximum-per-block"><a href="#The-index-set-one-maximum-per-block" class="headerlink" title="The index set: one maximum per block"></a>The index set: one maximum per block</h2><p><code>blkmax[0..2] = 105 / 111 / 117</code> is the index set — one max key per block, so 9 records shrink to 3 ints. The real work is done by binary search over those maxima:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (lo &lt;= hi) &#123;                            <span class="hljs-comment">/* binary search, index set only, no data touched */</span><br>    mid = (lo + hi) / <span class="hljs-number">2</span>; (*blocks)++;<br>    <span class="hljs-keyword">if</span> (blkmax[mid] == key) <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">if</span> (blkmax[mid] &gt; key) hi = mid - <span class="hljs-number">1</span>; <span class="hljs-keyword">else</span> lo = mid + <span class="hljs-number">1</span>;<br>&#125;<br><span class="hljs-keyword">if</span> (lo &gt; hi) mid = (lo &gt;= NBLK) ? NBLK - <span class="hljs-number">1</span> : lo;   <span class="hljs-comment">/* first block with max &gt;= key */</span><br></code></pre></td></tr></table></figure>
+
+<p>At most 2 probes over 3 maxima. On exit <code>lo</code> is “the first block whose <code>blkmax &gt;= key</code>”; when <code>lo &gt;= NBLK</code> (key 900 walks <code>lo</code> to 3) it is clamped to the last block — without the clamp <code>data[3]</code> is read out of bounds.</p>
+<h2 id="Lookup-binary-search-the-index-scan-the-block-scan-the-overflow-area"><a href="#Lookup-binary-search-the-index-scan-the-block-scan-the-overflow-area" class="headerlink" title="Lookup: binary search the index, scan the block, scan the overflow area"></a>Lookup: binary search the index, scan the block, scan the overflow area</h2><p>The original program prints 5 queries. I ran all 9 existing keys and recorded visits per key:</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>117</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>visits (empty overflow)</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td><strong>3.89</strong></td>
+</tr>
+</tbody></table>
+<p><strong>The “4 record positions” include the two binary probes</strong> — the counter counts index-set comparisons as well. For 103: 2 binary probes (111 &gt; 103 at <code>mid=1</code>, then 105 &gt; 103 at <code>mid=0</code>), block 0, then 101 and 103 inside it: 4 in total. For 105 it is 5: binary compares 111 then hits 105 (2 probes), the block scan compares 101, 103, 105 (3 more) — <strong>the probe that hits an index key and the last record of the block scan are the same value, so one comparison is counted twice.</strong></p>
+<p>The note’s headline says “a lookup touches 4<del>7 record positions”. Measured, the baseline with an empty overflow area is **3</del>5 visits across the 9 keys, averaging 3.89**; misses (112, 900) take 5. Seven is what you pay after records spill into overflow, not the baseline.</p>
+<h2 id="The-mid-hi-trap-not-one-key-wrong-six"><a href="#The-mid-hi-trap-not-one-key-wrong-six" class="headerlink" title="The mid = hi trap: not one key wrong, six"></a>The <code>mid = hi</code> trap: not one key wrong, six</h2><p>The note says that writing the fallback as <code>mid = hi</code> makes “115 land in the wrong block”. I ran both fallbacks over all 9 keys, and it is worse than that:</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>117</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>mid = lo</code> (original)</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+<td>hit</td>
+</tr>
+<tr>
+<td><code>mid = hi</code> (broken)</td>
+<td><code>mid=-1</code> out of bounds</td>
+<td><code>mid=-1</code> out of bounds</td>
+<td>hit</td>
+<td>silent miss</td>
+<td>silent miss</td>
+<td>hit</td>
+<td>silent miss</td>
+<td>silent miss</td>
+<td>hit</td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>Only the 3 block maxima (105, 111, 117) are still found</strong>, because the binary search hits them directly on the index set.</li>
+<li><strong>107, 109, 113, 115 silently return “not found”</strong>: for 115, the second probe compares <code>blkmax[2] = 117 &gt; 115</code> and pulls <code>hi</code> down to 1, so the fallback lands on block 1 (107–111), scans it and gives up.</li>
+<li><strong>101 and 103 are worse</strong>: the binary search drives <code>hi</code> to -1, <code>mid = hi = -1</code>, and the code reads <code>data[-1][...]</code> — an out-of-bounds access, undefined behavior in C that may read another variable or crash outright.</li>
+</ul>
+<p>So <code>mid = lo</code> is not arbitrary: the index stores block <strong>maxima</strong>, and on a miss the answer has to be the first block whose max ≥ key, which is the definition of <code>lo</code>. The sparse index in 12-01 stores each block’s <strong>first</strong> key and therefore needs <code>hi</code> instead — read the two articles side by side and the rule becomes obvious.</p>
+<h2 id="Insertion-full-blocks-spill-into-the-overflow-area-and-later-lookups-pay-for-it"><a href="#Insertion-full-blocks-spill-into-the-overflow-area-and-later-lookups-pay-for-it" class="headerlink" title="Insertion: full blocks spill into the overflow area, and later lookups pay for it"></a>Insertion: full blocks spill into the overflow area, and later lookups pay for it</h2><p>The three inserts each hit a full block and go to overflow: <code>104(X) → slot 0</code>, <code>108(Y) → slot 1</code>, <code>120(Z) → slot 2</code>. <strong>The data blocks do not change at all (still 101–117); overflow is an unsorted array in insertion order.</strong> Looking up 108 takes 7: 2 binary probes (<code>mid=1</code>, 111 &gt; 108 pulls <code>hi</code> to 0; then <code>mid=0</code>, 105 &lt; 108 pushes <code>lo</code> to 1), block 1 scans 107, 109, 111 (3), overflow scans 104, 108 (2) — 2+3+2 &#x3D; 7.</p>
+<p>The original program inserts only 3 records. I filled the overflow area to capacity (<code>NOVF = 6</code>) and watched visits for a set of representative queries:</p>
+<table>
+<thead>
+<tr>
+<th>overflow size</th>
+<th>101 (block hit)</th>
+<th>103 (block hit)</th>
+<th>115 (block hit)</th>
+<th>110 (miss)</th>
+<th>104 (overflow hit)</th>
+<th>108 (overflow hit)</th>
+<th>120 (overflow hit)</th>
+<th>900 (miss)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>1 (+104)</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>2 (+108)</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>7</td>
+<td>6</td>
+<td>7</td>
+<td>7</td>
+<td>7</td>
+</tr>
+<tr>
+<td>3 (+120)</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>8</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>8</td>
+</tr>
+<tr>
+<td>6 (full)</td>
+<td>3</td>
+<td>4</td>
+<td>4</td>
+<td>11</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+<td>11</td>
+</tr>
+</tbody></table>
+<p>A few readings:</p>
+<ul>
+<li><strong>Hits inside a block are untouched by overflow</strong>: 101 stays at 3, 103 at 4, 115 at 4 — they return before the overflow loop is ever reached.</li>
+<li><strong>Every lookup that misses inside its block pays one extra visit per overflow record</strong>: 110 climbs from 5 to 8 at three records, and to 11 when the area is full — 2 binary probes + 3 block records + 6 overflow records. 900 does the same 5 → 11.</li>
+<li><strong>An overflow hit costs its position in the array</strong>: 104 is first (2+3+1 &#x3D; 6), 108 second (7), 120 third (8), and 116 near the sixth slot costs 11. The overflow area is a flat array, neither blocked nor sorted, so it is scanned from the front.</li>
+<li>Once the area is full the seventh insert fails outright: inserting 121 returns 0 from <code>insert()</code>, and the program prints “溢出区满了，失败”.</li>
+</ul>
+<p>The original note’s takeaway says “ISAM is 4<del>7”. Measured: 3</del>5 for hits on an empty overflow, 6<del>8 for overflow hits and 5</del>8 for misses after three inserts, and 11 for a miss with the overflow area full. <strong>“4~7” covers only the short window around three inserts; unbounded overflow growth is the real weakness of ISAM.</strong></p>
+<h2 id="Why-the-B-tree-won"><a href="#Why-the-B-tree-won" class="headerlink" title="Why the B+ tree won"></a>Why the B+ tree won</h2><p>The overflow area is ISAM’s Achilles’ heel: perfect for static data, and the moment inserts become frequent the overflow chain grows until a lookup degenerates into “scan the block, then scan the whole overflow area”. A B+ tree replaces overflow with splitting: a full block splits in half, the new block’s max key goes into the parent, and the index grows upward. Inserts get slower and parents must be maintained, but lookup stays bounded by the tree height in I&#x2F;Os.</p>
+<p>The index set also has to stay consistent with the data blocks: when a block still has room, <code>insert()</code> does <code>if (key &gt; blkmax[mid]) blkmax[mid] = key;</code>. In this demo every block starts full, so that branch never executes — <strong>and if a block had room and <code>blkmax</code> was not updated, the next binary search by max would pick the wrong block.</strong> Redundant metadata that must be kept in sync is everywhere in databases, caches and search engines.</p>
+<p><img src="/images/c-ds/isam-index-sequential-file/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: looking up 108 touches 7 record positions"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. ISAM’s index is sparse, and that is where the space saving comes from.</strong> Each block costs one <code>max</code> in the index, not one entry per record. The price is a linear scan inside the block after it is located — space saved on the index is paid back in block-scan time.</p>
+<p><strong>2. Scanning inside a block is not waste, because a block is usually one disk read.</strong> Three records arrive in one read; scanning 3 instead of 1 costs a few in-memory comparisons. Only when blocks get large (say 100 records) do you need a binary search inside the block — a block-level index.</p>
+<p><strong>3. The overflow area is ISAM’s fatal flaw and the reason B+ trees exist.</strong> Measured, filling overflow from 0 to 6 pushes a miss from 5 visits to 11, and every insert makes all later block-miss lookups more expensive. A B+ tree swaps overflow for splitting and pins the worst case at <code>O(log n)</code>.</p>
+<p><strong>4. Keep the index set in sync with the data blocks — the easiest thing to forget.</strong> When an insert raises a block’s max, <code>blkmax</code> must be updated or the binary search lands on the wrong block.</p>
+<p><strong>5. Decide where a failed binary search lands.</strong> A plain binary search answers “present or not”; ISAM has to answer “which block should it be in”. The first returns -1, the second must return a legal block number (the first block whose <code>max &gt;= key</code>); a file indexed by block-first keys needs <code>hi</code> instead. Settle that before writing any index code.</p>
+<p><strong>6. Record-position visits are the core metric of a file organization.</strong> Here one visit is a block read or a comparison: ISAM hits take 3~5, misses start at 5 and climb toward 11 as overflow fills; a B+ tree costs the tree height (3–4), hashing costs 1–2. That is why databases default to B+ trees over ISAM — height is easier to bound than an overflow chain.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook draws “master file + index table + overflow area” as a diagram; I turned it into a runnable 3 blocks × 3 records structure.</li>
+<li>The textbook gives no visit counts; I counted all 9 existing keys (3~5 visits, mean 3.89) and filled the overflow area from 0 to 6 to measure miss growth (5 → 11).</li>
+<li>The note’s “a lookup touches 4<del>7 record positions” only covers the window around three inserts; measured, hits on an empty overflow take 3</del>5 and misses with a full overflow take 11.</li>
+<li>The note mentions only that <code>mid = hi</code> makes “115 land in the wrong block”; measured, 6 of 9 keys go wrong: 4 silent misses (107, 109, 113, 115) and 2 landing on <code>mid = -1</code> and reading <code>data[-1]</code> out of bounds.</li>
+<li>Added the “seventh insert fails once overflow is full” behavior and the note that inserting into a block with room must update <code>blkmax</code>.</li>
+<li>The textbook introduces ISAM alongside VSAM; I implement ISAM only and keep the B+ tree comparison in the takeaways.</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/files/" class="print-no-link">#files</a>
+      
+        <a href="/tags/ISAM/" class="print-no-link">#ISAM</a>
+      
+        <a href="/tags/indexing/" class="print-no-link">#indexing</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys</div>
+      <div>https://sbti.love/isam-index-sequential-file/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 23, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/files/" title="12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/multi-table-and-hash-files/" title="12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does">
+                        <span class="hidden-mobile">12.5 Multi-list and hash files: 4 head pointers chain 9 records, a 12-key 10-slot hash spills 2 keys; load 1.0 averages 1.7 comparisons and load 4.0 averages 4.9 — and the note&#39;s “global overflow chain” isn&#39;t what the code does</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/isam-index-sequential-file/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/isam-index-sequential-file/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

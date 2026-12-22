@@ -1,0 +1,995 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 10.1 is the definitions lesson at the head of the chapter and is easy to skip. But it plants one sentence that shapes every later trade-off:  If records with equal keys keep their relative ord">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10.1 Sorting overview: turning &#39;stability&#39; into visible output — how selection sort turns 5a 5c 5e into 5c 5a 5e">
+<meta property="og:url" content="https://sbti.love/sorting-overview/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 10.1 is the definitions lesson at the head of the chapter and is easy to skip. But it plants one sentence that shapes every later trade-off:  If records with equal keys keep their relative ord">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/sorting-overview/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/sorting-overview/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-20T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.201Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="sorting">
+<meta property="article:tag" content="stability">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/sorting-overview/01-terminal-code.png">
+  
+  
+  
+  <title>10.1 Sorting overview: turning &#39;stability&#39; into visible output — how selection sort turns 5a 5c 5e into 5c 5a 5e - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/sorting-overview/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/sorting-overview/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/sorting-overview/"><link rel="canonical" href="https://sbti.love/sorting-overview/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="10.1 Sorting overview: turning &#39;stability&#39; into visible output — how selection sort turns 5a 5c 5e into 5c 5a 5e"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-20 06:40" pubdate>
+          December 20, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.6k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          64 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">10.1 Sorting overview: turning &#39;stability&#39; into visible output — how selection sort turns 5a 5c 5e into 5c 5a 5e</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 10.1 is the definitions lesson at the head of the chapter and is easy to skip. But it plants one sentence that shapes every later trade-off:</p>
+<blockquote>
+<p>If records with equal keys keep their relative order before and after sorting, the method is <strong>stable</strong>.</p>
+</blockquote>
+<p>I turned that sentence into something you can look at, using 8 records. The three records with key 5 carry tags <code>a</code>, <code>c</code>, <code>e</code>, and the three records with key 3 carry <code>b</code>, <code>f</code>, <code>h</code>. After sorting, the tags show whether the relative order survived:</p>
+<figure class="highlight crmsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs crmsh">原始记录（key 相同的看 <span class="hljs-keyword">tag</span> <span class="hljs-title">的先后）：</span><br><span class="hljs-title">  原始         5a</span> <span class="hljs-number">3</span>b <span class="hljs-number">5</span>c <span class="hljs-number">2</span>d <span class="hljs-number">5</span>e <span class="hljs-number">3</span>f <span class="hljs-number">1</span>g <span class="hljs-number">3h</span><br><br><span class="hljs-number">1</span>) 直接插入（稳定）：<br>  排完         <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>b <span class="hljs-number">3</span>f <span class="hljs-number">3h</span> <span class="hljs-number">5</span>a <span class="hljs-number">5</span>c <span class="hljs-number">5</span>e<br>     比较 <span class="hljs-number">20</span> 次，移动 <span class="hljs-number">23</span> 次；三个 <span class="hljs-number">5</span> 的 <span class="hljs-keyword">tag</span> <span class="hljs-title">仍是 a</span>,c,e<br><br><span class="hljs-number">2</span>) 简单选择（不稳定）：<br>  排完         <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>b <span class="hljs-number">3</span>f <span class="hljs-number">3h</span> <span class="hljs-number">5</span>c <span class="hljs-number">5</span>a <span class="hljs-number">5</span>e<br>     比较 <span class="hljs-number">28</span> 次，移动 <span class="hljs-number">15</span> 次；注意 <span class="hljs-keyword">tag</span> <span class="hljs-title">顺序变了</span><br><span class="hljs-title"></span><br><span class="hljs-title">3</span>) 计数排序（不比较关键字）：<br>  排完         <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>b <span class="hljs-number">3</span>f <span class="hljs-number">3h</span> <span class="hljs-number">5</span>a <span class="hljs-number">5</span>c <span class="hljs-number">5</span>e<br>     比较 <span class="hljs-number">0</span> 次，移动 <span class="hljs-number">8</span> 次；<span class="hljs-keyword">tag</span> <span class="hljs-title">仍是 a</span>,c,e<br></code></pre></td></tr></table></figure>
+
+<p><strong>Look at line 2: <code>5a 5c 5e</code> came out as <code>5c 5a 5e</code>.</strong> The output looks correct — the keys are sorted into <code>1 2 3 3 3 5 5 5</code> — but the equal keys were shuffled among themselves. If your test only asserts the key sequence, this bug never surfaces.</p>
+<p><img src="/images/c-ds/sorting-overview/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: tagged records plus insertion, selection, and counting sort"></p>
+<h2 id="Why-selection-sort-is-unstable-all-5-swaps-one-by-one"><a href="#Why-selection-sort-is-unstable-all-5-swaps-one-by-one" class="headerlink" title="Why selection sort is unstable: all 5 swaps, one by one"></a>Why selection sort is unstable: all 5 swaps, one by one</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n - <span class="hljs-number">1</span>; i++) &#123;<br>    k = i;<br>    <span class="hljs-keyword">for</span> (j = i + <span class="hljs-number">1</span>; j &lt; n; j++) <span class="hljs-keyword">if</span> (a[j].key &lt; a[k].key) k = j;<br>    <span class="hljs-keyword">if</span> (k != i) &#123; t = a[i]; a[i] = a[k]; a[k] = t; g_mov += <span class="hljs-number">3</span>; &#125;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Each round finds the minimum of the remaining suffix and <strong>swaps it straight into the current slot</strong>. In a scratch copy I printed the 5 swaps:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs dns">swap pos0<span class="hljs-punctuation">(</span><span class="hljs-number">5</span><span class="hljs-keyword">a</span><span class="hljs-punctuation">)</span> &lt;-&gt; pos6<span class="hljs-punctuation">(</span><span class="hljs-number">1</span>g<span class="hljs-punctuation">)</span><br>swap pos1<span class="hljs-punctuation">(</span><span class="hljs-number">3</span>b<span class="hljs-punctuation">)</span> &lt;-&gt; pos3<span class="hljs-punctuation">(</span><span class="hljs-number">2d</span><span class="hljs-punctuation">)</span><br>swap pos2<span class="hljs-punctuation">(</span><span class="hljs-number">5</span>c<span class="hljs-punctuation">)</span> &lt;-&gt; pos3<span class="hljs-punctuation">(</span><span class="hljs-number">3</span>b<span class="hljs-punctuation">)</span><br>swap pos3<span class="hljs-punctuation">(</span><span class="hljs-number">5</span>c<span class="hljs-punctuation">)</span> &lt;-&gt; pos5<span class="hljs-punctuation">(</span><span class="hljs-number">3</span>f<span class="hljs-punctuation">)</span><br>swap pos4<span class="hljs-punctuation">(</span><span class="hljs-number">5</span>e<span class="hljs-punctuation">)</span> &lt;-&gt; pos7<span class="hljs-punctuation">(</span><span class="hljs-number">3h</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>The very first swap is the culprit: <code>5a</code> is at position 0 and the minimum <code>1g</code> is at position 6. Swapping them throws <code>5a</code> to position 6, <strong>leaping over <code>5c</code> at position 2 and <code>5e</code> at position 4 in one move</strong>. <code>5c</code> is then shuffled forward by swaps three and four, ending at position 5 — ahead of <code>5a</code>. The 5-block finishes as <code>5c 5a 5e</code>.</p>
+<p><strong>A single long-distance swap is enough to break stability.</strong> A swap is not order-preserving: when A is sent to the back, every equal element it jumps over is left behind it. The comparison count is fixed at <code>n(n-1)/2 = 8 × 7 / 2 = 28</code>, independent of the input; the 15 moves are 5 swaps × 3 assignments, with each swap counted as three moves.</p>
+<h2 id="Why-insertion-sort-is-stable-one-character"><a href="#Why-insertion-sort-is-stable-one-character" class="headerlink" title="Why insertion sort is stable: one &gt; character"></a>Why insertion sort is stable: one <code>&gt;</code> character</h2><p>Insertion sort shifts only while <code>a[j].key &gt; t.key</code> and stops on equality:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (j = i - <span class="hljs-number">1</span>; j &gt;= <span class="hljs-number">0</span> &amp;&amp; (g_cmp++, a[j].key &gt; t.key); j--) &#123; a[j + <span class="hljs-number">1</span>] = a[j]; g_mov++; &#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>&gt;</code> rather than <code>&gt;=</code> is the entire source of stability. Change <code>&gt;</code> to <code>&gt;=</code> in the scratch copy and the same 8 records come out differently:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">insert</span> &gt;   : <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>b <span class="hljs-number">3</span>f <span class="hljs-number">3</span>h <span class="hljs-number">5</span>a <span class="hljs-number">5</span>c <span class="hljs-number">5</span>e  (比较 <span class="hljs-number">20</span>, 移动 <span class="hljs-number">23</span>)<br><span class="hljs-attribute">insert</span> &gt;=  : <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>h <span class="hljs-number">3</span>f <span class="hljs-number">3</span>b <span class="hljs-number">5</span>e <span class="hljs-number">5</span>c <span class="hljs-number">5</span>a  (比较 <span class="hljs-number">26</span>, 移动 <span class="hljs-number">29</span>)<br></code></pre></td></tr></table></figure>
+
+<p>Not only did <code>5a 5c 5e</code> reverse into <code>5e 5c 5a</code>, <code>3b 3f 3h</code> did too: when equal elements are already shifted, a later equal element is inserted in front of earlier ones. Comparisons also rise from 20 to 26 and moves from 23 to 29 — <strong>stability is not free here</strong>; it is exactly the rule “stop at equal”, which happens to be the cheaper one.</p>
+<h2 id="Counting-sort-0-comparisons-8-moves-and-the-reverse-placement-trick"><a href="#Counting-sort-0-comparisons-8-moves-and-the-reverse-placement-trick" class="headerlink" title="Counting sort: 0 comparisons, 8 moves, and the reverse-placement trick"></a>Counting sort: 0 comparisons, 8 moves, and the reverse-placement trick</h2><p>Counting sort ignores the relative sizes of keys and simply counts how many records come before each one:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n; i++) cnt[a[i].key]++;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">1</span>; i &lt; <span class="hljs-number">10</span>; i++) cnt[i] += cnt[i - <span class="hljs-number">1</span>];          <span class="hljs-comment">/* prefix sums → end positions */</span><br><span class="hljs-keyword">for</span> (i = n - <span class="hljs-number">1</span>; i &gt;= <span class="hljs-number">0</span>; i--) &#123; out[--cnt[a[i].key]] = a[i]; g_mov++; &#125;  <span class="hljs-comment">/* fill backwards to stay stable */</span><br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n; i++) a[i] = out[i];<br></code></pre></td></tr></table></figure>
+
+<p><strong>Filling backwards (<code>i = n - 1</code> down to 0) is what makes it stable.</strong> The last duplicate takes the last slot in its bucket; the earlier duplicates then fill the remaining slots in front of it, preserving the original order. I flipped the loop to run forwards (<code>i = 0..n-1</code>):</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">count</span> rev  : <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>b <span class="hljs-number">3</span>f <span class="hljs-number">3</span>h <span class="hljs-number">5</span>a <span class="hljs-number">5</span>c <span class="hljs-number">5</span>e<br><span class="hljs-attribute">count</span> fwd  : <span class="hljs-number">1</span>g <span class="hljs-number">2</span>d <span class="hljs-number">3</span>h <span class="hljs-number">3</span>f <span class="hljs-number">3</span>b <span class="hljs-number">5</span>e <span class="hljs-number">5</span>c <span class="hljs-number">5</span>a<br></code></pre></td></tr></table></figure>
+
+<p>Filling forwards gives exactly the same three reversed groups as the <code>&gt;=</code> insertion sort — <strong>the same trap, reached two different ways</strong>. The reason is plain: <code>5a</code> claims slot 5 first, so <code>5c</code> and <code>5e</code> can only take 6 and 7, and the order is reversed.</p>
+<p>One word on the “8 moves” figure: the program only counts the <strong>8 writes into <code>out</code></strong>. Actual array writes also include the 8 assignments copying <code>out</code> back into <code>a</code>, the 8 increments of the count array, and the 9 additions of the prefix sum. Counted fairly across all array writes, counting sort is nowhere near 8; its win is <strong>0 key comparisons</strong>, not few moves. The move counter uses one consistent definition (assignments of the record struct) across the three algorithms, but counting sort assigns two different arrays, so keep that in mind when comparing its move count to the others.</p>
+<p>“Sorting without comparing” is not magic — it trades comparisons for counting, and the price is that the keys must be bounded integers. Here the maximum key is 5, so a 10-slot bucket is enough; with a million records whose keys reach a billion, you need a billion buckets.</p>
+<h2 id="Multi-key-sorting-LSD-only-works-if-every-pass-is-stable"><a href="#Multi-key-sorting-LSD-only-works-if-every-pass-is-stable" class="headerlink" title="Multi-key sorting: LSD only works if every pass is stable"></a>Multi-key sorting: LSD only works if every pass is stable</h2><p>The fourth block of the source demonstrates sorting by department (primary key: A, C) and within each department by score ascending (secondary key: 70, 85, 85, 92). The method is <strong>LSD (least significant digit first)</strong>: sort by the secondary key (score) first, then by the primary key (department), with every pass stable.</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs dns">原始:  C85<span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> A92<span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> A85<span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span> C70<span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> C92<span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span> C85<span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span><br>按分数:  C70<span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> C85<span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> A85<span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span> C85<span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span> A92<span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> C92<span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span><br>按系别:  A85<span class="hljs-punctuation">(</span>C<span class="hljs-punctuation">)</span> A92<span class="hljs-punctuation">(</span>B<span class="hljs-punctuation">)</span> C70<span class="hljs-punctuation">(</span>D<span class="hljs-punctuation">)</span> C85<span class="hljs-punctuation">(</span><span class="hljs-keyword">A</span><span class="hljs-punctuation">)</span> C85<span class="hljs-punctuation">(</span>F<span class="hljs-punctuation">)</span> C92<span class="hljs-punctuation">(</span>E<span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>Look at the C department after the second pass: <code>C70 C85 C85 C92</code> — <strong>still ascending by score</strong>. Why? After pass one, the four C records already sat in score order: <code>C70(D) C85(A) C85(F) C92(E)</code>. The stable insertion pass by department keeps that internal order intact.</p>
+<p><strong>What if the second pass is unstable?</strong> In the source’s six records there is a coincidence: the two C records with 85 have the same score, so even if a second pass swaps <code>C85(A)</code> and <code>C85(F)</code> the scores are still sorted, and the defect is invisible if you only inspect scores. I searched for a 5-record data set where it actually breaks:</p>
+<figure class="highlight dart"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs dart">原始:        <span class="hljs-title class_">B3a</span> <span class="hljs-title class_">A2b</span> <span class="hljs-title class_">A2c</span> <span class="hljs-title class_">D2d</span> <span class="hljs-title class_">D1e</span><br>按分数:      <span class="hljs-title class_">D1e</span> <span class="hljs-title class_">A2b</span> <span class="hljs-title class_">A2c</span> <span class="hljs-title class_">D2d</span> <span class="hljs-title class_">B3a</span><br>按系别(选择): <span class="hljs-title class_">A2b</span> <span class="hljs-title class_">A2c</span> <span class="hljs-title class_">B3a</span> <span class="hljs-title class_">D2d</span> <span class="hljs-title class_">D1e</span>    ← D group has <span class="hljs-number">2</span> before <span class="hljs-number">1</span>: wrong<br>按系别(插入): <span class="hljs-title class_">A2b</span> <span class="hljs-title class_">A2c</span> <span class="hljs-title class_">B3a</span> <span class="hljs-title class_">D1e</span> <span class="hljs-title class_">D2d</span>    ← correct<br></code></pre></td></tr></table></figure>
+
+<p>A selection-sort second pass swings <code>D1e</code> behind <code>D2d</code> through a long-distance swap, turning the D group from <code>1, 2</code> into <code>2, 1</code>; a stable insertion pass keeps <code>D1e D2d</code>. <strong>That is the practical reason stability matters: in a multi-pass LSD sort, an unstable final pass undoes all the earlier passes.</strong></p>
+<p>MSD (primary key first) also works, but after the first pass you would have to sort scores <em>inside each group</em> separately and manage the group boundaries yourself, which is far more code.</p>
+<p><img src="/images/c-ds/sorting-overview/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: selection sort reversing 5a 5c 5e into 5c 5a 5e"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Two checks tell you whether a sort is stable: long-distance swaps and <code>&gt;</code> vs <code>&gt;=</code>.</strong> Insertion, bubble, and merge only move elements adjacent or compare strictly — stable. Selection, quicksort, heapsort swap across the array — unstable. These two checks are more reliable than memorizing a table, and they work on any variant you write yourself.</p>
+<p><strong>2. Stability is a trade-off, not a free feature.</strong> Selection sort moves 15 times (5 swaps) against insertion’s 23, at the cost of stability; insertion is stable but keeps shifting. The <code>&gt;=</code> experiment shows the same thing from the other side: relaxing “stop at equal” makes comparisons and moves go up (20→26, 23→29) because equal records get shuffled unnecessarily.</p>
+<p><strong>3. Moves cost more than comparisons.</strong> A comparison is a memory read plus a branch; a move is a write. With large records (a 200-byte struct), comparison count is minor — move count decides performance. That is why large-record sorts sort indices or pointers instead of moving payloads (indirect sorting).</p>
+<p><strong>4. <code>-Wall -Wextra</code> cannot catch an instability bug.</strong> There is no error, no warning, and the output looks right. <strong>A sort test must check that equal records keep their relative order</strong>, not just that the keys are ordered. Tagging each record and comparing the tag sequence after sorting is the cheap way to do it.</p>
+<p><strong>5. Most standard-library sorts guarantee stability.</strong> C’s <code>qsort</code> does not (typically quicksort), C++’s <code>std::stable_sort</code> does, Java’s <code>Arrays.sort(Object[])</code> does (TimSort), and Python’s <code>sorted</code> does. Whenever you sort twice — by A, then by B — you must use a stable version.</p>
+<p><strong>6. Internal vs external sorting is decided by whether the data fits in memory.</strong> Chapter 10 is all internal sorting; chapter 11 is external sorting (sort runs on disk, then merge). The dividing line is not an absolute data size but whether main memory can hold it.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook gives stability as a one-line definition; I provide a measured counterexample from selection sort and print all 5 swaps.</li>
+<li>The textbook has no counting sort (radix sort is mentioned in 10.6); I add the “0 comparisons” comparison and verify the source of its stability with forward and reverse placement.</li>
+<li>The textbook’s multi-key example is a grade sheet; I use department plus score, print both intermediate passes, and additionally search for a data set where an unstable second pass really produces a wrong answer.</li>
+<li>The textbook organizes the chapter as insertion &#x2F; exchange &#x2F; selection &#x2F; merge &#x2F; radix; I line the algorithms up along “stable vs unstable”.</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/sorting/" class="print-no-link">#sorting</a>
+      
+        <a href="/tags/stability/" class="print-no-link">#stability</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>10.1 Sorting overview: turning &#39;stability&#39; into visible output — how selection sort turns 5a 5c 5e into 5c 5a 5e</div>
+      <div>https://sbti.love/sorting-overview/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 20, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/insertion-sort/" title="10.2 Insertion sort: 45, 30, and 39 comparisons on 12 numbers — and why binary insertion is not input-independent">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">10.2 Insertion sort: 45, 30, and 39 comparisons on 12 numbers — and why binary insertion is not input-independent</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/garbage-collection/" title="8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2">
+                        <span class="hidden-mobile">8.5 Garbage collection: mark-sweep reclaims 7 objects, reference counting gets stuck at 2</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/sorting-overview/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/sorting-overview/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

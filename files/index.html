@@ -1,0 +1,1087 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Chapter 12 closes the book by asking how data is organized when it lives on disk. It is heavy on concepts and light on code, which makes it easy to treat as memorization material. I built all three or">
+<meta property="og:type" content="article">
+<meta property="og:title" content="12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average">
+<meta property="og:url" content="https://sbti.love/files/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Chapter 12 closes the book by asking how data is organized when it lives on disk. It is heavy on concepts and light on code, which makes it easy to treat as memorization material. I built all three or">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/files/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/files/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-23T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.199Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="files">
+<meta property="article:tag" content="inverted file">
+<meta property="article:tag" content="sparse index">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/files/01-terminal-code.png">
+  
+  
+  
+  <title>12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/files/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/files/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/files/"><link rel="canonical" href="https://sbti.love/files/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 06:40" pubdate>
+          December 23, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.2k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          77 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Chapter 12 closes the book by asking how data is organized when it lives on disk. It is heavy on concepts and light on code, which makes it easy to treat as memorization material. I built all three organizations over the same 8 records — sequential file, sparse-index file, inverted file — and the same data costs very different amounts of work depending on how it is laid out.</p>
+<p>The program prints all three structures in one run:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs tap">顺序文件（按学号递增存放）：<br>  第0块 <span class="hljs-number"> 101 </span>gao    sale<br>  第1块 <span class="hljs-number"> 103 </span>qian   tech<br>  第2块 <span class="hljs-number"> 105 </span>sun    sale<br>  第3块 <span class="hljs-number"> 107 </span>li     hr<br>  第4块 <span class="hljs-number"> 109 </span>zhou   tech<br>  第5块 <span class="hljs-number"> 111 </span>wu     sale<br>  第6块 <span class="hljs-number"> 113 </span>zheng  hr<br>  第7块 <span class="hljs-number"> 115 </span>wang   tech<br><br>稀疏索引（每<span class="hljs-number"> 2 </span>条一个索引项）：<br>  key=101 → 块 0<br>  key=105 → 块 2<br>  key=109 → 块 4<br>  key=113 → 块 6<br><br>按学号查找：<br>  查 105：命中第2块 sun，比较<span class="hljs-number"> 2 </span>次<br>  查 101：命中第0块 gao，比较<span class="hljs-number"> 3 </span>次<br>  查 115：命中第7块 wang，比较<span class="hljs-number"> 5 </span>次<br>  查 110：没找到，比较<span class="hljs-number"> 5 </span>次（顺序查找平均要<span class="hljs-number"> 4 </span>次）<br><br>倒排文件（部门 → 记录号）：<br>  sale :<span class="hljs-number"> 0 </span>2 5<br>  tech :<span class="hljs-number"> 1 </span>4 7<br>  hr   :<span class="hljs-number"> 3 </span>6<br><br>倒排表上做查询：<br>  查“sale”：<span class="hljs-number"> 101 </span>105 111（3 条）<br>  查“tech”：<span class="hljs-number"> 103 </span>109 115（3 条）<br>  查“hr”：<span class="hljs-number"> 107 </span>113（2 条）<br>  查“fin”：无<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/files/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: sequential file, sparse index and inverted file laid out side by side"></p>
+<h2 id="Sequential-file-“block-0”-in-the-output-is-really-record-0"><a href="#Sequential-file-“block-0”-in-the-output-is-really-record-0" class="headerlink" title="Sequential file: “block 0” in the output is really record 0"></a>Sequential file: “block 0” in the output is really record 0</h2><p>The program labels each record “第 i 块”, but these 8 records are one record per block — the array index is standing in for a block number. A textbook block holds dozens or hundreds of records; here a block holds one so the structure stays visible.</p>
+<p>Records sit in ascending student-ID order, so looking up 105 means starting at the front: 101, 103, 105 — three comparisons. <strong>The average successful sequential search is <code>(n+1)/2 = 4.5</code></strong> (for 8 records, <code>1+2+…+8 = 36</code>, and <code>36/8 = 4.5</code>). The line printed by the program, “sequential search needs 4 on average”, is just <code>NR/2 = 4</code> — neither the successful average nor the cost of a miss, only a hard-coded constant.</p>
+<p>Probe all 11 even keys in 100..120, none of which exist, and stop as soon as you pass the target: <strong>the average miss takes 5.45 comparisons</strong> (8.00 if you don’t stop early). Two specific cases: 115 takes all 8 comparisons, and 110 is only ruled out after comparing 111, six comparisons. Those two numbers come back in a moment.</p>
+<p>The real value of a sequential file is not point lookup but <strong>bulk reads and sequential scans</strong>: records are contiguous, one I&#x2F;O pulls a whole block, and scanning start to finish gives you everything. Logs, exports and backups are all sequential files.</p>
+<h2 id="Sparse-index-b-2-is-not-optimal-it-just-happens-to-hold-up-at-n-8"><a href="#Sparse-index-b-2-is-not-optimal-it-just-happens-to-hold-up-at-n-8" class="headerlink" title="Sparse index: b&#x3D;2 is not optimal, it just happens to hold up at n&#x3D;8"></a>Sparse index: b&#x3D;2 is not optimal, it just happens to hold up at n&#x3D;8</h2><p><code>build_index()</code> takes one index entry every 2 records, giving 4 entries: 101→block 0, 105→block 2, 109→block 4, 113→block 6. Note what the key is: <strong>the student ID of the first record in each block</strong>, not the block maximum — that choice decides how a miss picks its block, as shown below.</p>
+<p>A lookup binary-searches those 4 entries (at most 3 comparisons), drops into a block, and scans 2 records inside it. I ran all 8 keys and 11 missing keys and recorded every comparison count:</p>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>comparisons (hit)</td>
+<td>3</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td><strong>3.75</strong></td>
+</tr>
+</tbody></table>
+<p>The 11 missing keys (100, 102, …, 120) average <strong>4.55</strong> comparisons. Put the three methods side by side:</p>
+<table>
+<thead>
+<tr>
+<th>method</th>
+<th>hit mean</th>
+<th>miss mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>sequential scan (stop when larger)</td>
+<td>4.50</td>
+<td>5.45</td>
+</tr>
+<tr>
+<td>sparse index b&#x3D;2 (the program)</td>
+<td>3.75</td>
+<td>4.55</td>
+</tr>
+<tr>
+<td>binary search over the whole array</td>
+<td>2.62</td>
+<td>3.36</td>
+</tr>
+</tbody></table>
+<p><strong>Two claims in the original note need fixing.</strong></p>
+<p>The first is “115 took 5 comparisons, more than sequential search”. Five is the sparse index’s worst case, while sequential search takes 8 comparisons for 115 (it scans to the last record); comparing that worst case against the hard-coded <code>NR/2 = 4</code> is not a fair fight. <strong>Across all keys the sparse index wins on both counts: 3.75 against 4.50 for hits, 4.55 against 5.45 for misses.</strong></p>
+<p>The second is “110 was not found after 5 comparisons (sequential search needs 4 on average)”. What actually happens for 110: 3 binary probes (105 → 109 → 113, with 113 &gt; 110 pulling <code>hi</code> back to 2), landing in block 2, then scanning 109 and 111 — 5 comparisons. A sequential scan stops at 111 after 6. Five beats six. The “4” was the program’s constant.</p>
+<p>Now vary the block size. Build one entry per b records for b &#x3D; 1..8, same 8 keys and 11 missing keys:</p>
+<table>
+<thead>
+<tr>
+<th>b (one entry per b records)</th>
+<th>index entries</th>
+<th>hit mean</th>
+<th>miss mean</th>
+<th>combined mean</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>8</td>
+<td>3.62</td>
+<td>4.36</td>
+<td>4.05</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>3.75</td>
+<td>4.55</td>
+<td>4.21</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>3.75</td>
+<td>4.64</td>
+<td>4.26</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>4.38</td>
+<td>5.91</td>
+<td>5.26</td>
+</tr>
+<tr>
+<td>8 (no index)</td>
+<td>1</td>
+<td>5.50</td>
+<td>9.00</td>
+<td>7.53</td>
+</tr>
+</tbody></table>
+<ul>
+<li>b&#x3D;1 means one index entry per record: index as large as the data, no longer sparse, yet still the fastest at n&#x3D;8 (3.62 for hits). <strong>“Too dense to be worth it” is a space argument, not a time argument</strong>: the index costs <code>1/b</code> extra space — double at b&#x3D;1, half extra at b&#x3D;2, a quarter extra at b&#x3D;4. Time only clearly degrades at b&#x3D;4 and beyond.</li>
+<li>b&#x3D;2 and b&#x3D;3 have identical hit means (3.75): with 8 records, b&#x3D;3 builds only 3 entries (101, 107, 113), one binary level shallower, but one more record to scan inside the block — the two effects cancel.</li>
+<li>b&#x3D;8 is a single index entry, so “binary search” degenerates into scanning the whole block: hit mean <code>1 + 4.5 = 5.5</code>.</li>
+<li>There is a hidden wasted comparison: when the binary search hits an index key exactly (say 105 on the first probe, <code>idx[1].key == 105</code>), the block loop compares the same record again, because <code>idx[mid].key</code> already is the first record’s ID. <strong>Of the “2 comparisons” spent on 105, the second is a duplicate.</strong> It costs a constant and changes no result.</li>
+</ul>
+<h2 id="Where-a-miss-lands-mid-hi-here-mid-lo-in-the-ISAM-of-12-03"><a href="#Where-a-miss-lands-mid-hi-here-mid-lo-in-the-ISAM-of-12-03" class="headerlink" title="Where a miss lands: mid = hi here, mid = lo in the ISAM of 12-03"></a>Where a miss lands: <code>mid = hi</code> here, <code>mid = lo</code> in the ISAM of 12-03</h2><p>When the binary search exits, <code>lo &gt; hi</code>, and the code does <code>mid = hi &lt; 0 ? 0 : hi</code>. That looks suspect but is correct — <strong>because the index stores the first ID of each block</strong>.</p>
+<ul>
+<li>For 103: <code>hi</code> stops at 0 (<code>idx[0].key = 101 &lt; 103 &lt; idx[1].key = 105</code>), landing in block 0 (101, 103), a hit.</li>
+<li>For 115: <code>hi</code> stops at 3 (<code>idx[3].key = 113 &lt; 115</code>), landing in block 3 (113, 115), a hit.</li>
+<li>For 100 (below 101): <code>hi = -1</code>, clamped to 0, block 0 is scanned, a legal miss.</li>
+</ul>
+<p>Change the fallback to <code>mid = lo</code> and 3 of the 8 keys become unfindable: <strong>103, 107, 111</strong>. The reason is simple: <code>lo</code> is “the first index entry with <code>key &gt;= target</code>”, and that entry’s key belongs to the next block. For 103, <code>lo = 1</code> sends you to block 1 (105, 107), while 103 sits in block 0.</p>
+<p>Conversely, the ISAM index set in 12-03 stores <strong>the maximum key of each block</strong> (105, 111, 117), and there <code>mid = lo</code> is the right fallback while <code>mid = hi</code> breaks. <strong>Same “binary search the index, then pick a block” shape, opposite direction — depending on whether the index key is the block’s first key or its max.</strong> Settle that question before copying the template.</p>
+<h2 id="Inverted-file-a-department-query-is-a-table-lookup-but-the-directory-itself-is-still-linear"><a href="#Inverted-file-a-department-query-is-a-table-lookup-but-the-directory-itself-is-still-linear" class="headerlink" title="Inverted file: a department query is a table lookup, but the directory itself is still linear"></a>Inverted file: a department query is a table lookup, but the directory itself is still linear</h2><p>Building the inverted table means walking every record, checking whether its department already has an entry (<code>strcmp</code>), creating one if not, then appending the record index to <code>list[]</code>:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NR; i++) &#123;<br>    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; ninv; j++) <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">strcmp</span>(inv[j].dept, r[i].dept)) <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">if</span> (j == ninv) &#123; <span class="hljs-built_in">strcpy</span>(inv[j].dept, r[i].dept); inv[j].n = <span class="hljs-number">0</span>; ninv++; &#125;<br>    inv[j].<span class="hljs-built_in">list</span>[inv[j].n++] = i;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>The table comes out as sale: 0 2 5 → 101 105 111; tech: 1 4 7 → 103 109 115; hr: 3 6 → 107 113. <strong>A department lookup never scans a record</strong>, but <code>query()</code> still runs <code>for (i = 0; i &lt; ninv; i++) if (!strcmp(...))</code>: sale costs 1 string compare, tech 2, hr 3, and the missing fin still costs 3. With three departments that is noise; with many it becomes the new bottleneck, and a real system gives the department directory its own hash or sorted index.</p>
+<p>Build cost is <code>O(NR × ninv)</code>: every incoming record scans all existing departments. <strong>An insert has to update every inverted list, a delete leaves a deletion flag or forces a rebuild</strong> — the note’s “the cost is all in the build phase” is exactly right.</p>
+<p>There is also a hard static bound: <code>Inv inv[4]</code> and <code>list[8]</code> allow at most 4 departments and at most 8 records per department. I checked with ASan: rename the departments so the 8 records span 5 distinct names, and <code>build_inverted</code> trips <code>global-buffer-overflow</code> writing past the end of <code>inv</code> on the fifth department; nine records in one department would do the same to <code>list</code>. The textbook describes variable-length inversion entries; real implementations keep a posting file with start&#x2F;length or next pointers. This is a demo.</p>
+<p><img src="/images/c-ds/files/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: lookup costs for the three file organizations"></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Three organizations for three access patterns — none is better in the abstract.</strong> Sequential files for full scans in primary-key order; indexed sequential (ISAM) for point lookups plus range scans on the primary key; inverted files for lookups on a non-key attribute. On the same 8 records, sequential search averages 4.5 comparisons on a hit, the sparse index 3.75, and the inverted list hands a department lookup 3 record numbers directly.</p>
+<p><strong>2. Indexed sequential files are the ancestor of the B+ tree.</strong> An ISAM index is static: once built it never changes, so heavy insertion leaves the data and index out of step and pushes new records into an overflow area. A B+ tree turns the index into a balanced dynamic tree that splits on insert — which is why MySQL InnoDB uses a B+ tree and not ISAM. Section 12-03 does that arithmetic.</p>
+<p><strong>3. Multi-list files are the space-saving version of an inverted file.</strong> An inverted file builds a table per attribute; a multi-list file adds one <code>next</code> field per record and chains the records of the same department together (12-05 builds it). Space traded for chain traversal.</p>
+<p><strong>4. Store record numbers, not pointers, in a file index.</strong> An <code>int</code> index survives data movement; a pointer is invalidated the moment a record moves. Real file systems store block number plus offset inside the block for the same reason.</p>
+<p><strong>5. An 8-record demo shows structure, not performance.</strong> The block-size table proves it: at n&#x3D;8, b&#x3D;1 through b&#x3D;3 differ by less than 0.2 comparisons, and the sparse index’s real space advantage only cashes in when n is large enough that the index itself needs multi-level blocks.</p>
+<p><strong>6. A binary hit on an index key wastes one comparison in the block scan.</strong> The index key is the block’s first record ID, so the first record compared inside the block is guaranteed to be the one just matched — the block loop compares it again. Returning <code>idx[mid].blk</code> directly when the index key matches would save that comparison.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>Section 12.2’s indexed file uses an “index table + data area” of real blocks; I simulate it with array indices, one record per block.</li>
+<li>Section 12.4’s inverted file uses variable-length entries; I use fixed arrays (<code>inv[4]</code>, <code>list[8]</code>) and verified with ASan that a fifth department writes out of bounds.</li>
+<li>The textbook gives no comparison counts; I added a counter and swept every key. The original note’s “4 on average (n&#x2F;2)” is a hard-coded constant in the program: measured sequential early-exit averages are 4.50 for hits and 5.45 for misses, versus 3.75 and 4.55 for the sparse index.</li>
+<li>Corrected the note’s “115 took 5 comparisons, more than sequential search”: sequential search needs 8 for 115, and 5 is the sparse index’s worst case; on average the sparse index is cheaper for both hits and misses.</li>
+<li>Added the block-size sweep for b&#x3D;1..8 and the detail that a binary hit on an index key repeats the comparison inside the block.</li>
+<li>Added the fallback comparison: with first-key entries <code>mid = hi</code> is right and <code>mid = lo</code> misses 103, 107 and 111; the ISAM of 12-03 stores max keys, so its direction is the opposite.</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/files/" class="print-no-link">#files</a>
+      
+        <a href="/tags/sparse-index/" class="print-no-link">#sparse index</a>
+      
+        <a href="/tags/inverted-file/" class="print-no-link">#inverted file</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>12.1–12.4 Files: a sparse index over every 2 records finds 105 in 2 comparisons, an inverted list reads a department without touching a record — but “115 is slower than sequential search” compares a worst case to an average</div>
+      <div>https://sbti.love/files/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 23, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/isam-index-sequential-file/" title="12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys">
+                        <span class="hidden-mobile">12.3 ISAM indexed sequential files: 3 blocks of 3 average 3.9 probes per hit; filling the overflow area from 0 to 6 pushes a miss from 5 to 11; the `mid = hi` fallback breaks 6 of 9 keys</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/files/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/files/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

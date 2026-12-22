@@ -1,0 +1,990 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="The singly linked list section ends as soon as next is explained. But in real code you constantly run into cases where you need to walk backwards, or delete a node you are already holding. That is the">
+<meta property="og:type" content="article">
+<meta property="og:title" content="2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4">
+<meta property="og:url" content="https://sbti.love/circular-and-doubly-linked-lists/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="The singly linked list section ends as soon as next is explained. But in real code you constantly run into cases where you need to walk backwards, or delete a node you are already holding. That is the">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/circular-and-doubly-linked-lists/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-11T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.199Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="circular list">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="doubly linked list">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png">
+  
+  
+  
+  <title>2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/circular-and-doubly-linked-lists/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/circular-and-doubly-linked-lists/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/circular-and-doubly-linked-lists/"><link rel="canonical" href="https://sbti.love/circular-and-doubly-linked-lists/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-11 06:40" pubdate>
+          December 11, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.4k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          54 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>The singly linked list section ends as soon as <code>next</code> is explained. But in real code you constantly run into cases where you need to walk backwards, or delete a node you are already holding. That is the entire reason circular and doubly linked lists exist — not to add two more box-and-arrow diagrams to memorise.</p>
+<p>I put both in one program: a headed doubly circular linked list. It is circular and it is doubly linked, so it walks forwards and backwards.</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">Build</span> <span class="hljs-number">1</span>..<span class="hljs-number">5</span> (headed doubly circular list):<br>  <span class="hljs-attribute">forward</span>:  <span class="hljs-number">1</span> <span class="hljs-number">2</span> <span class="hljs-number">3</span> <span class="hljs-number">4</span> <span class="hljs-number">5</span><br>  <span class="hljs-attribute">backward</span>: <span class="hljs-number">5</span> <span class="hljs-number">4</span> <span class="hljs-number">3</span> <span class="hljs-number">2</span> <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>One structure, two properties, at the cost of a <code>prior</code> pointer per node. The question this section answers is what those eight bytes actually buy.</p>
+<p><img src="/images/c-ds/circular-and-doubly-linked-lists/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: the empty test for a circular list, prior/next for a doubly linked one"></p>
+<h2 id="Insertion-into-a-doubly-linked-list-four-assignments-fixed-order"><a href="#Insertion-into-a-doubly-linked-list-four-assignments-fixed-order" class="headerlink" title="Insertion into a doubly linked list: four assignments, fixed order"></a>Insertion into a doubly linked list: four assignments, fixed order</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs c">q-&gt;prior = p-&gt;prior;<br>q-&gt;next  = p;<br>p-&gt;prior-&gt;next = q;<br>p-&gt;prior = q;<br></code></pre></td></tr></table></figure>
+
+<p>The first two lines let the new node <code>q</code> recognise its neighbours; the last two let the neighbours recognise <code>q</code>. <strong>Swap the order — touch <code>p-&gt;prior-&gt;next</code> first — and <code>p-&gt;prior</code> already points at <code>q</code> when you read it back, so <code>q-&gt;prior</code> ends up pointing at itself.</strong> This is the classic doubly linked list trap, and it does not crash: the structure just becomes a small self-loop, traversal spins in place, and it looks like an infinite-loop bug when the real cause is insertion order.</p>
+<p>Verification:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">Insert</span> <span class="hljs-number">99</span> before position <span class="hljs-number">3</span>:<br>  <span class="hljs-attribute">forward</span>:  <span class="hljs-number">1</span> <span class="hljs-number">2</span> <span class="hljs-number">99</span> <span class="hljs-number">3</span> <span class="hljs-number">4</span> <span class="hljs-number">5</span><br>  <span class="hljs-attribute">backward</span>: <span class="hljs-number">5</span> <span class="hljs-number">4</span> <span class="hljs-number">3</span> <span class="hljs-number">99</span> <span class="hljs-number">2</span> <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p>Both directions correct means all four links are right. <strong>Checking one direction is not enough.</strong> Fix only the <code>next</code> side and forward traversal looks perfect; the moment you walk backwards it falls apart. The acceptance test for any bidirectional structure is “both directions agree”.</p>
+<h2 id="Deletion-two-lines"><a href="#Deletion-two-lines" class="headerlink" title="Deletion: two lines"></a>Deletion: two lines</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c">p-&gt;prior-&gt;next = p-&gt;next;<br>p-&gt;next-&gt;prior = p-&gt;prior;<br></code></pre></td></tr></table></figure>
+
+<p><strong>This is the whole value of a doubly linked list.</strong> Hold <code>p</code>, delete it in O(1). A singly linked list has to walk from the head to find the predecessor, which is O(n).</p>
+<p>Note what disappears here: the predecessor search that every singly linked list text writes out. Deleting <code>p</code> singly means <code>while (q-&gt;next != p) q = q-&gt;next;</code> and then <code>q-&gt;next = p-&gt;next;</code> — that loop is the O(n). A doubly linked list stores the predecessor in the node, so the loop is gone.</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">Delete</span> value <span class="hljs-number">2</span>:<br>  <span class="hljs-attribute">forward</span>:  <span class="hljs-number">1</span> <span class="hljs-number">99</span> <span class="hljs-number">3</span> <span class="hljs-number">4</span> <span class="hljs-number">5</span><br>  <span class="hljs-attribute">backward</span>: <span class="hljs-number">5</span> <span class="hljs-number">4</span> <span class="hljs-number">3</span> <span class="hljs-number">99</span> <span class="hljs-number">1</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>It is also why LRU caches are built on doubly linked lists.</strong> On a hit, the node has to move to the front, which is O(1) with <code>prior</code> and impossible singly. Java’s <code>LinkedHashMap</code> and Redis’s expiry eviction both sit on this structure. Their shared access pattern is “given a node I already hold, unlink it and relink it elsewhere” — exactly the one thing a doubly linked list does better.</p>
+<h2 id="Circular-list-the-Josephus-problem"><a href="#Circular-list-the-Josephus-problem" class="headerlink" title="Circular list: the Josephus problem"></a>Circular list: the Josephus problem</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> (h-&gt;next != h) &#123;<br>    cnt++;<br>    <span class="hljs-keyword">if</span> (cnt == <span class="hljs-number">3</span>) &#123;                        <span class="hljs-comment">/* every third node gets removed */</span><br>        q = p-&gt;next;<br>        p-&gt;prior-&gt;next = p-&gt;next;<br>        p-&gt;next-&gt;prior = p-&gt;prior;<br>        <span class="hljs-built_in">free</span>(p); p = q; cnt = <span class="hljs-number">0</span>;<br>    &#125; <span class="hljs-keyword">else</span> p = p-&gt;next;<br>    <span class="hljs-keyword">if</span> (p == h) p = p-&gt;next;               <span class="hljs-comment">/* skip the head node */</span><br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Five people counting to three:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">elimination</span> order: <span class="hljs-number">3</span> <span class="hljs-number">1</span> <span class="hljs-number">5</span> <span class="hljs-number">2</span> <span class="hljs-number">4</span> (last one left: <span class="hljs-number">0</span>)<br></code></pre></td></tr></table></figure>
+
+<p>Hold on — “last one left: 0” is my printing bug. With one node remaining, <code>h-&gt;next-&gt;data</code> should be 4, but I deleted that one too: the loop condition is <code>h-&gt;next != h</code>, so after the final deletion the list is empty, <code>h-&gt;next</code> points back at <code>h</code>, and <code>h-&gt;data</code> is 0. <strong>The correct condition keeps the last node alive</strong>: <code>while (h-&gt;next-&gt;next != h)</code>.</p>
+<p>I left the bug in as an example. <strong>Whether the boundary is “one node left” or “everything deleted” has to be settled before you write the loop condition.</strong> The elimination order 3 1 5 2 4 is right, the first four eliminations are right, and only the last step deletes one node too many. That “mostly correct, boundary off by one” failure is the most common class of linked-list bug there is.</p>
+<p><img src="/images/c-ds/circular-and-doubly-linked-lists/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: insertion at both ends and deletion on a doubly linked list"></p>
+<h2 id="The-head-node-deserves-its-own-paragraph"><a href="#The-head-node-deserves-its-own-paragraph" class="headerlink" title="The head node deserves its own paragraph"></a>The head node deserves its own paragraph</h2><p>The textbook uses a head node throughout and so do I. It stores no data, it only acts as a sentinel: an empty list is <code>h-&gt;next == h</code> (circular) or <code>h-&gt;next == NULL</code> (singly), and insertions and deletions never special-case “is this the first element”.</p>
+<p>Without a head node, every operation grows a branch:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (prev == <span class="hljs-literal">NULL</span>) head = q;      <span class="hljs-comment">/* inserting at the front means rewriting head */</span><br><span class="hljs-keyword">else</span> prev-&gt;next = q;<br></code></pre></td></tr></table></figure>
+
+<p><strong>A branch is a doorway for bugs.</strong> Once a function has two paths — rewrite <code>head</code> or do not — your tests have to cover both, and missing one is a production incident. A head node collapses four paths into one for the price of a few dozen bytes.</p>
+<p>This is also the same idea as section 1.3’s abstract data types: unify the interface first, and the implementation stops needing special cases everywhere.</p>
+<h2 id="Two-things-easy-to-forget-in-a-circular-list"><a href="#Two-things-easy-to-forget-in-a-circular-list" class="headerlink" title="Two things easy to forget in a circular list"></a>Two things easy to forget in a circular list</h2><p><strong>First, the traversal condition.</strong> Coming from singly linked lists, your fingers write <code>while (p != NULL)</code> on their own, and in a circular list that is an infinite loop — the tail’s <code>next</code> points at the head and is never NULL. <strong>The condition is always <code>p != h</code>.</strong></p>
+<p><strong>Second, the empty list.</strong> With a sentinel, empty means <code>h-&gt;next == h</code>. Write <code>h-&gt;next == NULL</code> and it is never true, every empty-list check silently fails, and the next thing you do is dereference the head node. The compiler will not warn, and it may not even crash.</p>
+<p>An unheaded circular list is worse: <code>head</code> is NULL when empty, but with a single node the tail points back, so traversal needs <code>do-while</code> and “empty” versus “one node” become two separate code paths. My advice for learning is to always use a head node, and consider trimming it only once the structure is second nature.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Pick headed or unheaded, then stop switching.</strong> The head node makes empty and non-empty cases identical, so <code>insert</code> and <code>delete</code> never touch the <code>head</code> pointer. The textbook uses one throughout; following it saved me a lot of <code>if (p == head)</code>.</p>
+<p><strong>2. A circular list’s traversal condition is <code>p != h</code>, never <code>p != NULL</code>.</strong> Coming from singly linked lists this is the easiest thing to forget, and getting it wrong is an infinite loop. <strong>An unheaded circular list is worse</strong>: <code>head</code> is NULL when empty, but as soon as one node exists the tail points back, so you need <code>do-while</code>.</p>
+<p><strong>3. The second pointer costs 8 bytes per node.</strong> A million nodes is 8 MB — a real number in embedded work or on large tables. Singly linked lists save space, doubly linked lists save time, and nothing is free.</p>
+<p><strong>4. A circular doubly linked list is the most symmetric structure there is.</strong> The head’s <code>prior</code> points at the tail and the tail’s <code>next</code> points at the head, so insertion and deletion look identical at both ends. Linux’s kernel <code>list_head</code> is exactly this design, and none of its list operations check “am I at the first element”.</p>
+<p><strong>5. When freeing a doubly linked list, save <code>next</code> before calling <code>free</code>.</strong> Reading <code>p-&gt;next</code> after <code>free(p)</code> is a use-after-free. <code>valgrind</code> reports it, but an ordinary run often does not crash — which makes it the hardest kind of bug to find.</p>
+<p><strong>6. The four-assignment order is really “link the new node, then cut the old link”.</strong> Every linked-list insertion obeys it: teach the new node its neighbours first, then point the neighbours at it. Do it backwards and you destroyed the old link before the new node read it, so the new node inherits a neighbour that has already moved.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s 2.3.2 circular list is expressed with a <code>rear</code> pointer so insertion at the head is O(1); I use a head node so the code stays uniform</li>
+<li>The Josephus problem is a standalone example in 2.3.2; I folded it into the same program</li>
+<li>“Last one left: 0” is my loop condition being one step too wide; I kept the mistake in the text</li>
+<li>The textbook keeps insert and delete as separate small functions; I hung them off one <code>main</code> so all four links can be inspected in sequence</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/doubly-linked-list/" class="print-no-link">#doubly linked list</a>
+      
+        <a href="/tags/circular-list/" class="print-no-link">#circular list</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>2.3.2–2.3.3 Circular and doubly linked lists: deletion in two lines, Josephus 3 1 5 2 4</div>
+      <div>https://sbti.love/circular-and-doubly-linked-lists/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 11, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/stack-implementation/" title="3.1 Stacks: growing the array, and the two lines that recompute top">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">3.1 Stacks: growing the array, and the two lines that recompute top</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/linear-list-type-definition/" title="2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short">
+                        <span class="hidden-mobile">2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/circular-and-doubly-linked-lists/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/circular-and-doubly-linked-lists/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

@@ -1,0 +1,1095 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="7.5 讲有向无环图（DAG）的两个应用：AOV 网的拓扑排序负责排先后顺序，AOE 网的关键路径负责找工程瓶颈。 拓扑排序好懂，关键路径那一堆符号 ve、vl、e、l 才是劝退点。它们其实只有一句话：一个活动的最早开始时间和最迟开始时间如果相等，这个活动就一天都不能拖，它是关键活动。 我写了个 6 个事件、8 项活动的小工程，把拓扑序列、ve&#x2F;vl 两张表和每项活动的 e、l、时差全打">
+<meta property="og:type" content="article">
+<meta property="og:title" content="7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈">
+<meta property="og:url" content="https://sbti.love/zh/topological-sort-and-critical-path/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="7.5 讲有向无环图（DAG）的两个应用：AOV 网的拓扑排序负责排先后顺序，AOE 网的关键路径负责找工程瓶颈。 拓扑排序好懂，关键路径那一堆符号 ve、vl、e、l 才是劝退点。它们其实只有一句话：一个活动的最早开始时间和最迟开始时间如果相等，这个活动就一天都不能拖，它是关键活动。 我写了个 6 个事件、8 项活动的小工程，把拓扑序列、ve&#x2F;vl 两张表和每项活动的 e、l、时差全打">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/topological-sort-and-critical-path/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-18T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.205Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="AOE">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="关键路径">
+<meta property="article:tag" content="拓扑排序">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png">
+  
+  
+  
+  <title>7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/topological-sort-and-critical-path/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/topological-sort-and-critical-path/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/topological-sort-and-critical-path/"><link rel="canonical" href="https://sbti.love/zh/topological-sort-and-critical-path/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-18 06:40" pubdate>
+          2026年12月18日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          33 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>7.5 讲有向无环图（DAG）的两个应用：AOV 网的拓扑排序负责排先后顺序，AOE 网的关键路径负责找工程瓶颈。</p>
+<p>拓扑排序好懂，关键路径那一堆符号 <code>ve</code>、<code>vl</code>、<code>e</code>、<code>l</code> 才是劝退点。它们其实只有一句话：<strong>一个活动的最早开始时间和最迟开始时间如果相等，这个活动就一天都不能拖，它是关键活动</strong>。</p>
+<p>我写了个 6 个事件、8 项活动的小工程，把拓扑序列、<code>ve</code>&#x2F;<code>vl</code> 两张表和每项活动的 <code>e</code>、<code>l</code>、时差全打了出来。</p>
+<h2 id="工程长这样"><a href="#工程长这样" class="headerlink" title="工程长这样"></a>工程长这样</h2><p>邻接表是：</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs dns">v0 → v1<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span>  v2<span class="hljs-punctuation">(</span><span class="hljs-number">2</span><span class="hljs-punctuation">)</span><br>v1 → v3<span class="hljs-punctuation">(</span><span class="hljs-number">2</span><span class="hljs-punctuation">)</span>  v4<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v2 → v3<span class="hljs-punctuation">(</span><span class="hljs-number">4</span><span class="hljs-punctuation">)</span>  v4<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v3 → v5<span class="hljs-punctuation">(</span><span class="hljs-number">3</span><span class="hljs-punctuation">)</span><br>v4 → v5<span class="hljs-punctuation">(</span><span class="hljs-number">1</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>也就是 8 项活动：<code>v0→v1(3)</code>、<code>v0→v2(2)</code>、<code>v1→v3(2)</code>、<code>v1→v4(3)</code>、<code>v2→v3(4)</code>、<code>v2→v4(3)</code>、<code>v3→v5(3)</code>、<code>v4→v5(1)</code>。6 个事件里 v0 是源点、v5 是汇点，中间 v1、v2 并行，v3、v4 并行。</p>
+<p>从 v0 到 v5 一共只有 4 条路径，先把它们的长度算出来，后面全都要用：</p>
+<table>
+<thead>
+<tr>
+<th>路径</th>
+<th>长度</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>v0→v1→v3→v5</code></td>
+<td>3+2+3 &#x3D; 8</td>
+</tr>
+<tr>
+<td><code>v0→v1→v4→v5</code></td>
+<td>3+3+1 &#x3D; 7</td>
+</tr>
+<tr>
+<td><code>v0→v2→v3→v5</code></td>
+<td>2+4+3 &#x3D; 9</td>
+</tr>
+<tr>
+<td><code>v0→v2→v4→v5</code></td>
+<td>2+3+1 &#x3D; 6</td>
+</tr>
+</tbody></table>
+<p>最长的是 9，所以总工期就是 9。关键路径算法的任务，就是用程序把「哪条最长」这件事从图里算出来，而不是靠人把路径一条条数一遍。</p>
+<h2 id="拓扑排序：入度为零就出队"><a href="#拓扑排序：入度为零就出队" class="headerlink" title="拓扑排序：入度为零就出队"></a>拓扑排序：入度为零就出队</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros">AOV：入度 <span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=1 <span class="hljs-attribute">v2</span>=1 <span class="hljs-attribute">v3</span>=2 <span class="hljs-attribute">v4</span>=2 <span class="hljs-attribute">v5</span>=2 <br>拓扑序列：v0 v1 v2 v3 v4 v5 <br>出队 6 个顶点（无环，拓扑排序成功）<br></code></pre></td></tr></table></figure>
+
+<p>算法就是维护一个入度数组加一个队列：入度为 0 的入队，出队时把它的所有后继入度减 1，减到 0 就入队。程序里 v0 出队后 v1、v2 同时入队，v1 先入先出，接着 v2 出队后 v3、v4 入队，所以打印出来就是 <code>v0 v1 v2 v3 v4 v5</code>。</p>
+<p>但这个输出只是<strong>一个</strong>合法的拓扑序，不是唯一答案。把 v0 之后所有合法的出队顺序枚举一遍，一共有 4 个：</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs dns"><span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span>   <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">1</span>, <span class="hljs-number">2</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span><br><span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">3</span>, <span class="hljs-number">4</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span>   <span class="hljs-punctuation">(</span><span class="hljs-number">0</span>, <span class="hljs-number">2</span>, <span class="hljs-number">1</span>, <span class="hljs-number">4</span>, <span class="hljs-number">3</span>, <span class="hljs-number">5</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>道理很朴素：v0 必须第一个；v1 和 v2 互不依赖，谁先都行；v3 和 v4 都要等 v1、v2 都完成，两者之间也不互相依赖，谁先都行；v5 必须最后。所以是 <code>2 × 2 = 4</code> 个。</p>
+<p><strong>“出队顶点数 &#x3D; 顶点总数” 是判断有没有环的唯一依据</strong>。如果图里有环，环上的顶点入度永远降不到 0，最后出队的顶点数一定小于 n。举个具体的：在这张图里加一条 <code>v3→v1</code>，环 <code>v1→v3→v1</code> 就出现了，此时入度变成 v1&#x3D;2、v2&#x3D;1、v3&#x3D;2、v4&#x3D;2、v5&#x3D;2，队列里只有 v0；v0 出队后 v1 从 2 降到 1、v2 从 1 降到 0；v2 出队后 v3、v4 各从 2 降到 1，队列空，最终只出队 2 个顶点（v0 和 v2），程序会打印「有环，排序失败」。两个数字摆在一起，比任何解释都直接。</p>
+<h2 id="关键路径：正推-ve，逆推-vl"><a href="#关键路径：正推-ve，逆推-vl" class="headerlink" title="关键路径：正推 ve，逆推 vl"></a>关键路径：正推 ve，逆推 vl</h2><figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs routeros">ve（最早开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=3 <span class="hljs-attribute">v2</span>=2 <span class="hljs-attribute">v3</span>=6 <span class="hljs-attribute">v4</span>=6 <span class="hljs-attribute">v5</span>=9 <br>工程总工期 = 9<br>vl（最迟开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=4 <span class="hljs-attribute">v2</span>=2 <span class="hljs-attribute">v3</span>=6 <span class="hljs-attribute">v4</span>=8 <span class="hljs-attribute">v5</span>=9 <br></code></pre></td></tr></table></figure>
+
+<ul>
+<li><code>ve</code>：从前往后推，<code>ve[v] = max(ve[u] + w(u,v))</code>。v3 有两条路进来：<code>v1→v3</code> 是 3+2&#x3D;5，<code>v2→v3</code> 是 2+4&#x3D;6，取大的 6。因为 v3 这个事件要等所有前驱都完成才能发生。</li>
+<li><code>vl</code>：从后往前推，<code>vl[u] = min(vl[v] - w(u,v))</code>。v1 有两条路出去：到 v3 是 6-2&#x3D;4，到 v4 是 8-3&#x3D;5，取小的 4。因为 v1 必须保证所有后继都不耽误。</li>
+</ul>
+<p><code>ve[5] = 9</code> 就是总工期，<code>vl[5]</code> 也必须是 9（终点不能再拖）。把两个数组相减，得到每个事件的机动时间：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>v0</th>
+<th>v1</th>
+<th>v2</th>
+<th>v3</th>
+<th>v4</th>
+<th>v5</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ve</code></td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+<td>6</td>
+<td>6</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>vl</code></td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>6</td>
+<td>8</td>
+<td>9</td>
+</tr>
+<tr>
+<td><code>vl - ve</code></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>时差为 0 的事件（v0、v2、v3、v5）正好串成 <code>v0→v2→v3→v5</code>，跟上面那张 4 条路径的表对上了：它就是长度为 9 的那条最长路径。v1 有 1 天机动，v4 有 2 天机动。</p>
+<h2 id="活动表：l-e-0-的就是关键活动"><a href="#活动表：l-e-0-的就是关键活动" class="headerlink" title="活动表：l - e &#x3D; 0 的就是关键活动"></a>活动表：l - e &#x3D; 0 的就是关键活动</h2><figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs tap">  活动       e   l l-e 权 是否关键<br>  v0→v1   <span class="hljs-number"> 0 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 3 </span><br>  v0→v2   <span class="hljs-number"> 0 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 2 </span>★<br>  v1→v3   <span class="hljs-number"> 3 </span> <span class="hljs-number"> 4 </span> <span class="hljs-number"> 1 </span> <span class="hljs-number"> 2 </span><br>  v1→v4   <span class="hljs-number"> 3 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 3 </span><br>  v2→v3   <span class="hljs-number"> 2 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 4 </span>★<br>  v2→v4   <span class="hljs-number"> 2 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 3 </span> <span class="hljs-number"> 3 </span><br>  v3→v5   <span class="hljs-number"> 6 </span> <span class="hljs-number"> 6 </span> <span class="hljs-number"> 0 </span> <span class="hljs-number"> 3 </span>★<br>  v4→v5   <span class="hljs-number"> 6 </span> <span class="hljs-number"> 8 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 1 </span><br><br>关键活动<span class="hljs-number"> 3 </span>项 / 共<span class="hljs-number"> 8 </span>项；关键活动权之和 = 9，工期 = 9，两者相等（关键路径上不能有空转）<br></code></pre></td></tr></table></figure>
+
+<p><code>e</code> 是活动最早开始时间（等于起点事件的 <code>ve</code>），<code>l</code> 是最迟开始时间（等于终点事件的 <code>vl</code> 减活动时长）。8 项活动里只有 <code>v0→v2</code>、<code>v2→v3</code>、<code>v3→v5</code> 三项时差为 0，连起来正是 <code>v0→v2→v3→v5</code>，2+4+3&#x3D;9。程序最后那行「关键活动权之和 &#x3D; 工期」是一个好用的自检：<strong>只要关键路径唯一</strong>，把所有关键活动的权加起来就必然等于工期。</p>
+<p><img src="/zh/images/c-ds/topological-sort-and-critical-path/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：拓扑排序与两遍递推"></p>
+<p><img src="/zh/images/c-ds/topological-sort-and-critical-path/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：ve/vl 表与关键活动标记"></p>
+<h2 id="改一条边的权，看工期怎么动"><a href="#改一条边的权，看工期怎么动" class="headerlink" title="改一条边的权，看工期怎么动"></a>改一条边的权，看工期怎么动</h2><p>光看静态的表还不够，我把几条边的权改了一下重算（用同一套正推逆推逻辑），四个实验结果比结论更有说服力：</p>
+<table>
+<thead>
+<tr>
+<th>改动</th>
+<th>工期</th>
+<th>关键活动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>原图</td>
+<td>9</td>
+<td>3 项：<code>v0→v2</code>、<code>v2→v3</code>、<code>v3→v5</code></td>
+</tr>
+<tr>
+<td>非关键 <code>v1→v4</code> 从 3 缩到 1</td>
+<td>仍是 9</td>
+<td>不变（3 项）</td>
+</tr>
+<tr>
+<td>关键 <code>v3→v5</code> 从 3 缩到 2</td>
+<td>8</td>
+<td>仍 3 项</td>
+</tr>
+<tr>
+<td>关键 <code>v2→v3</code> 从 4 缩到 3</td>
+<td>8</td>
+<td>变成 <strong>5 项</strong>：<code>v0→v1</code>、<code>v0→v2</code>、<code>v1→v3</code>、<code>v2→v3</code>、<code>v3→v5</code></td>
+</tr>
+<tr>
+<td>非关键 <code>v1→v3</code> 从 2 加到 3</td>
+<td>仍是 9</td>
+<td>变成 <strong>5 项</strong>，和上一行同一组</td>
+</tr>
+</tbody></table>
+<p>看第三行：<code>v2→v3</code> 只缩短 1 天，工期从 9 掉到 8，但关键活动从 3 项变成了 5 项。原因是此时出现了两条长度都是 8 的关键路径：<code>v0→v2→v3→v5</code>（2+3+3&#x3D;8）和 <code>v0→v1→v3→v5</code>（3+2+3&#x3D;8），它们共用尾巴 <code>v3→v5</code>。这时候如果还按「所有关键活动的权相加」去自检，得到的是 3+2+3+4+3 &#x3D; 15，不等于工期 8 —— 不是算错了，而是<strong>自检的条件「关键路径唯一」不再成立</strong>。正确的说法是「每一条关键路径的权之和都等于工期」，不是「所有关键活动权之和」。</p>
+<p>第四行说明另一件事：<code>v1→v3</code> 原本时差 1，把它从 2 拖到 3 正好把 1 天机动吃光，工期不变，但它也变成关键活动了。也就是说非关键活动不是「随便拖都不影响」，而是「在时差范围内拖不影响」。</p>
+<p>第一行和第五行对比则是「瓶颈会移动」的直接演示：缩短任何一项关键活动，其他原本有时差的路径就可能顶上来成为新瓶颈。真正要压缩工期，得同时压所有并行关键路径。</p>
+<h2 id="两个容易写错的地方"><a href="#两个容易写错的地方" class="headerlink" title="两个容易写错的地方"></a>两个容易写错的地方</h2><p><strong>第一个是 <code>vl</code> 的初值。</strong> 它必须初始化为工期（<code>maxv</code>），不能初始化为 0。我最初在笔记里写「初值 0 会让 8 项全看起来像关键活动」，后来把代码改掉实测了一遍，结论不是那样：</p>
+<figure class="highlight routeros"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs routeros">把 vl 初值从 maxv 改成 0（保留程序里那句 <span class="hljs-keyword">if</span> (vl[i] &lt; 0) vl[i] = 0;）：<br>vl（最迟开始）：<span class="hljs-attribute">v0</span>=0 <span class="hljs-attribute">v1</span>=0 <span class="hljs-attribute">v2</span>=0 <span class="hljs-attribute">v3</span>=0 <span class="hljs-attribute">v4</span>=0 <span class="hljs-attribute">v5</span>=0 <br>  活动       e   l l-e 权 是否关键<br>  v0→v1    0  -3  -3   3 <br>  <span class="hljs-built_in">..</span>.<br>关键活动 0 项 / 共 8 项；关键活动权之和 = 0，工期 = 9，不相等，说明算错了<br></code></pre></td></tr></table></figure>
+
+<p>全部 <code>vl</code> 被压成 0，活动的最迟开始时间 <code>l = vl[to] - w</code> 变成一串负数，一项关键活动都标不出来。去掉那句 <code>if (vl[i] &lt; 0) vl[i] = 0;</code> 的版本更直观：<code>vl</code> 会算出 v0&#x3D;-9、v1&#x3D;-5、v2&#x3D;-7、v3&#x3D;-3、v4&#x3D;-1、v5&#x3D;0 这样的负数，同样一项关键活动都没有。两种错法的表现不同（0 项 vs 0 项，而不是 8 项），但自检行都会打印「不相等，说明算错了」。那句钳位看起来像是保护，实际上只是把负数的错藏起来，不如直接写 <code>assert(vl[i] &gt;= 0)</code> 或者干脆不写。</p>
+<p><strong>第二个是逆推的遍历顺序。</strong> 程序里逆推 <code>vl</code> 时直接按顶点编号从大到小循环：<code>for (i = V-1; i &gt;= 0; i--)</code>。这只有在「拓扑序恰好等于顶点编号顺序」时才成立——本图恰好满足（v0、v1、v2、v3、v4、v5 是一个合法拓扑序），但把顶点编号打乱、或者换一张图，就得用拓扑排序输出的序列的逆序来推 <code>vl</code>。正确做法是先跑一遍拓扑排序把序列存下来，正推时按序列正序遍历，逆推时按序列逆序遍历；这个改动只在 <code>for</code> 循环的取值上，不改任何公式。</p>
+<h2 id="心得：为什么关键路径值得单独学"><a href="#心得：为什么关键路径值得单独学" class="headerlink" title="心得：为什么关键路径值得单独学"></a>心得：为什么关键路径值得单独学</h2><p>关键路径回答的是「<strong>这个工程最短要多久，以及哪些环节一天都不能拖</strong>」。</p>
+<ul>
+<li>缩短非关键活动的时间，工期<strong>一点不变</strong>（<code>v1→v4</code> 原本 3、最迟 5，缩到 1 也不影响 9）</li>
+<li>缩短关键活动的时间，工期直接变短</li>
+<li>但缩短关键活动之后，<strong>关键路径可能转移</strong>——原来 9 的那条 <code>v0→v2→v3→v5</code> 的 <code>v2→v3</code> 缩 1 天之后，另一条 <code>v0→v1→v3→v5</code> 立刻顶上来，变成两条 8 天的关键路径并排卡着</li>
+</ul>
+<p>这种「瓶颈会移动」的性质，在项目管理里叫关键链，在这本教材里只提了一句。真正要调度资源时，得反复重算关键路径。我的程序里两次重算就是手工改边权再跑一遍，谈不上自动化，但把「改一条、看全局」的因果关系摆清楚了。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本的 <code>TopologicalSort</code> 用栈存零入度顶点，我用队列；两者都对，差别只在输出的拓扑序不同（有多个合法序时）。我把 4 个合法序全枚举出来做了对照，课本没有这一项</li>
+<li>课本的 <code>CriticalPath</code> 先算 <code>ve</code> 再算 <code>vl</code>，我照做，但把活动表和 <code>vl - ve</code> 的事件时差表也打出来了——课本只给算法，没给这种可对照的表</li>
+<li>逆推 <code>vl</code> 时我直接按顶点编号从大到小遍历，前提是这张图的拓扑序恰好与编号一致；一般情况应该用拓扑序的逆序（正文里已点明）</li>
+<li>补了 4 条源点到汇点路径的长度表（8、7、9、6），并做了 4 组改边权实验，说明工期压缩、时差吃满和多条关键路径下「关键活动权之和 &#x3D; 工期」这条自检会失效</li>
+<li>纠正了草稿里「<code>vl</code> 初值为 0 会让 8 项全变关键活动」的说法：实测是 0 项关键活动，自检行直接报错</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%8B%93%E6%89%91%E6%8E%92%E5%BA%8F/" class="print-no-link">#拓扑排序</a>
+      
+        <a href="/zh/tags/%E5%85%B3%E9%94%AE%E8%B7%AF%E5%BE%84/" class="print-no-link">#关键路径</a>
+      
+        <a href="/zh/tags/AOE/" class="print-no-link">#AOE</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>7.5 拓扑排序与关键路径：工期 9，关键活动 3 项，4 条路径里最长的才是瓶颈</div>
+      <div>https://sbti.love/zh/topological-sort-and-critical-path/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月18日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/dynamic-storage-management/" title="8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">8.2 动态存储管理：伙伴系统怎么切、怎么并，4 次申请占掉 60 格只要了 38 格</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/counting-trees-catalan/" title="6.8 树的计数：漏了空子树 14 种只剩 9 种，纯左链排在最后一行">
+                        <span class="hidden-mobile">6.8 树的计数：漏了空子树 14 种只剩 9 种，纯左链排在最后一行</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/topological-sort-and-critical-path/" hreflang="en" lang="en">EN</a><a href="/zh/topological-sort-and-critical-path/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

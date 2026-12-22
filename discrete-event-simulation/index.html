@@ -1,0 +1,1034 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 3.5 closes chapter 3 and is the one part of the book that reads like an exam word problem: a bank keeps a single teller, customers arrive one after another, the teller serves them one at a tim">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation">
+<meta property="og:url" content="https://sbti.love/discrete-event-simulation/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 3.5 closes chapter 3 and is the one part of the book that reads like an exam word problem: a bank keeps a single teller, customers arrive one after another, the teller serves them one at a tim">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/discrete-event-simulation/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/discrete-event-simulation/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-13T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.199Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="discrete-event simulation">
+<meta property="article:tag" content="queue">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/discrete-event-simulation/01-terminal-code.png">
+  
+  
+  
+  <title>3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/discrete-event-simulation/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/discrete-event-simulation/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/discrete-event-simulation/"><link rel="canonical" href="https://sbti.love/discrete-event-simulation/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-13 06:40" pubdate>
+          December 13, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          7.8k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          66 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 3.5 closes chapter 3 and is the one part of the book that reads like an exam word problem: a bank keeps a single teller, customers arrive one after another, the teller serves them one at a time, and we want the average waiting time.</p>
+<p>What it actually is, is <strong>the first lesson in event-driven programming</strong>. I wrote it as a program that really runs and prints six columns per customer — arrival, service, start, finish, wait:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><code class="hljs tap">客户  到达  服务  开始  离开  等待<br>  <span class="hljs-number"> 1 </span>   <span class="hljs-number"> 0 </span>   <span class="hljs-number"> 4 </span>   <span class="hljs-number"> 0 </span>   <span class="hljs-number"> 4 </span>    0<br>  <span class="hljs-number"> 2 </span>   <span class="hljs-number"> 4 </span>   <span class="hljs-number"> 6 </span>   <span class="hljs-number"> 4 </span>  <span class="hljs-number"> 10 </span>    0<br>  <span class="hljs-number"> 3 </span>   <span class="hljs-number"> 5 </span>  <span class="hljs-number"> 10 </span>  <span class="hljs-number"> 10 </span>  <span class="hljs-number"> 20 </span>    5<br>  <span class="hljs-number"> 4 </span>  <span class="hljs-number"> 13 </span>   <span class="hljs-number"> 8 </span>  <span class="hljs-number"> 20 </span>  <span class="hljs-number"> 28 </span>    7<br>  <span class="hljs-number"> 5 </span>  <span class="hljs-number"> 21 </span>   <span class="hljs-number"> 4 </span>  <span class="hljs-number"> 28 </span>  <span class="hljs-number"> 32 </span>    7<br>  <span class="hljs-number"> 6 </span>  <span class="hljs-number"> 28 </span>   <span class="hljs-number"> 7 </span>  <span class="hljs-number"> 32 </span>  <span class="hljs-number"> 39 </span>    4<br>  <span class="hljs-number"> 7 </span>  <span class="hljs-number"> 30 </span>  <span class="hljs-number"> 10 </span>  <span class="hljs-number"> 39 </span>  <span class="hljs-number"> 49 </span>    9<br>  <span class="hljs-number"> 8 </span>  <span class="hljs-number"> 37 </span>   <span class="hljs-number"> 6 </span>  <span class="hljs-number"> 49 </span>  <span class="hljs-number"> 55 </span>   12<br>  <span class="hljs-number"> 9 </span>  <span class="hljs-number"> 41 </span>   <span class="hljs-number"> 6 </span>  <span class="hljs-number"> 55 </span>  <span class="hljs-number"> 61 </span>   14<br> <span class="hljs-number"> 10 </span>  <span class="hljs-number"> 43 </span>  <span class="hljs-number"> 10 </span>  <span class="hljs-number"> 61 </span>  <span class="hljs-number"> 71 </span>   18<br>  ...<br> <span class="hljs-number"> 20 </span> <span class="hljs-number"> 162 </span>   <span class="hljs-number"> 7 </span> <span class="hljs-number"> 162 </span> <span class="hljs-number"> 169 </span>    0<br><br>平均等待 3.50 分钟，最长队列<span class="hljs-number"> 2 </span>人，空转<span class="hljs-number"> 31 </span>分钟<br>营业时长<span class="hljs-number"> 169 </span>分钟，柜台利用率 81.7%<br></code></pre></td></tr></table></figure>
+
+<p><img src="/images/c-ds/discrete-event-simulation/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: event timeline plus queue plus an LCG for the random numbers"></p>
+<h2 id="Exactly-two-kinds-of-event"><a href="#Exactly-two-kinds-of-event" class="headerlink" title="Exactly two kinds of event"></a>Exactly two kinds of event</h2><p>Only two things ever happen on this timeline: <strong>a customer arrives</strong>, and <strong>a customer leaves the counter</strong>. Everything reduces to one sentence — <strong>whichever time is earlier gets processed first.</strong></p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">if</span> (qempty(&amp;q) &amp;&amp; i &lt; NC &amp;&amp; now &lt; c[i].arrive) &#123;<br>    idle += c[i].arrive - now;        <span class="hljs-comment">/* 柜台空转，时间跳到下一位到达 */</span><br>    now = c[i].arrive;<br>&#125;<br><span class="hljs-keyword">while</span> (i &lt; NC &amp;&amp; c[i].arrive &lt;= now) &#123; qpush(&amp;q, i); ... i++; &#125;<br><span class="hljs-keyword">if</span> (!qempty(&amp;q) &amp;&amp; busy_until &lt;= now) &#123; <span class="hljs-comment">/* 接客，算等待，更新 busy_until */</span> &#125;<br>now = busy_until;                      <span class="hljs-comment">/* 直接跳到“下一位离开”的时刻 */</span><br></code></pre></td></tr></table></figure>
+
+<p><strong>That last line, <code>now = busy_until</code>, is the whole trick.</strong> Without it the only option is to advance one minute at a time, which means 169 iterations to cover a 169-minute day — the vast majority of them doing absolutely nothing except incrementing <code>now</code>. Slow, and worse, unreadable. <strong>The heart of event-driven design is: do not wait, jump straight to the next moment when something happens.</strong></p>
+<p>This is also where simulation stops matching its everyday reputation. A simulation does not “update the world once per time step”; it <strong>wakes up only at the moments the world actually changes</strong>. Traffic flow, CPU scheduling, packet loss, inventory replenishment — identical skeleton: <strong>an event queue, a state machine, a set of counters.</strong></p>
+<h2 id="The-first-five-customers-by-hand"><a href="#The-first-five-customers-by-hand" class="headerlink" title="The first five customers, by hand"></a>The first five customers, by hand</h2><p>The code slides past too easily, so work the first few rows manually. There is exactly one rule: <code>start = max(arrive, busy_until)</code>, and <code>wait = start - arrive</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Customer</th>
+<th>Arrive</th>
+<th>Service</th>
+<th><code>busy_until</code> when he walks in</th>
+<th>Start</th>
+<th>Wait</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>6</td>
+<td>4</td>
+<td>4</td>
+<td>0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>5</td>
+<td>10</td>
+<td>10</td>
+<td>10</td>
+<td>5</td>
+</tr>
+<tr>
+<td>4</td>
+<td>13</td>
+<td>8</td>
+<td>20</td>
+<td>20</td>
+<td>7</td>
+</tr>
+<tr>
+<td>5</td>
+<td>21</td>
+<td>4</td>
+<td>28</td>
+<td>28</td>
+<td>7</td>
+</tr>
+</tbody></table>
+<p>Customer 3 is the turning point: he shows up at minute 5, but customer 2 is busy until minute 10, so he waits five minutes. <strong>From that row onward <code>busy_until</code> exceeds <code>arrive</code>, and the queue starts to matter.</strong> Had every customer arrived while the counter stood empty, the queue would never hold anything and this section would have nothing to teach — <strong>the entire difficulty of simulation comes from the instant arrivals outpace service.</strong></p>
+<p>The <code>max(arrive, busy_until)</code> formula buys one more thing for free: <strong>the start time can never precede the arrival time.</strong> Time running backwards is the most common and most invisible bug in simulation code — the computed wait goes negative, the negatives drag the average down, and the final number looks reassuringly sensible while being complete nonsense. The <code>max</code> makes it structurally impossible.</p>
+<h2 id="Reading-81-7"><a href="#Reading-81-7" class="headerlink" title="Reading 81.7%"></a>Reading 81.7%</h2><p>The counter is open 169 minutes and idles for 31, so it is genuinely serving for <code>169 - 31 = 138</code> minutes: <code>138 / 169 = 81.66%</code>, rounded to 81.7%.</p>
+<p><strong>Utilisation is the single most useful number in queueing, because it almost entirely determines the shape of waiting time.</strong> At 50% waiting is noise. At 80% it becomes noticeable. Past 95% it stops being “a bit longer” and goes <strong>exponential</strong> — for a single server the average wait scales roughly with <code>ρ / (1 - ρ)</code> times the service time, which is a factor of 19 at <code>ρ = 0.95</code> and 99 at <code>ρ = 0.99</code>. <strong>Every step toward 100% doubles the wait.</strong></p>
+<p>That is why a bank opens four windows instead of making one teller four times faster. <strong>The goal is not to lower utilisation; it is to make the waiting time controllable.</strong> Four windows means four independent queues: one stuck customer delays his own line and nobody else’s.</p>
+<p>The parameters here are an interarrival gap of 2–14 minutes (mean 8) against a service time of 2–10 minutes (mean 6). Arrivals come slightly slower than service completes, so the queue occasionally reaches two people and never runs away — <strong>an average wait of 3.50 minutes is exactly the “pleasantly busy” regime.</strong></p>
+<h2 id="Overload-does-not-slow-the-system-down-it-breaks-it"><a href="#Overload-does-not-slow-the-system-down-it-breaks-it" class="headerlink" title="Overload does not slow the system down, it breaks it"></a>Overload does not slow the system down, it breaks it</h2><p>My first run used an interarrival gap of 1–8 minutes (mean 4.5) with service still at 2–10 (mean 6). Result: <strong>average wait 24 minutes, longest queue 8, utilisation 100%.</strong></p>
+<p>That is not “seven times slower”, it is a different regime. Service intensity <code>ρ = λ × S = (1/4.5) × 6 ≈ 1.33 &gt; 1</code>, and <strong>once ρ exceeds 1 the queue grows linearly with time and never catches up</strong> — the longer the day runs, the longer the line. There is no steady state to converge to.</p>
+<p>A sanity check with Little’s law: <code>L = λW</code>, where <code>λ ≈ 0.222 customers/minute</code> and <code>W = wait + service ≈ 24 + 6 = 30 minutes</code>, gives <code>L ≈ 6.7</code>. The run reports 8 in the system (including the one being served), same order of magnitude. <strong>Which means the accounting is not off.</strong> That check is worth doing every time: simulation numbers most often go wrong in “who exactly am I counting”, and Little’s law depends only on conservation, never on implementation details.</p>
+<p>Switching back to 2–14 stabilises it immediately. <strong>Two parameter sets that differ only slightly produce results an order of magnitude apart</strong> — that is queueing behaviour near the critical point, and it is why capacity planning can never be done on average load alone. You plan for headroom.</p>
+<p><img src="/images/c-ds/discrete-event-simulation/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Actually running it: average wait 3.50 minutes, utilisation 81.7%"></p>
+<h2 id="A-detail-nobody-mentions-modulo-13-is-biased"><a href="#A-detail-nobody-mentions-modulo-13-is-biased" class="headerlink" title="A detail nobody mentions: modulo 13 is biased"></a>A detail nobody mentions: modulo 13 is biased</h2><p>The random numbers come from a hand-rolled LCG:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">unsigned</span> seed = <span class="hljs-number">20261208</span>;<br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">rnd_range</span><span class="hljs-params">(<span class="hljs-type">int</span> lo, <span class="hljs-type">int</span> hi)</span> &#123;<br>    seed = seed * <span class="hljs-number">1103515245u</span> + <span class="hljs-number">12345u</span>;<br>    <span class="hljs-keyword">return</span> lo + (<span class="hljs-type">int</span>)((seed &gt;&gt; <span class="hljs-number">16</span>) % (<span class="hljs-type">unsigned</span>)(hi - lo + <span class="hljs-number">1</span>));<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Writing my own instead of calling <code>rand()</code> is about <strong>reproducibility</strong>, not speed. <code>rand()</code>‘s sequence is implementation-defined, so the same source prints a different average wait on macOS and on Linux, and every number in this post becomes unreproducible. Fixed seed plus a known LCG gives the same output anywhere.</p>
+<p>But <code>(seed &gt;&gt; 16) % 13</code> is itself biased: <code>2^16 = 65536</code> and <code>65536 = 13 × 5041 + 3</code>, so <strong>three of the thirteen residues occur 5042 times while the other ten occur 5041 times</strong> — a maximum deviation of about <code>1/5041 ≈ 0.02%</code>.</p>
+<p>Two hundredths of a percent cannot move a 3.5-minute average, <strong>but the pattern is worth remembering: any modulus whose divisor is not a power of two is biased.</strong> A rigorous simulator rejects the tail (draw again if you land past the largest multiple), at the cost of occasionally drawing twice. <strong>The moment the same shortcut is used for Monte Carlo sampling, A&#x2F;B bucketing, or random assignment, that bias stops being “doesn’t matter” and starts being “the metric is not trustworthy”.</strong></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Write your own random number generator.</strong> Not for performance — for <strong>reproducibility</strong>. <code>rand()</code> changes with the compiler, and blog posts, benchmarks and regression tests all require “same seed, same numbers”. An LCG is two lines.</p>
+<p><strong>2. A queue means waiting; a stack means going back.</strong> A bank is first-come-first-served, so it must be FIFO. Change the rule to “last arrival served first” and it becomes a stack. <strong>Choosing a data structure is choosing a business rule, not choosing a performance profile.</strong> That sentence carries far more weight in production than in coursework.</p>
+<p><strong>3. The event table can be a linked list, or it can be two integers.</strong> The textbook keeps an ordered list because a general event-driven system has hundreds of pending events. Here there are only “the next arrival” and “the current departure”, so two integers suffice. <strong>When there are two events, do not bolt on a linked list just to look like the textbook</strong> — it turns thirty lines of logic into eighty and drags <code>malloc</code> in with it.</p>
+<p><strong>4. Simulation output must check itself.</strong> I deliberately print redundant columns: <code>start = arrive + wait</code>, <code>finish = start + service</code>. Every row can be verified by eye. <strong>The typical simulation bug is “plausible number, wrong definition”, and an invariant (here, the arithmetic between three columns) catches it far more reliably than a breakpoint.</strong></p>
+<p><strong>5. This section is the prototype for every simulation you will ever write.</strong> Once you have it, SimPy, AnyLogic, even a game engine’s tick loop all read the same way: <strong>a time-ordered event queue, a state, a bag of counters.</strong> The rest is syntax.</p>
+<p><strong>6. Tuning parameters matters more than the algorithm.</strong> One program, one changed interval, and the answer goes from 3.5 minutes to 24. <strong>The algorithm sets the ceiling; the parameters decide where you land.</strong> When sizing a system, compute ρ before discussing optimisation.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook runs four windows and several tellers; I run one window. Multiple windows only means replacing one <code>busy_until</code> with four plus a “pick the earliest free one” step — the logic is unchanged</li>
+<li>The textbook draws interarrival and service times from <code>rand()</code>; I use a fixed-seed LCG so the results are reproducible</li>
+<li>The textbook reports average wait and average queue length; I add idle time and utilisation, which are the two numbers that actually tell you whether the system is healthy</li>
+<li>The textbook maintains the event table as an ordered linked list; I use two variables, because there are only two event types here</li>
+<li>The textbook never shows what overload looks like; I added the ρ &gt; 1 parameter set, because <strong>the failure case is the actual lesson in this section</strong></li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/queue/" class="print-no-link">#queue</a>
+      
+        <a href="/tags/discrete-event-simulation/" class="print-no-link">#discrete-event simulation</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>3.5 Discrete-event simulation: 20 customers, 3.5 minutes of average waiting, 81.7% counter utilisation</div>
+      <div>https://sbti.love/discrete-event-simulation/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 13, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/chunked-linked-string/" title="4.2.3 Chunked linked strings: 19 characters take 60 bytes, a storage density of 32%">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">4.2.3 Chunked linked strings: 19 characters take 60 bytes, a storage density of 32%</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/string-representation/" title="4.1 / 4.2 String representation: the length byte says 14, strlen says 15">
+                        <span class="hidden-mobile">4.1 / 4.2 String representation: the length byte says 14, strlen says 15</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/discrete-event-simulation/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/discrete-event-simulation/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

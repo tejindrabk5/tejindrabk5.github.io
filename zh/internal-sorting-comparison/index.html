@@ -1,0 +1,1107 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="这一节课本用一张大表比较各种排序的时间、空间、稳定性。表格我背不下来，所以干脆写了个程序：同一批 20000 个随机数（种子 20261207，范围 0..99999），七个算法各跑一遍，同时计时和计数，-O0 编译： 12345678910111213N &#x3D; 20000，随机数范围 0..99999算法         耗时       比较       移动直接插入    149.7 ms">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10.7 七种内部排序实测：同一批 20000 个随机数——比较和移动是定值，毫秒数却不是">
+<meta property="og:url" content="https://sbti.love/zh/internal-sorting-comparison/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="这一节课本用一张大表比较各种排序的时间、空间、稳定性。表格我背不下来，所以干脆写了个程序：同一批 20000 个随机数（种子 20261207，范围 0..99999），七个算法各跑一遍，同时计时和计数，-O0 编译： 12345678910111213N &#x3D; 20000，随机数范围 0..99999算法         耗时       比较       移动直接插入    149.7 ms">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/internal-sorting-comparison/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/internal-sorting-comparison/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-21T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.204Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="性能对比">
+<meta property="article:tag" content="排序算法">
+<meta property="article:tag" content="数据结构">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/internal-sorting-comparison/01-terminal-code.png">
+  
+  
+  
+  <title>10.7 七种内部排序实测：同一批 20000 个随机数——比较和移动是定值，毫秒数却不是 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/internal-sorting-comparison/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/internal-sorting-comparison/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/internal-sorting-comparison/"><link rel="canonical" href="https://sbti.love/zh/internal-sorting-comparison/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="10.7 七种内部排序实测：同一批 20000 个随机数——比较和移动是定值，毫秒数却不是"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-21 06:40" pubdate>
+          2026年12月21日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.4k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          37 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">10.7 七种内部排序实测：同一批 20000 个随机数——比较和移动是定值，毫秒数却不是</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>这一节课本用一张大表比较各种排序的时间、空间、稳定性。表格我背不下来，所以干脆写了个程序：<strong>同一批 20000 个随机数（种子 20261207，范围 0..99999），七个算法各跑一遍，同时计时和计数</strong>，<code>-O0</code> 编译：</p>
+<figure class="highlight crmsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><code class="hljs crmsh">N = <span class="hljs-number">20000</span>，随机数范围 <span class="hljs-number">0</span>..<span class="hljs-number">99999</span><br><br>算法         耗时       比较       移动<br>直接插入    <span class="hljs-number">149.7</span> <span class="hljs-keyword">ms</span>    <span class="hljs-title">100001664</span>    <span class="hljs-number">100001674</span><br>希尔          <span class="hljs-number">2.7</span> <span class="hljs-keyword">ms</span>       <span class="hljs-title">599976</span>       <span class="hljs-number">609993</span><br>冒泡        <span class="hljs-number">298.8</span> <span class="hljs-keyword">ms</span>    <span class="hljs-title">199990000</span>    <span class="hljs-number">299945025</span><br>快速          <span class="hljs-number">1.6</span> <span class="hljs-keyword">ms</span>       <span class="hljs-title">463409</span>       <span class="hljs-number">114043</span><br>简单选择    <span class="hljs-number">236.5</span> <span class="hljs-keyword">ms</span>    <span class="hljs-title">199990000</span>        <span class="hljs-number">59967</span><br>堆排序        <span class="hljs-number">2.0</span> <span class="hljs-keyword">ms</span>       <span class="hljs-title">510766</span>       <span class="hljs-number">338436</span><br>归并          <span class="hljs-number">1.9</span> <span class="hljs-keyword">ms</span>       <span class="hljs-title">260912</span>       <span class="hljs-number">574464</span><br><br>比较次数 / N 的比值（看量级）：<br>  冒泡 ≈ N²/<span class="hljs-number">2</span> = <span class="hljs-number">200000000</span>，插入 ≈ N²/<span class="hljs-number">4</span> = <span class="hljs-number">100000000</span>，快排 ≈ N·log2N = <span class="hljs-number">285800</span><br></code></pre></td></tr></table></figure>
+
+<p>我先说最重要的一条：<strong>比较和移动两列是确定值，七次运行的每个数字都一模一样；毫秒那列则每次都在跳。</strong> 下表是我连续跑 4 次的耗时范围，外加原笔记在 M2 上记的另一组：</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>本次 4 跑耗时 (ms)</th>
+<th>原笔记 M2 (ms)</th>
+<th>比较</th>
+<th>移动</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接插入</td>
+<td>137.8 – 149.7</td>
+<td>189.8</td>
+<td>100,001,664</td>
+<td>100,001,674</td>
+</tr>
+<tr>
+<td>希尔</td>
+<td>2.4 – 2.7</td>
+<td>3.0</td>
+<td>599,976</td>
+<td>609,993</td>
+</tr>
+<tr>
+<td>冒泡</td>
+<td>288.0 – 302.2</td>
+<td>653.1</td>
+<td>199,990,000</td>
+<td>299,945,025</td>
+</tr>
+<tr>
+<td>快速</td>
+<td>1.4 – 1.6</td>
+<td>1.8</td>
+<td>463,409</td>
+<td>114,043</td>
+</tr>
+<tr>
+<td>简单选择</td>
+<td>165.8 – 265.7</td>
+<td>376.4</td>
+<td>199,990,000</td>
+<td>59,967</td>
+</tr>
+<tr>
+<td>堆排序</td>
+<td>1.6 – 2.0</td>
+<td>1.8</td>
+<td>510,766</td>
+<td>338,436</td>
+</tr>
+<tr>
+<td>归并</td>
+<td>1.7 – 1.9</td>
+<td>2.3</td>
+<td>260,912</td>
+<td>574,464</td>
+</tr>
+</tbody></table>
+<p>原笔记在 M2 上冒泡是 653 ms，我这边 4 次都在 288–302 ms 之间；机器不同这能解释，但同一台机器上「简单选择」4 次里从 165.8 跳到 265.7，这种级差的抖动说明<strong>毫秒级结论不能凭一次运行下</strong>。原笔记里「快排 1.8、堆 1.8、归并 2.3，差距 30% 以内」这组话本身就落在抖动区间里。</p>
+<h2 id="三个-O-n²-：比较次数只差一半，耗时差三倍"><a href="#三个-O-n²-：比较次数只差一半，耗时差三倍" class="headerlink" title="三个 O(n²)：比较次数只差一半，耗时差三倍"></a>三个 O(n²)：比较次数只差一半，耗时差三倍</h2><p>先把原笔记里一处说法改掉：</p>
+<blockquote>
+<p>「选择排序比较最多（2 亿，比冒泡还多一点，因为它不提前退出）」</p>
+</blockquote>
+<p><strong>两者一模一样，都是 199,990,000 &#x3D; <code>N(N-1)/2</code>。</strong> 这份冒泡代码没有 <code>swapped</code> 提前退出标志，所以每趟都扫满；选择排序也没有「提前退出」这回事。真正的差别在移动列：</p>
+<ul>
+<li>冒泡的移动 299,945,025 &#x3D; 3 × 99,981,675，每次交换三次赋值，交换次数就是逆序对数（随机排列期望 <code>N(N-1)/4 ≈ 99,990,000</code>，实测少了一点，因为 <code>rand() % 100000</code> 有重复值）；</li>
+<li>直接插入的移动 100,001,674 &#x3D; 99,981,675 次移位 + 19,999 次落位 <code>a[j+1] = t</code>。<strong>移位数和冒泡的交换数完全相同——都是逆序对数</strong>，但每次只需 1 次写而不是 3 次，而且写的是相邻位置、连续内存；</li>
+<li>简单选择的移动 59,967 &#x3D; 3 × 19,989 次交换。<code>19,989</code> 和期望 <code>N - H_N = 20000 - 10.48 = 19,989.5</code> 几乎完全吻合（每趟选出最小值的概率是 <code>1/(剩余长度)</code>，不被换走正好等于落在原位）。</li>
+</ul>
+<p>所以耗时 298.8（冒泡）→ 236.5（选择）→ 149.7（插入）的排序，和「移动次数 3 亿 → 6 万 → 1 亿」并不单调，<strong>看的是每次写的代价与访问模式</strong>：选择排序比较 2 亿次全在顺序扫描，极少写内存；插入的写都在相邻位置；冒泡每次交换写三个位置。原笔记「比较次数只是复杂度，缓存局部性才是常数」这句是对的。</p>
+<p>顺带一提，插入排序比较 100,001,664 次里，比「逆序对数」多出来的那 <code>19,989</code> 次是每趟内层循环停下来的那一次比较（<code>a[j] &gt; t</code> 为假），这正是我在 10.2 里算过的「每趟 +1」的来源。</p>
+<h2 id="三个-O-n-log-n-：比较次数也能用理论对"><a href="#三个-O-n-log-n-：比较次数也能用理论对" class="headerlink" title="三个 O(n log n)：比较次数也能用理论对"></a>三个 O(n log n)：比较次数也能用理论对</h2><ul>
+<li><strong>归并 260,912 次比较</strong>：平均比较次数 ≈ <code>n·log2 n - 1.26n = 285,755 - 25,200 = 260,555</code>，实测 260,912，差 0.14%。移动 574,464 &#x3D; 28.7 次&#x2F;元素 ≈ <code>2·log2(20000) = 28.6</code>，和 10.6 的 68 次&#x2F;10 元素是同一个规律（写 <code>tmp</code> + 抄回各一次）。</li>
+<li><strong>快速 463,409 次比较</strong>：明显高于课本公式 <code>2(n+1)H_n - 4n = 339,250</code>（<code>H_20000 = 10.4807</code>），高了 36%。这不是 bug，原因有两个，我在 10.3 里拆过：<ol>
+<li>这份「挖坑」划分会把停在扫描终点的元素搬到对面后再比一次，理论值假设每个元素只和枢轴比一次。用 0..19999 打乱的全不同数组测同一份代码：437,233 次，比公式高 29%；</li>
+<li><code>rand() % 100000</code> 生成 20000 个数，期望有约 2000 对重复，重复键全被推到同一侧，比较次数再涨 6%（437,233 → 463,409）。全不同时移动是 116,847、耗时 1.6 ms，和原例的 114,043 &#x2F; 1.6 ms 基本一致。</li>
+</ol>
+</li>
+<li><strong>堆排序 510,766 次比较，338,436 次移动</strong>：移动是快排的 3 倍，下沉时父和子隔着 <code>2i+1</code> 跳着访问，缓存不友好——所以比较次数比归并几乎多一倍，耗时和快排归并却在上限 2.0 ms 附近。</li>
+</ul>
+<p><strong>结论不变</strong>：数据在内存里、不要求稳定，快排通常最快；要稳定或要最坏 <code>O(n log n)</code> 保证，归并；内存或栈紧张，堆排序。但请把「毫秒」当成带误差棒的数字。</p>
+<h2 id="希尔：比较-60-万，比-n-log2-n-多一倍"><a href="#希尔：比较-60-万，比-n-log2-n-多一倍" class="headerlink" title="希尔：比较 60 万，比 n log2 n 多一倍"></a>希尔：比较 60 万，比 n log2 n 多一倍</h2><p>希尔 599,976 次比较是 <code>n·log2 n = 285,800</code> 的 2.1 倍，但比直接插入的 1 亿少了 167 倍，耗时 2.5 ms 比直接插入快 56 倍。用 <code>n/2</code> 递减的 gap 序列还能跑到这个水平，换成 Knuth 序列（<code>h = 3h + 1</code>）在 10.2 里实测还能再降（12 个数上是 36&#x2F;42 对 39&#x2F;44）。代码十几行、不用辅助数组、不用递归，是性价比最高的一档。</p>
+<p><img src="/zh/images/c-ds/internal-sorting-comparison/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：同一份数据喂给六种排序的计时框架"></p>
+<h2 id="O2-到底改变了什么：一条向量化都没发生"><a href="#O2-到底改变了什么：一条向量化都没发生" class="headerlink" title="-O2 到底改变了什么：一条向量化都没发生"></a><code>-O2</code> 到底改变了什么：一条向量化都没发生</h2><p>原笔记说「开 <code>-O2</code> 后 O(n²) 算法会被向量化，差距会缩小」。我用同一个编译器（Apple clang 17，<code>-std=c99 -O2</code>）编了一遍，并打开 <code>-Rpass-missed=loop-vectorize</code> 看哪些循环没被向量化：</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">sort_all</span>.c:<span class="hljs-number">13</span>:<span class="hljs-number">9</span>  remark: loop not vectorized   ← 直接插入内层<br><span class="hljs-attribute">sort_all</span>.c:<span class="hljs-number">20</span>:<span class="hljs-number">13</span> remark: loop not vectorized   ← 希尔内层<br><span class="hljs-attribute">sort_all</span>.c:<span class="hljs-number">26</span>:<span class="hljs-number">9</span>  remark: loop not vectorized   ← 冒泡内层<br><span class="hljs-attribute">sort_all</span>.c:<span class="hljs-number">44</span>:<span class="hljs-number">9</span>  remark: loop not vectorized   ← 简单选择内层<br><span class="hljs-attribute">sort_all</span>.c:<span class="hljs-number">49</span>:<span class="hljs-number">5</span>  remark: loop not vectorized   ← heapify 下沉循环<br></code></pre></td></tr></table></figure>
+
+<p><strong>一个都没向量化。</strong> 这些循环里有提前退出（<code>a[j] &gt; t</code>、<code>break</code>）或数据依赖（交换），向量化器没法把它们变成 SIMD。但 <code>-O2</code> 下的耗时确实变了（3 次运行）：</p>
+<table>
+<thead>
+<tr>
+<th>算法</th>
+<th>-O0 (ms)</th>
+<th>-O2 (ms)</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接插入</td>
+<td>~140</td>
+<td>28.5 – 34.0</td>
+<td>快 4–5×</td>
+</tr>
+<tr>
+<td>希尔</td>
+<td>~2.5</td>
+<td>1.1 – 1.2</td>
+<td>快 2×</td>
+</tr>
+<tr>
+<td>冒泡</td>
+<td>~294</td>
+<td>92.8 – 97.5</td>
+<td>快 3×</td>
+</tr>
+<tr>
+<td>快速</td>
+<td>~1.5</td>
+<td>0.7 – 1.8</td>
+<td>噪声大</td>
+</tr>
+<tr>
+<td>简单选择</td>
+<td>166 – 266</td>
+<td>290.9 – 292.1</td>
+<td><strong>没快反慢</strong></td>
+</tr>
+<tr>
+<td>堆排序</td>
+<td>~1.6</td>
+<td>0.4</td>
+<td>快 4×</td>
+</tr>
+<tr>
+<td>归并</td>
+<td>~1.7</td>
+<td>0.6</td>
+<td>快 3×</td>
+</tr>
+</tbody></table>
+<p>冒泡&#x2F;快速 的比值从约 210× 缩到约 130×，插入&#x2F;快速 从约 100× 缩到约 40×，量级没变。简单选择在 <code>-O2</code> 下反而稳定地慢了一截（<code>-O0</code> 是 166–266，<code>-O2</code> 三次全在 291 左右），我没有深究原因，但这种事恰好说明：<strong>不实测就别预测编译器</strong>。</p>
+<h2 id="7-个算法真的排对了吗"><a href="#7-个算法真的排对了吗" class="headerlink" title="7 个算法真的排对了吗"></a>7 个算法真的排对了吗</h2><p>原程序每个算法跑完就把数组 <code>free</code> 了，没检查输出。我在副本里 <code>free</code> 之前加了一遍有序性校验，七个算法全部通过（没有一条 <code>NOT SORTED</code>）。这也说明「比较&#x2F;移动计数」不是靠坏实现凑出来的。</p>
+<h2 id="严格弱序：一个真实会出错的比较器"><a href="#严格弱序：一个真实会出错的比较器" class="headerlink" title="严格弱序：一个真实会出错的比较器"></a>严格弱序：一个真实会出错的比较器</h2><p>心得里说 <code>qsort</code> 的比较函数 <code>return a - b</code> 在溢出时会出错，我写了个最小复现：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">bad</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">void</span> *x, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *y)</span> &#123; <span class="hljs-keyword">return</span> *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)x - *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)y; &#125;<br><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">good</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">void</span> *x, <span class="hljs-type">const</span> <span class="hljs-type">void</span> *y)</span> &#123; <span class="hljs-type">int</span> a = *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)x, b = *(<span class="hljs-type">const</span> <span class="hljs-type">int</span> *)y; <span class="hljs-keyword">return</span> (a &gt; b) - (a &lt; b); &#125;<br></code></pre></td></tr></table></figure>
+
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs dns"><span class="hljs-keyword">a</span> - b 版: <span class="hljs-number">2147483647</span> -<span class="hljs-number">2147483648</span> <span class="hljs-number">0</span> <span class="hljs-number">5</span><br><span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>&gt;b<span class="hljs-punctuation">)</span>-<span class="hljs-punctuation">(</span><span class="hljs-keyword">a</span>&lt;b<span class="hljs-punctuation">)</span> 版: -<span class="hljs-number">2147483648</span> <span class="hljs-number">0</span> <span class="hljs-number">5</span> <span class="hljs-number">2147483647</span><br></code></pre></td></tr></table></figure>
+
+<p>输入 <code>[INT_MAX, INT_MIN, 0, 5]</code>：<code>INT_MAX - INT_MIN</code> 溢出成回绕值，比较器给出错误的符号，<code>qsort</code> 输出<strong>根本没排好</strong>；<code>(a &gt; b) - (a &lt; b)</code> 版正确。很多语言的标准库都要求比较器满足严格弱序，这一个减法就把它破坏了。</p>
+<p><img src="/zh/images/c-ds/internal-sorting-comparison/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：-O0 下 n=1000/5000 的耗时对照表"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 时间复杂度是渐进记号，不是秒表。</strong> 2 亿次比较在这台机器上 0.3 秒，在二十年前的机器上要好几秒。看复杂度判断「能不能用」，看实测判断「用哪个」——而实测要多次取范围，不要引用单次毫秒。</p>
+<p><strong>2. 计时用 <code>clock()</code> 不用 <code>time()</code>。</strong> <code>time()</code> 精度是秒，1.5 ms 和 2.0 ms 根本分不出来。<code>clock()</code> 给 CPU 时间，精度到微秒。必须同一批数据、同一编译选项比较。</p>
+<p><strong>3. 选择四条线：</strong> 小数据（n &lt; 50）直接插入；一般数据求快快排（三数取中 + 小区间插入）；要稳定归并（或 TimSort）；要最坏 <code>O(n log n)</code> 保证或怕递归栈，堆排序。</p>
+<p><strong>4. 实际工程里没人手写快排。</strong> C 的 <code>qsort</code>、C++ 的 <code>std::sort</code>（内省排序：快排 + 堆排 + 插入）、Java 的 <code>Arrays.sort</code> 都是几十年打磨的混合策略。这一章的价值是让你看懂「库函数为什么这么写」。</p>
+<p><strong>5. 比较函数必须是严格弱序。</strong> <code>return a - b</code> 在 <code>int</code> 溢出时给错符号，复现里直接把数组排成乱的。写法是 <code>(a &gt; b) - (a &lt; b)</code>，或先转成更宽的类型再减。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 10.7 是纯理论表格（平均&#x2F;最好&#x2F;最坏&#x2F;辅助空间&#x2F;稳定性），没有实测数据</li>
+<li>我的计时是 <code>-O0</code> 编译；另测了 <code>-O2</code>：没有内层循环被向量化，简单选择反而变慢</li>
+<li>课本列了「基数排序」，我在 10.6 单独测过，它的比较次数是 0，不在这张表的口径里</li>
+<li>纠正了原笔记「选择排序比较次数比冒泡还多一点」：两者都是 199,990,000 &#x3D; <code>N(N-1)/2</code></li>
+<li>补了 4 次重复运行看耗时抖动、7 个算法的有序性校验、快速排序在「有重复 463,409」与「全不同 437,233」两种输入下的对照，以及 <code>qsort</code> 比较器溢出的最小复现</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%8E%92%E5%BA%8F%E7%AE%97%E6%B3%95/" class="print-no-link">#排序算法</a>
+      
+        <a href="/zh/tags/%E6%80%A7%E8%83%BD%E5%AF%B9%E6%AF%94/" class="print-no-link">#性能对比</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>10.7 七种内部排序实测：同一批 20000 个随机数——比较和移动是定值，毫秒数却不是</div>
+      <div>https://sbti.love/zh/internal-sorting-comparison/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月21日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/replacement-selection/" title="11.3–11.4 置换-选择与最佳归并树：内存 6 条排出 11 条一段，3 段取代 5 段只需 49 条 I/O；但「120 降到 74」是两个例子拼的">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">11.3–11.4 置换-选择与最佳归并树：内存 6 条排出 11 条一段，3 段取代 5 段只需 49 条 I/O；但「120 降到 74」是两个例子拼的</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/merge-and-radix-sort/" title="10.5–10.6 归并与基数排序：同排 10 个三位数，一个比 20 次、一个 0 次——归并的真实区间是 15 到 25">
+                        <span class="hidden-mobile">10.5–10.6 归并与基数排序：同排 10 个三位数，一个比 20 次、一个 0 次——归并的真实区间是 15 到 25</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/internal-sorting-comparison/" hreflang="en" lang="en">EN</a><a href="/zh/internal-sorting-comparison/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

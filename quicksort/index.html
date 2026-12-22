@@ -1,0 +1,1014 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Quicksort is my favorite section of this chapter. The two-pointer hole-filling partition is only a dozen lines, and nearly every one of those lines hides a detail that can bite you in an interview or">
+<meta property="og:type" content="article">
+<meta property="og:title" content="10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops">
+<meta property="og:url" content="https://sbti.love/quicksort/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Quicksort is my favorite section of this chapter. The two-pointer hole-filling partition is only a dozen lines, and nearly every one of those lines hides a detail that can bite you in an interview or">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/quicksort/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/quicksort/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-21T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.201Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="partition">
+<meta property="article:tag" content="quicksort">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/quicksort/01-terminal-code.png">
+  
+  
+  
+  <title>10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/quicksort/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/quicksort/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/quicksort/"><link rel="canonical" href="https://sbti.love/quicksort/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-21 06:40" pubdate>
+          December 21, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          9.6k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          81 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Quicksort is my favorite section of this chapter. The two-pointer hole-filling partition is only a dozen lines, and nearly every one of those lines hides a detail that can bite you in an interview or in production.</p>
+<p>I copied the textbook’s <code>Partition</code> verbatim and added three counters — comparisons, moves, recursion depth — then ran it on two 12-element inputs: one random, one already sorted.</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><code class="hljs tap">随机序列： <span class="hljs-number"> 49 </span><span class="hljs-number"> 38 </span><span class="hljs-number"> 65 </span><span class="hljs-number"> 97 </span><span class="hljs-number"> 76 </span><span class="hljs-number"> 13 </span><span class="hljs-number"> 27 </span><span class="hljs-number"> 49 </span><span class="hljs-number"> 55 </span> <span class="hljs-number"> 4 </span><span class="hljs-number"> 88 </span> 21<br>排完      <span class="hljs-number"> 4 </span><span class="hljs-number"> 13 </span><span class="hljs-number"> 21 </span><span class="hljs-number"> 27 </span><span class="hljs-number"> 38 </span><span class="hljs-number"> 49 </span><span class="hljs-number"> 49 </span><span class="hljs-number"> 55 </span><span class="hljs-number"> 65 </span><span class="hljs-number"> 76 </span><span class="hljs-number"> 88 </span> 97<br>  比较<span class="hljs-number"> 41 </span>次，移动<span class="hljs-number"> 26 </span>次，递归深度最大 5<br><br>已升序序列：  <span class="hljs-number"> 1 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 3 </span> <span class="hljs-number"> 4 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 6 </span> <span class="hljs-number"> 7 </span> <span class="hljs-number"> 8 </span> <span class="hljs-number"> 9 </span><span class="hljs-number"> 10 </span><span class="hljs-number"> 11 </span> 12<br>排完      <span class="hljs-number"> 1 </span> <span class="hljs-number"> 2 </span> <span class="hljs-number"> 3 </span> <span class="hljs-number"> 4 </span> <span class="hljs-number"> 5 </span> <span class="hljs-number"> 6 </span> <span class="hljs-number"> 7 </span> <span class="hljs-number"> 8 </span> <span class="hljs-number"> 9 </span><span class="hljs-number"> 10 </span><span class="hljs-number"> 11 </span> 12<br>  比较<span class="hljs-number"> 66 </span>次，移动<span class="hljs-number"> 22 </span>次，递归深度最大 12<br></code></pre></td></tr></table></figure>
+
+<p>The textbook’s partition looks like this:</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">partition</span><span class="hljs-params">(<span class="hljs-type">int</span> a[], <span class="hljs-type">int</span> low, <span class="hljs-type">int</span> high)</span> &#123;<br>    <span class="hljs-type">int</span> pivot = a[low];              <span class="hljs-comment">/* 课本 10.3：取第一个元素作枢轴 */</span><br>    <span class="hljs-keyword">while</span> (low &lt; high) &#123;<br>        <span class="hljs-keyword">while</span> (low &lt; high &amp;&amp; (g_cmp++, a[high] &gt;= pivot)) high--;<br>        a[low] = a[high]; g_swap++;<br>        <span class="hljs-keyword">while</span> (low &lt; high &amp;&amp; (g_cmp++, a[low] &lt;= pivot)) low++;<br>        a[high] = a[low]; g_swap++;<br>    &#125;<br>    a[low] = pivot;<br>    <span class="hljs-keyword">return</span> low;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Seeing 41 versus 66 comparisons and depth 5 versus 12, the original note concluded that sorted input hits the worst case <code>n(n-1)/2 = 66</code>. After adding more inputs and splitting the counters, I found that claim — and a few others — needs correcting.</p>
+<h2 id="First-take-the-counters-apart-those-22-“moves”-never-moved-a-single-byte"><a href="#First-take-the-counters-apart-those-22-“moves”-never-moved-a-single-byte" class="headerlink" title="First, take the counters apart: those 22 “moves” never moved a single byte"></a>First, take the counters apart: those 22 “moves” never moved a single byte</h2><p><code>g_swap++</code> follows each assignment unconditionally, and the loop body still runs once when <code>low == high</code>. At that point <code>a[low] = a[high]</code> and <code>a[high] = a[low]</code> are both writing a cell onto itself.</p>
+<p>In a scratch copy I separated writes with <code>low != high</code> (real) from <code>low == high</code> (self-write):</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs tap">随机(原例)       比较<span class="hljs-number"> 41 </span>移动 26（真写 15，空写 11） 划分<span class="hljs-number"> 8 </span>趟 深度 5<br>升序 1..12       比较<span class="hljs-number"> 66 </span>移动 22（真写  0，空写 22） 划分<span class="hljs-number"> 11 </span>趟 深度 12<br>降序 12..1       比较<span class="hljs-number"> 72 </span>移动 22（真写  6，空写 16） 划分<span class="hljs-number"> 11 </span>趟 深度 12<br>全相等<span class="hljs-number"> 12 </span>个<span class="hljs-number"> 7 </span>  比较<span class="hljs-number"> 66 </span>移动 22（真写  0，空写 22） 划分<span class="hljs-number"> 11 </span>趟 深度 12<br></code></pre></td></tr></table></figure>
+
+<p>On ascending input all 22 “moves” are self-writes: <strong>not one element in the array is actually relocated</strong>, because once the pointers meet, the rest is just writing a cell to itself. On the random input only 15 of 26 writes are real. And the final <code>a[low] = pivot</code> — one real write per partition, 8 of them in the random example — is not counted at all.</p>
+<p>So “26 moves &#x2F; 22 moves” is at best an upper bound on store instructions, not a count of elements moved. Over 200,000 random permutations the mean move counter is 23.67 &#x3D; 12.17 real writes + 11.50 self-writes. Half of it is fake.</p>
+<h2 id="Why-ascending-input-degrades"><a href="#Why-ascending-input-degrades" class="headerlink" title="Why ascending input degrades"></a>Why ascending input degrades</h2><p>When the input is already sorted, the first element is the minimum. The right pointer scans from the end and <code>a[high] &gt;= pivot</code> is always true, so it walks all the way down to <code>low</code>; the second <code>while</code> doesn’t execute a single comparison. Each partition places exactly one element (the leftmost one), then recurses on the remaining <code>n-1</code>, so the recursion tree collapses into a chain:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">1</span> | <span class="hljs-number">2</span> <span class="hljs-number">3</span> <span class="hljs-number">4</span> ... <span class="hljs-number">12</span><br>    <span class="hljs-attribute">2</span> | <span class="hljs-number">3</span> <span class="hljs-number">4</span> ... <span class="hljs-number">12</span><br>        <span class="hljs-attribute">3</span> | <span class="hljs-number">4</span> ... <span class="hljs-number">12</span><br></code></pre></td></tr></table></figure>
+
+<p>The comparison count is <code>11 + 10 + ... + 1 = 66</code>, exactly <code>n(n-1)/2</code>. The depth of 12 comes from calls <code>qsort_rec(0,11)</code>, <code>qsort_rec(1,11)</code>, … down to <code>(11,11)</code>; the counter also counts the empty-range calls.</p>
+<h2 id="Descending-input-72-comparisons-past-the-textbook-worst-case"><a href="#Descending-input-72-comparisons-past-the-textbook-worst-case" class="headerlink" title="Descending input: 72 comparisons, past the textbook worst case"></a>Descending input: 72 comparisons, past the textbook worst case</h2><p>People assume “already sorted” equals “worst case”. In fact <strong>descending is worse</strong>:</p>
+<ul>
+<li>On the first pass the pivot is the maximum, 12. The right pointer stops after a single comparison (one real write), then the left pointer scans the whole remaining range (<code>m-1</code> comparisons for a subarray of length <code>m</code>). So this partition costs <code>m</code> comparisons, not the <code>m-1</code> of the ascending case.</li>
+<li>After the swap the subarray effectively has its minimum at the front, so the next partition costs <code>m-1</code>.</li>
+<li>The two shapes alternate while the length drops by one each time: <code>12 + 10 + 10 + 8 + 8 + 6 + 6 + 4 + 4 + 2 + 2 = 72</code>.</li>
+</ul>
+<p>In general, for even <code>n</code>, descending input costs <code>n²/2</code> comparisons, which is <code>n/2</code> more than the ascending <code>n(n-1)/2</code>. I checked <code>n = 3..9</code>: descending gives 4, 8, 12, 18, 24, 32, 40 and ascending gives 3, 6, 10, 15, 21, 28, 36. Calling 66 “the worst case” is already wrong once descending exists.</p>
+<h2 id="The-actual-maximum-77"><a href="#The-actual-maximum-77" class="headerlink" title="The actual maximum: 77"></a>The actual maximum: 77</h2><p>A hill-climbing search over permutations of 12 elements found a pattern that beats even descending by five comparisons:</p>
+<figure class="highlight dns"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs dns">最坏排列 [<span class="hljs-number">11</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,...,<span class="hljs-number">10</span>]      比较 <span class="hljs-number">77</span> 移动 <span class="hljs-number">22</span> 深度 <span class="hljs-number">12</span><br>n=<span class="hljs-number">6</span>  [<span class="hljs-number">5</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,<span class="hljs-number">2</span>,<span class="hljs-number">3</span>,<span class="hljs-number">4</span>]            比较 <span class="hljs-number">20</span> <span class="hljs-punctuation">(</span>n<span class="hljs-punctuation">(</span>n-<span class="hljs-number">1</span><span class="hljs-punctuation">)</span>/<span class="hljs-number">2</span> = <span class="hljs-number">15</span><span class="hljs-punctuation">)</span><br>n=<span class="hljs-number">7</span>  [<span class="hljs-number">6</span>,<span class="hljs-number">0</span>,<span class="hljs-number">1</span>,...,<span class="hljs-number">5</span>]            比较 <span class="hljs-number">27</span> <span class="hljs-punctuation">(</span>n<span class="hljs-punctuation">(</span>n-<span class="hljs-number">1</span><span class="hljs-punctuation">)</span>/<span class="hljs-number">2</span> = <span class="hljs-number">21</span><span class="hljs-punctuation">)</span><br></code></pre></td></tr></table></figure>
+
+<p>The pattern is obvious: largest element first, the rest ascending. The pivot 11 is the maximum, the right pointer stops after one comparison, the left pointer sweeps the whole range, and this partition costs <code>m</code>. After the exchange the remainder has the same “maximum first” shape, so every partition costs <code>m</code> with <code>m</code> going from 12 down to 2: <code>12 + 11 + ... + 2 = n(n+1)/2 - 1 = 77</code>. That is the true upper bound for this partition code, and <code>77 &gt; 72 &gt; 66</code>.</p>
+<h2 id="“Use-strict-comparisons-and-it-won’t-degrade”-—-it-loops-forever"><a href="#“Use-strict-comparisons-and-it-won’t-degrade”-—-it-loops-forever" class="headerlink" title="“Use strict comparisons and it won’t degrade” — it loops forever"></a>“Use strict comparisons and it won’t degrade” — it loops forever</h2><p>The original note suggested that for all-equal input, changing the comparisons to strict <code>a[high] &gt; pivot</code> would fix things. I changed just those two operators in a scratch copy and called <code>partition</code> once on five 7s. Two seconds later the process was still spinning and had to be killed.</p>
+<p>Here is why: on all-equal input both inner <code>while</code> conditions fail immediately and neither pointer moves; the two assignments keep writing the same value back and forth; <code>while (low &lt; high)</code> never ends. <strong>With strict comparisons, this partition is an infinite loop on all-equal input.</strong> With <code>&gt;=</code> &#x2F; <code>&lt;=</code> instead, all-equal input costs 66 comparisons and depth 12 — the same degenerate chain as ascending, but it terminates.</p>
+<p>What actually solves duplicates is a <strong>three-way partition</strong> (less &#x2F; equal &#x2F; greater). I wrote one:</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs tap">全相等<span class="hljs-number"> 12 </span>个 7：三路划分 比较<span class="hljs-number"> 12 </span>次 深度 1<br>随机原例：       三路划分 比较<span class="hljs-number"> 34 </span>次 深度 4，排完<span class="hljs-number"> 4 </span>13<span class="hljs-number"> 21 </span>27<span class="hljs-number"> 38 </span>49<span class="hljs-number"> 49 </span>55<span class="hljs-number"> 65 </span>76<span class="hljs-number"> 88 </span>97<br></code></pre></td></tr></table></figure>
+
+<p>All-equal goes from 66 comparisons and depth 12 to 12 comparisons and depth 1, and the random example drops from 41 to 34 comparisons.</p>
+<p><img src="/images/c-ds/quicksort/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: quicksort&#39;s pivot choice and a partition pass"></p>
+<h2 id="Why-random-input-is-fast-a-200-000-trial-simulation"><a href="#Why-random-input-is-fast-a-200-000-trial-simulation" class="headerlink" title="Why random input is fast: a 200,000-trial simulation"></a>Why random input is fast: a 200,000-trial simulation</h2><p>The original note compared 41 against <code>n·log2(n) ≈ 43</code> and called it a match. I re-implemented the exact counting logic of <code>partition</code> in Python and ran 200,000 random permutations of 12 elements:</p>
+<ul>
+<li>mean <strong>44.86</strong> comparisons, median 44, standard deviation 4.54, min 31, max 75;</li>
+<li>the sample’s 41 sits at the 23.5th percentile — slightly below average rather than dead-on;</li>
+<li>still, 44.86 is within 4% of <code>n log2 n = 43.02</code>, so the intuition was right even if the reasoning wasn’t.</li>
+</ul>
+<p>The textbook’s closed-form average <code>2(n+1)H_n - 4n</code> (with <code>H_12 = 3.1032</code>) gives 32.68, 27% below the measured mean. That formula assumes each element is compared with the pivot once. In this hole-filling scheme, <strong>the elements that stop each scan are copied to the other side and immediately compared again</strong> by the opposite scan. The same gap shows up at <code>n = 20000</code>: <code>2(n+1)H_n - 4n = 339,250</code>, while this code on a shuffled permutation of 0..19999 measures 437,233 comparisons (29% more).</p>
+<p>Duplicates matter too. In section 10.7, <code>rand() % 100000</code> across 20,000 elements produces about 2,000 duplicate pairs by expectation, and the same code then does 463,409 comparisons — another 6% on top of the all-distinct case, because equal keys all land on the same side and skew the split.</p>
+<p>Recursion depth distribution across 200,000 samples: depth 4 in 1,530 runs, 5 in 50,773, 6 in 82,367, 7 in 46,782, 8 in 15,057, 9 in 3,060, 10 in 402, 11 in 28, <strong>12 in exactly 1</strong>. Depth 12 means every partition peels off exactly one element; for a random permutation the probability is <code>2^11 / 12! = 2048 / 479,001,600 ≈ 4.3e-6</code>, so over 200,000 trials the expected count is 0.86 and the observed count is 1 — right on target.</p>
+<p><img src="/images/c-ds/quicksort/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: worst-case recursion depth on sorted input"></p>
+<h2 id="Does-sorted-input-of-size-20-000-blow-the-stack-Not-here"><a href="#Does-sorted-input-of-size-20-000-blow-the-stack-Not-here" class="headerlink" title="Does sorted input of size 20,000 blow the stack? Not here."></a>Does sorted input of size 20,000 blow the stack? Not here.</h2><p>The original note claimed that 20,000 sorted numbers would overflow the stack. I ran the same recursive code on a 20,000-element array:</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">n</span>=<span class="hljs-number">20000</span> 升序: 比较 <span class="hljs-number">199990000</span> 移动 <span class="hljs-number">39998</span> 深度 <span class="hljs-number">20000</span> 耗时 <span class="hljs-number">183</span>.<span class="hljs-number">7</span> ms（没崩）<br><span class="hljs-attribute">n</span>=<span class="hljs-number">20000</span> 降序: 比较 <span class="hljs-number">200000000</span> 移动 <span class="hljs-number">39998</span> 深度 <span class="hljs-number">20000</span> 耗时 <span class="hljs-number">198</span>.<span class="hljs-number">1</span> ms<br></code></pre></td></tr></table></figure>
+
+<p>On the macOS main-thread stack, 20,000 frames did not overflow — a few dozen bytes of frame times 20,000 is well under the stack limit. But the depth is <code>O(n)</code>; a larger input or a thread with a smaller stack would be in trouble. The real cost is time: 20000² &#x2F; 2 ≈ 200 million comparisons, more than a hundred times slower than random input.</p>
+<h2 id="What-each-fix-actually-fixes"><a href="#What-each-fix-actually-fixes" class="headerlink" title="What each fix actually fixes"></a>What each fix actually fixes</h2><p><strong>Median-of-three</strong> (take the median of <code>a[low]</code>, <code>a[mid]</code>, <code>a[high]</code>, swap it into <code>low</code>, then partition):</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">n</span>=<span class="hljs-number">12</span> 升序：比较 <span class="hljs-number">29</span>（原 <span class="hljs-number">66</span>），深度 <span class="hljs-number">4</span>（原 <span class="hljs-number">12</span>）<br><span class="hljs-attribute">n</span>=<span class="hljs-number">12</span> 降序：比较 <span class="hljs-number">39</span>，深度 <span class="hljs-number">5</span><br><span class="hljs-attribute">n</span>=<span class="hljs-number">12</span> 随机原例：比较 <span class="hljs-number">39</span>，深度 <span class="hljs-number">5</span><br><span class="hljs-attribute">n</span>=<span class="hljs-number">20000</span> 升序：比较 <span class="hljs-number">255439</span>，深度 <span class="hljs-number">15</span><br><span class="hljs-attribute">n</span>=<span class="hljs-number">20000</span> 降序：比较 <span class="hljs-number">365257</span>，深度 <span class="hljs-number">25</span><br></code></pre></td></tr></table></figure>
+
+<p>Sorted input drops from 66 comparisons and depth 12 to 29 and depth 4, and at n &#x3D; 20000 even descending stays at depth 25. Note that the swaps themselves add “moves”, which is why that column goes up — a few swaps per partition is the price of picking a better pivot.</p>
+<p><strong>Tail-recursion elimination</strong> (recurse on the smaller side, loop on the larger):</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><code class="hljs apache"><span class="hljs-attribute">n</span>=<span class="hljs-number">12</span> 升序：比较 <span class="hljs-number">66</span>，递归层数 <span class="hljs-number">2</span>（原 <span class="hljs-number">12</span>）<br><span class="hljs-attribute">n</span>=<span class="hljs-number">20000</span> 升序：比较 <span class="hljs-number">199990000</span>，递归层数 <span class="hljs-number">2</span>（原 <span class="hljs-number">20000</span>）<br></code></pre></td></tr></table></figure>
+
+<p>Stack depth falls to single digits while the comparison count doesn’t change by one. It protects the stack, not the running time, so pair it with median-of-three or a random pivot — otherwise the time is still <code>O(n²)</code>.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. Median-of-three is a defense, not an optimization.</strong> Any data that comes from a file, a database, or a user should be assumed sorted. Taking the median of <code>a[low]</code>, <code>a[mid]</code>, <code>a[high]</code> keeps both sorted and reversed input from degenerating.</p>
+<p><strong>2. Finish small ranges with insertion sort.</strong> Once quicksort recurses down to 8–16 elements, the recursion and partition overhead costs more than insertion sort would. The standard pattern is <code>if (high - low &lt; THRESHOLD) { insertion sort; return; }</code>; glibc’s <code>qsort</code> and C++’s <code>std::sort</code> both use hybrid strategies.</p>
+<p><strong>3. The “worst case n(n-1)&#x2F;2” holds only for some partition schemes.</strong> For this hole-filling version the worst is <code>n(n+1)/2 - 1</code> (77 at n &#x3D; 12), and even descending (72) beats 66. When analyzing complexity, run the code instead of reciting a formula.</p>
+<p><strong>4. Handle heavy duplication on purpose.</strong> With <code>&gt;=</code> &#x2F; <code>&lt;=</code>, all-equal input degrades into the same chain as sorted input; with strict comparisons it hangs. Three-way partitioning is the right answer, and it also cut the random sample from 41 to 34 comparisons.</p>
+<p><strong>5. Recursion depth can be capped at <code>O(log n)</code>.</strong> Always recurse on the shorter half and loop on the longer half, so the stack never exceeds <code>log2(n)</code> levels. That’s standard in production code and absent from the textbook.</p>
+<p><strong>6. Quicksort is not stable.</strong> The relative order of the two 49s in the example changes, which is irrelevant for numbers but matters when sorting “student records by score” — that’s a job for merge sort.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook’s <code>QuickSort</code> recurses on <code>low &lt; high</code> as mine does, but I added a <code>g_depth</code> counter to record the maximum depth.</li>
+<li>The textbook uses <code>a[low]</code> as the pivot with no median-of-three; I kept that (precisely to show the degradation).</li>
+<li>The textbook has no sorted-input example; I added it, and the original note’s “66 is the worst case” turned into a measured worst of 77 (<code>[11,0,1,...,10]</code>), with descending at 72 also beating 66.</li>
+<li>The original note reported <code>g_swap</code> as “moves”; splitting the counter shows half of those writes are <code>low == high</code> self-writes, and on ascending input all 22 are no-ops.</li>
+<li>The original note suggested strict comparisons for all-equal input; measured, that loops forever. I added a three-way partition (all-equal: 12 comparisons, depth 1).</li>
+<li>The original note said 20,000 sorted numbers would overflow the stack; measured, it does not on the macOS main-thread stack (depth 20,000, 184 ms).</li>
+<li>Added a 200,000-permutation comparison distribution (mean 44.86, close to <code>n log2 n = 43.02</code>, and an explanation of why the textbook’s <code>2(n+1)H_n - 4n = 32.68</code> undercounts this variant).</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/quicksort/" class="print-no-link">#quicksort</a>
+      
+        <a href="/tags/partition/" class="print-no-link">#partition</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>10.3 Quicksort: 41 comparisons on random input, 66 on sorted input — but the real worst case is 77, and those 22 moves are all no-ops</div>
+      <div>https://sbti.love/quicksort/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 21, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/merge-and-radix-sort/" title="10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">10.5–10.6 Merge sort and radix sort: 20 comparisons versus 0 on the same 10 numbers — and merge&#39;s real range is 15 to 25</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/b-tree/" title="9.4 B-trees: 10 keys into an order-3 tree, 5 splits — and why a lookup does not always visit the full height">
+                        <span class="hidden-mobile">9.4 B-trees: 10 keys into an order-3 tree, 5 splits — and why a lookup does not always visit the full height</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/quicksort/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/quicksort/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

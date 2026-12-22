@@ -1,0 +1,1010 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="4.4 是第 4 章唯一的”应用”节：把串的存储和匹配用到两件事上——文本编辑、词索引表。 文本编辑（在串里插删字符）上一节的块链串已经覆盖了，这一篇做后者。词索引表就是第 12 章”倒排文件”的雏形，也是搜索引擎最底下那张表：给每个词记下它出现在哪几行。 1234567891011121314待索引的文本：  1: data structure is a way to organize data">
+<meta property="og:type" content="article">
+<meta property="og:title" content="4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行">
+<meta property="og:url" content="https://sbti.love/zh/text-editing-and-word-index/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="4.4 是第 4 章唯一的”应用”节：把串的存储和匹配用到两件事上——文本编辑、词索引表。 文本编辑（在串里插删字符）上一节的块链串已经覆盖了，这一篇做后者。词索引表就是第 12 章”倒排文件”的雏形，也是搜索引擎最底下那张表：给每个词记下它出现在哪几行。 1234567891011121314待索引的文本：  1: data structure is a way to organize data">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/text-editing-and-word-index/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/text-editing-and-word-index/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-14T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.205Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="串">
+<meta property="article:tag" content="倒排">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="词索引">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/text-editing-and-word-index/01-terminal-code.png">
+  
+  
+  
+  <title>4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/text-editing-and-word-index/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/text-editing-and-word-index/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/text-editing-and-word-index/"><link rel="canonical" href="https://sbti.love/zh/text-editing-and-word-index/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-14 06:40" pubdate>
+          2026年12月14日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          3.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          30 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>4.4 是第 4 章唯一的”应用”节：把串的存储和匹配用到两件事上——文本编辑、词索引表。</p>
+<p>文本编辑（在串里插删字符）上一节的块链串已经覆盖了，这一篇做后者。<strong>词索引表就是第 12 章”倒排文件”的雏形，也是搜索引擎最底下那张表</strong>：给每个词记下它出现在哪几行。</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><code class="hljs tap">待索引的文本：<br>  1: data structure is a way to organize data<br>  2: the structure of data matters<br>  3: a good structure saves time<br><br>词索引表（13 个不同词，共<span class="hljs-number"> 18 </span>个词次）：<br>  data       出现<span class="hljs-number"> 2 </span>行：<span class="hljs-number"> 1 </span>2<br>  structure  出现<span class="hljs-number"> 3 </span>行：<span class="hljs-number"> 1 </span>2 3<br>  is         出现<span class="hljs-number"> 1 </span>行： 1<br>  a          出现<span class="hljs-number"> 2 </span>行：<span class="hljs-number"> 1 </span>3<br>  way        出现<span class="hljs-number"> 1 </span>行： 1<br>  ...<br>  saves      出现<span class="hljs-number"> 1 </span>行： 3<br>  time       出现<span class="hljs-number"> 1 </span>行： 3<br></code></pre></td></tr></table></figure>
+
+<p><img src="/zh/images/c-ds/text-editing-and-word-index/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：词表建表 + 行号表追加"></p>
+<h2 id="建表三步：切词、规范化、记行号"><a href="#建表三步：切词、规范化、记行号" class="headerlink" title="建表三步：切词、规范化、记行号"></a>建表三步：切词、规范化、记行号</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">static</span> <span class="hljs-type">int</span> <span class="hljs-title function_">find_or_add</span><span class="hljs-params">(<span class="hljs-type">const</span> <span class="hljs-type">char</span> *w)</span> &#123;<br>    <span class="hljs-type">int</span> i;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; ntab; i++) <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">strcmp</span>(tab[i].word, w)) <span class="hljs-keyword">return</span> i;<br>    <span class="hljs-built_in">strcpy</span>(tab[ntab].word, w); tab[ntab].n = <span class="hljs-number">0</span>; <span class="hljs-keyword">return</span> ntab++;<br>&#125;<br><span class="hljs-type">static</span> <span class="hljs-type">void</span> <span class="hljs-title function_">add_line</span><span class="hljs-params">(<span class="hljs-type">int</span> w, <span class="hljs-type">int</span> ln)</span> &#123;<br>    <span class="hljs-type">int</span> i;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; tab[w].n; i++) <span class="hljs-keyword">if</span> (tab[w].lines[i] == ln) <span class="hljs-keyword">return</span>;   <span class="hljs-comment">/* 同一行只记一次 */</span><br>    tab[w].lines[tab[w].n++] = ln;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p><code>find_or_add</code> 干两件事：词已经在表里就返回下标，不在就追加一条。<strong>这就是”去重”的全部实现</strong>——用一个线性扫换掉一个哈希表，理由后面说。</p>
+<p><code>add_line</code> 里那个”同一行只记一次”的判断才是这节的重点。第 1 行里 <code>data</code> 出现了两次（开头一次、结尾一次），如果不去重，索引表里存的就是 <code>data: 1 1 2</code>，查出来的”出现 2 行”其实是 3 个词次。<strong>词频（这个词在全文出现了多少次）和文档频率（这个词出现在多少个文档&#x2F;行里）是两个完全不同的量，而几乎所有索引都会在这两个量上出错。</strong></p>
+<p>搜索引擎里这两个数各有各的用处：词频用于相关度打分（TF-IDF 里的 TF），文档频率用于算这个词的信息量（IDF）。<strong>混用不会报错，只会让排序慢慢变得不对劲</strong>——这种 bug 最难查，因为每一行数据看起来都是对的。</p>
+<h2 id="13-和-18-是怎么来的"><a href="#13-和-18-是怎么来的" class="headerlink" title="13 和 18 是怎么来的"></a>13 和 18 是怎么来的</h2><p>三个句子，词数分别是 8、5、5，加起来 18 个词次。这个数不用程序算，数一遍就知道：<code>data structure is a way to organize data</code> 是 8 个词，<code>the structure of data matters</code> 是 5 个，<code>a good structure saves time</code> 是 5 个。</p>
+<p>不同词 13 个，可以按行增量数：</p>
+<table>
+<thead>
+<tr>
+<th>行</th>
+<th>本行出现的词</th>
+<th>新词</th>
+<th>累计不同词</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>data structure is a way to organize data</td>
+<td>7（<code>data</code> 重复一次）</td>
+<td>7</td>
+</tr>
+<tr>
+<td>2</td>
+<td>the structure of data matters</td>
+<td>3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>3</td>
+<td>a good structure saves time</td>
+<td>3</td>
+<td>13</td>
+</tr>
+</tbody></table>
+<p><strong>18 和 13 之间那 5 个差值，全是重复</strong>：<code>data</code> 多 1 次（第 1 行内重复）、<code>structure</code> 多 2 次、<code>data</code> 在第 2 行再出现一次、<code>a</code> 在第 3 行再出现一次。<strong>索引压缩的本质就是把重复压掉，换成”一次存储 + 一串位置”。</strong></p>
+<h2 id="查表：一次定位-vs-全文扫一遍"><a href="#查表：一次定位-vs-全文扫一遍" class="headerlink" title="查表：一次定位 vs 全文扫一遍"></a>查表：一次定位 vs 全文扫一遍</h2><figure class="highlight xl"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><code class="hljs xl">查 structure  → 行 <span class="hljs-number">1</span> <span class="hljs-number">2</span> <span class="hljs-number">3</span><br>查 <span class="hljs-keyword">data</span>       → 行 <span class="hljs-number">1</span> <span class="hljs-number">2</span><br>查 <span class="hljs-built_in">time</span>       → 行 <span class="hljs-number">3</span><br>查 <span class="hljs-keyword">tree</span>       → 表里没有，得全文本扫一遍<br></code></pre></td></tr></table></figure>
+
+<p>查 <code>structure</code> 只要在 13 个词里线性找一次（最多 13 次字符串比较），拿到下标后直接读出三个行号。<strong>不建索引的话，要扫 3 行 18 个词，每个词比一次，还得自己维护”当前在第几行”。</strong></p>
+<p>但别被这个对比骗了。<strong>13 个词线性扫和 100 万个词线性扫，代码一模一样，只是慢 8 万倍——都是 O(n)。</strong> 真实系统一定要在索引表上再加一层：哈希表（第 9 章）或 B-树（第 9.4 节）。</p>
+<p>所以这一节在整本书里的位置很清楚：<strong>它是”两级结构”的第一级。</strong> 第一级把”文档”压成”词 → 行号”，第二级把”词表”压成 O(1) 或 O(log n) 的查找。<strong>搜索引擎、数据库索引、甚至 Redis 的字典，全是这两级的组合。</strong> 缺了第二级，数据量一上来就废；缺了第一级，第二级无处可建。</p>
+<p><img src="/zh/images/c-ds/text-editing-and-word-index/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：13 个不同词、18 个词次"></p>
+<h2 id="两个实现坑"><a href="#两个实现坑" class="headerlink" title="两个实现坑"></a>两个实现坑</h2><p><strong>第一个是 <code>char word[16]</code> 配 <code>strcpy</code>。</strong> 遇到超过 15 个字符的词——比如 <code>internationalization</code>（20 个字符）、<code>characterization</code>、<code>telecommunication</code>——<code>strcpy</code> 直接写穿结构体，踩到下一个 <code>Entry</code> 的 <code>lines</code> 数组上。<strong>这种溢出特别阴险：程序不崩，只是索引表莫名其妙少了几行，或者行号变成了乱数字。</strong></p>
+<p>正确做法只有两条：存词长 + 动态分配（<code>malloc(strlen(w)+1)</code>），或者至少用 <code>strncpy</code> 之后检查有没有截断。<strong>固定长度缓冲区 + <code>strcpy</code> 是 C 里历史最悠久的一类漏洞，写索引、写解析器的时候出现频率最高。</strong></p>
+<p><strong>第二个是 <code>int lines[MAXLINE]</code> 配 <code>MAXLINE = 6</code>。</strong> demo 只有 3 行，6 个槽够用；真拿它索引一篇 10 万行的书，每行都出现的高频词（<code>the</code>、<code>a</code>、<code>of</code>）第一次写满 6 个之后，要么静默丢弃后面的行号，要么越界写。<strong>真实的倒排表必须是变长结构</strong>：数组满了翻倍 <code>realloc</code>，或者干脆用链表（课本用的就是 <code>LineList</code>）。<strong>固定容量的”够用”，永远只是对当前这份数据够用。</strong></p>
+<h2 id="一个可以算的数字：线性扫到底多贵"><a href="#一个可以算的数字：线性扫到底多贵" class="headerlink" title="一个可以算的数字：线性扫到底多贵"></a>一个可以算的数字：线性扫到底多贵</h2><p>13 个不同词，平均查找长度 <code>(13+1)/2 = 7</code> 次比较；100 万个词，平均 50 万次。<strong>每次比较还是一次 <code>strcmp</code>，不是一次整数比较</strong>——<code>strcmp</code> 要逐字符走，两个词前 3 个字符相同才分得出高低的情况非常常见。</p>
+<p>把这个数换算成时间：假设一次 <code>strcmp</code> 平均 50 纳秒（含缓存未命中），50 万次就是 25 毫秒。<strong>看起来还能忍，但那是一次查询。</strong> 一个搜索请求要查 5~10 个词，QPS 上千的时候，25 毫秒 × 8 × 1000 已经远超单核能力。</p>
+<p>这就是”数据结构决定系统上限”的具体形态：<strong>同一份逻辑，换个索引结构，从 25 毫秒变 50 纳秒，差 50 万倍。</strong> 而这个替换只涉及”词表怎么存”这一件事，业务代码一行不用改。</p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 索引的本质是空间换时间，代价是维护成本。</strong> 建表要扫全文一遍；文本改了要更新索引（否则查出来的行号是旧的）；词表大了还要给词表再建索引。<strong>搜索引擎里的”增量索引””倒排合并””删除标记”，全是在还这三笔账。</strong></p>
+<p><strong>2. 切词是中文索引最麻烦的地方，也是课本这一节最大的时代局限。</strong> 我用 <code>isalpha</code> 按非字母字符切，英文天然有空格和标点；中文没有词边界，<code>中国人民银行</code> 切成一个词还是三个词，直接决定索引能不能用——所以要先分词（jieba 之类）。<strong>课本的 <code>ExtractWord</code> 假设”词由字母组成、用非字母分隔”，这个假设对英文成立，对中文彻底不成立。</strong></p>
+<p><strong>3. <code>tolower</code> 是必需的，不是可选的。</strong> 不转小写，<code>Data</code> 和 <code>data</code> 就是两个词：索引表大一倍，查询还会漏（用户查 <code>data</code> 找不到 <code>Data</code> 那几行）。<strong>所有文本索引的第一步都是规范化——小写、去标点、去停用词，顺序都不能换。</strong></p>
+<p><strong>4. 行号表用数组还是链表，取决于”这个词会出现多少次”，而这件事在建立之前不知道。</strong> 课本用链表是因为它必须对任意文本成立；我用定长数组是因为这份数据只有 3 行。<strong>选结构时先问”上界能不能估出来”，估不出来就只能用变长结构。</strong></p>
+<p><strong>5. 这一节和第 12 章的倒排文件是同一个东西。</strong> 词索引 &#x3D; 以”词”为关键字的倒排表；倒排文件 &#x3D; 以”任意属性”为关键字的倒排表（作者、年份、标签）。<strong>读完这一节再看 12.4，会发现只是把 <code>word</code> 换成了别的字段名。</strong></p>
+<p><strong>6. 索引不是免费的，它是”用写入成本换读取成本”。</strong> 建表扫一遍全文是 O(N)，每次查询是 O(log V) 或 O(1)（V 是词表大小）。<strong>读多写少的场景索引大赚，写多读少的场景索引纯亏</strong>——这也是为什么日志系统往往不建全文索引，而是按时间分区。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本的 <code>WordList</code> 是”词 + 行号链表”，我用”词 + 定长行号数组”，为的是把 13 个词打进一屏输出</li>
+<li>课本的 <code>ExtractWord</code> 按字符类型切词，我加了 <code>tolower</code> 做大小写规范化——<strong>不做这一步，索引的正确性根本无从谈起</strong></li>
+<li>课本只讲建表，我加了 4 个查询用例，其中 <code>tree</code> 是故意查不到的，用来展示”索引缺失时的退化路径”</li>
+<li>课本没统计”不同词数”和”总词次”，我加了 13 和 18 这两个数，专门用来讲词频与文档频率的区别</li>
+<li>课本的文本编辑部分（4.4.1）这里略过，块链串那一节已经把”插入删除不搬全文”讲透了</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E4%B8%B2/" class="print-no-link">#串</a>
+      
+        <a href="/zh/tags/%E8%AF%8D%E7%B4%A2%E5%BC%95/" class="print-no-link">#词索引</a>
+      
+        <a href="/zh/tags/%E5%80%92%E6%8E%92/" class="print-no-link">#倒排</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>4.4 文本编辑与词索引：13 个词、18 个词次，查 structure 一次定位到 3 行</div>
+      <div>https://sbti.love/zh/text-editing-and-word-index/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月14日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/zh/generalized-lists/" title="5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">5.4 广义表：((a,b),c,(d,(e))) 的长度 3、深度 3，一共 8 个结点</span>
+                        <span class="visible-mobile">上一篇</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/chunked-linked-string/" title="4.2.3 块链串：19 个字符占 60 字节，存储密度只有 32%">
+                        <span class="hidden-mobile">4.2.3 块链串：19 个字符占 60 字节，存储密度只有 32%</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/text-editing-and-word-index/" hreflang="en" lang="en">EN</a><a href="/zh/text-editing-and-word-index/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

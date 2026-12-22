@@ -1,0 +1,1012 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Section 1.4 defines T(n) &#x3D; O(f(n)) and explains how to count basic operations. I could recite the definition after closing the book, but I could not tell you what “O(n²) is slower than O(n)” feels lik">
+<meta property="og:type" content="article">
+<meta property="og:title" content="1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart">
+<meta property="og:url" content="https://sbti.love/measuring-algorithm-efficiency/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Section 1.4 defines T(n) &#x3D; O(f(n)) and explains how to count basic operations. I could recite the definition after closing the book, but I could not tell you what “O(n²) is slower than O(n)” feels lik">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/measuring-algorithm-efficiency/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/measuring-algorithm-efficiency/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-11T06:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.200Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="max subsequence sum">
+<meta property="article:tag" content="textbook">
+<meta property="article:tag" content="time complexity">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/measuring-algorithm-efficiency/01-terminal-code.png">
+  
+  
+  
+  <title>1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/measuring-algorithm-efficiency/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/measuring-algorithm-efficiency/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/measuring-algorithm-efficiency/"><link rel="canonical" href="https://sbti.love/measuring-algorithm-efficiency/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-11 06:00" pubdate>
+          December 11, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          6.2k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          52 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Section 1.4 defines <code>T(n) = O(f(n))</code> and explains how to count basic operations. I could recite the definition after closing the book, but I could not tell you what “O(n²) is slower than O(n)” feels like. A page gives you an order of growth, not a stopwatch reading.</p>
+<p>Maximum subsequence sum is the best exercise in this section: one problem with four solutions, running from n³ down to n. Rather than deriving on paper, I wrote all four and ran them against the same data to see what the table actually looks like.</p>
+<h2 id="Four-solutions"><a href="#Four-solutions" class="headerlink" title="Four solutions"></a>Four solutions</h2><ul>
+<li><code>algo1</code>: enumerate both endpoints, then sum the slice. Three nested loops, O(n³)</li>
+<li><code>algo2</code>: fix the left endpoint, extend right while accumulating. The innermost repeated sum disappears, O(n²)</li>
+<li><code>dc</code>: divide and conquer; best of left half, right half, and crossing the midpoint, O(n log n)</li>
+<li><code>algo4</code>: one online scan; reset <code>sum</code> to zero the moment it goes negative, O(n)</li>
+</ul>
+<p>All four share the signature <code>int f(int a[], int n)</code> so that <code>main</code> can call them in a loop and print one row per size.</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-type">int</span> <span class="hljs-title function_">algo4</span><span class="hljs-params">(<span class="hljs-type">int</span> a[], <span class="hljs-type">int</span> n)</span> &#123;            <span class="hljs-comment">/* O(n), online */</span><br>    <span class="hljs-type">int</span> i, sum = <span class="hljs-number">0</span>, best = <span class="hljs-number">0</span>;<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n; i++) &#123; OP(); sum += a[i]; <span class="hljs-keyword">if</span> (sum &gt; best) best = sum; <span class="hljs-keyword">if</span> (sum &lt; <span class="hljs-number">0</span>) sum = <span class="hljs-number">0</span>; &#125;<br>    <span class="hljs-keyword">return</span> best;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Timing alone is not enough, because small sizes hide the difference in order: O(n³) at n&#x3D;500 is only a few tens of milliseconds and O(n²) is under one, which reads like “both are fine”. So there is a second column: a global counter <code>g_ops</code> that counts basic operations. It has nothing to do with how fast the machine is, only with the algorithm — and it is the column worth reading.</p>
+<h2 id="The-first-run-looked-like-a-bug"><a href="#The-first-run-looked-like-a-bug" class="headerlink" title="The first run looked like a bug"></a>The first run looked like a bug</h2><p>The first version seeded <code>srand</code> separately for each N, so each size got its own random data:</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><code class="hljs yaml"> <span class="hljs-number">500</span>     <span class="hljs-number">1516</span><br><span class="hljs-number">1000     </span><span class="hljs-number">1899</span><br><span class="hljs-number">2000     </span><span class="hljs-number">1899</span><br></code></pre></td></tr></table></figure>
+
+<p>Same algorithm, larger input, answer stops moving. It looks exactly like a broken function. It is not: the three sizes were answering three different questions.</p>
+<p>The fix is to generate 2000 values once and take prefixes, then add a check — all four algorithms must return the same maximum for a given N.</p>
+<figure class="highlight apache"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><code class="hljs apache">     <span class="hljs-attribute">N</span>   best   <span class="hljs-number">1</span>:O(n^<span class="hljs-number">3</span>)ms   <span class="hljs-number">2</span>:O(n^<span class="hljs-number">2</span>)ms    <span class="hljs-number">3</span>:nlogn      <span class="hljs-number">3</span>:ops   <span class="hljs-number">4</span>:O(n)ms      <span class="hljs-number">4</span>:ops   same<br>   <span class="hljs-attribute">500</span>     <span class="hljs-number">1516</span>        <span class="hljs-number">39</span>.<span class="hljs-number">41</span>         <span class="hljs-number">0</span>.<span class="hljs-number">25</span>       <span class="hljs-number">0</span>.<span class="hljs-number">03</span>       <span class="hljs-number">4488</span>       <span class="hljs-number">0</span>.<span class="hljs-number">00</span>        <span class="hljs-number">500</span>   yes<br>  <span class="hljs-attribute">1000</span>     <span class="hljs-number">1899</span>       <span class="hljs-number">313</span>.<span class="hljs-number">02</span>         <span class="hljs-number">0</span>.<span class="hljs-number">98</span>       <span class="hljs-number">0</span>.<span class="hljs-number">06</span>       <span class="hljs-number">9976</span>       <span class="hljs-number">0</span>.<span class="hljs-number">01</span>       <span class="hljs-number">1000</span>   yes<br>  <span class="hljs-attribute">2000</span>     <span class="hljs-number">2092</span>         <span class="hljs-number">0</span>.<span class="hljs-number">00</span>         <span class="hljs-number">4</span>.<span class="hljs-number">33</span>       <span class="hljs-number">0</span>.<span class="hljs-number">11</span>      <span class="hljs-number">21952</span>       <span class="hljs-number">0</span>.<span class="hljs-number">01</span>       <span class="hljs-number">2000</span>   yes<br><br><span class="hljs-attribute">sizes</span> where the four answers disagreed: <span class="hljs-number">0</span><br></code></pre></td></tr></table></figure>
+
+<p><code>2092</code> being larger than <code>1899</code> is expected: the N&#x3D;2000 prefix contains a thousand more elements, so its best run can naturally be longer. The three sizes disagree with each other, but within each size all four algorithms agree — that is the actual evidence that none of them is wrong.</p>
+<h2 id="The-numbers-match-the-formulas"><a href="#The-numbers-match-the-formulas" class="headerlink" title="The numbers match the formulas"></a>The numbers match the formulas</h2><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Measured</th>
+<th>Theory</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>N doubles, O(n³)</td>
+<td>39.41 → 313.02 ms, about 8×</td>
+<td>2³ &#x3D; 8</td>
+</tr>
+<tr>
+<td>N doubles, O(n²)</td>
+<td>0.25 → 0.98 ms, about 4×</td>
+<td>2² &#x3D; 4</td>
+</tr>
+<tr>
+<td>N doubles, O(n log n)</td>
+<td>0.03 → 0.06 ms</td>
+<td>slightly more than 2</td>
+</tr>
+<tr>
+<td>N doubles, O(n)</td>
+<td>ops 500 → 1000, exactly 2×</td>
+<td>2</td>
+</tr>
+</tbody></table>
+<p>The two timing rows land on 8× and 4×, which is 2³ and 2² within the jitter of millisecond clocks. The divide-and-conquer row is too fast to time, but it has <code>3:ops</code>: 4488, 9976, 21952.</p>
+<p>Divide by N: 4488&#x2F;500 &#x3D; 8.98, 9976&#x2F;1000 &#x3D; 9.98, 21952&#x2F;2000 &#x3D; 10.98. And <code>log2(500) = 8.97</code>, <code>log2(1000) = 9.97</code>, <code>log2(2000) = 10.97</code>. Each size is 0.01 above its log — roughly one extra constant operation per element. <strong>That is the log n in n log n made visible</strong>: double N, and the per-element cost grows by one step, so total cost grows a little over 2×, not 4×.</p>
+<p>Section 1.4.3 says time complexity drops constants and keeps only the order. This table is what that sentence looks like when it has numbers in it. 40 ms versus 4 ms is a 10× gap and still feels like “wait a moment”; n³ versus n is two orders of magnitude, and one more doubling turns milliseconds into minutes.</p>
+<p>The <code>1:O(n^3)ms</code> cell for N&#x3D;2000 reads 0.00 — not because it got faster, but because the code guards with <code>if (n &lt;= 1000)</code> and that row never ran. Extrapolating from 313 ms at N&#x3D;1000, 2000 would take about two and a half seconds. A zero in a results table can mean “not measured” just as easily as “very fast”; the two look identical in the report, so you have to remember which one you wrote.</p>
+<p><img src="/images/c-ds/measuring-algorithm-efficiency/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal with cat -n: four functions plus a global operation counter"></p>
+<p><img src="/images/c-ds/measuring-algorithm-efficiency/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: three sizes, four algorithms, and a consistency check"></p>
+<h2 id="On-the-precision-of-clock"><a href="#On-the-precision-of-clock" class="headerlink" title="On the precision of clock()"></a>On the precision of <code>clock()</code></h2><p>The O(n) column reads 0.00 &#x2F; 0.01 throughout. Two thousand additions take under ten microseconds on a modern CPU, while <code>clock()</code> ticks at roughly one microsecond — so what that column measures is mostly noise. One background process, one frequency change, and the number moves.</p>
+<p>Which is why the column I actually read is <code>4:ops</code>: 500, 1000, 2000, exactly equal to N every time. That number is far more trustworthy than milliseconds. It does not wobble because something else is running, it does not shift when the CPU throttles, and ten runs on the same input produce the same count every time.</p>
+<p>Turn it around: any performance number that comes from a single run deserves the question “would this be the same number if I ran it again?” If the answer is no, it is not measuring your algorithm — it is measuring the machine’s mood.</p>
+<p>Complexity analysis ends up as one line of formula on paper, but a formula only gives you the trend. What tells you how slow it actually is on your own hardware is a table with both a clock and a counter in it.</p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. A counter is far more reliable than <code>clock()</code>.</strong> Millisecond timings get disturbed by background processes, frequency scaling, and cache state; operation counts depend only on the algorithm and the data. <strong>Run the same input ten times and the count never changes.</strong> Count operations first, then talk about time.</p>
+<p><strong>2. Before comparing times, make sure it is the same data.</strong> My first version seeded each N separately, so a larger N produced a smaller answer and it looked like an algorithm bug. <strong>Controlling variables is rule one of any experiment, benchmarks included</strong> — same input file, same seed, same machine.</p>
+<p><strong>3. An answer-consistency check beats staring at a column of numbers.</strong> All four algorithms must return the same maximum, so any disagreement surfaces immediately. <strong>The most common failure in performance work is “faster and wrong”.</strong> A cross-check catches that before the stopwatch does.</p>
+<p><strong>4. Big-O promises a trend, not a constant.</strong> 40 ms and 4 ms differ by 10× and both can be called acceptable; n³ versus n is two orders of magnitude, and one more doubling splits minutes from milliseconds. <strong>The question is not “how fast is it now” but “what happens at ten times the size”.</strong></p>
+<p><strong>5. Be suspicious of 0.00, do not celebrate it.</strong> The N&#x3D;2000 cell is 0.00 because <code>if (n &lt;= 1000)</code> skipped the row. <strong>Any sudden speed-up should send you into the code looking for “did this even run”.</strong></p>
+<p><strong>6. Compiler optimisation can falsify an operation count.</strong> I increment <code>g_ops</code> by hand, and <code>-O2</code> cannot delete it because it has side effects. Estimate by counting loop iterations instead, and vectorisation and unrolling will wreck the arithmetic. <strong>If you want to count operations, give the operation a side effect — write a global, write memory — and stop expecting the compiler to cooperate.</strong></p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>Section 1.4.2 gives the derivation of <code>T(n)</code> but no runnable code; the four maximum-subsequence functions are mine, following the pseudocode</li>
+<li>The <code>g_ops</code> counter is not in the textbook; it exists so that “number of basic operations” becomes a printable number</li>
+<li>The <code>if (n &lt;= 1000)</code> guard is mine, otherwise the n³ path at N&#x3D;2000 takes two and a half seconds and the screenshot takes forever</li>
+<li>Timing uses <code>clock()</code>; the textbook does not discuss its resolution, so I flagged “anything below a millisecond is not trustworthy”</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/time-complexity/" class="print-no-link">#time complexity</a>
+      
+        <a href="/tags/max-subsequence-sum/" class="print-no-link">#max subsequence sum</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>1.4 Measuring algorithm efficiency: same problem, four solutions, three orders of magnitude apart</div>
+      <div>https://sbti.love/measuring-algorithm-efficiency/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 11, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/linear-list-type-definition/" title="2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">2.1 Defining the linear list: the textbook&#39;s upper bound is three comparisons short</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/abstract-data-type/" title="1.3 Abstract data types: swap the representation, the caller never notices">
+                        <span class="hidden-mobile">1.3 Abstract data types: swap the representation, the caller never notices</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/measuring-algorithm-efficiency/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/measuring-algorithm-efficiency/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

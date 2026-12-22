@@ -1,0 +1,1087 @@
+
+
+<!DOCTYPE html>
+<html lang="zh-CN" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/zh/img/fluid.png">
+  <link rel="icon" href="/zh/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="第 12 章是全书收尾，讲“存在磁盘上的数据怎么组织”。概念多、代码少，很容易被当成纯背诵章节。我用 8 条记录把三种文件组织都建了一遍：顺序文件、稀疏索引文件、倒排文件。同一批数据，换一种组织方式，查询代价能差出一倍。 程序一次把三种结构都印出来： 1234567891011121314151617181920212223242526272829303132顺序文件（按学号递增存放）：  第0块">
+<meta property="og:type" content="article">
+<meta property="og:title" content="12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均">
+<meta property="og:url" content="https://sbti.love/zh/files/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="第 12 章是全书收尾，讲“存在磁盘上的数据怎么组织”。概念多、代码少，很容易被当成纯背诵章节。我用 8 条记录把三种文件组织都建了一遍：顺序文件、稀疏索引文件、倒排文件。同一批数据，换一种组织方式，查询代价能差出一倍。 程序一次把三种结构都印出来： 1234567891011121314151617181920212223242526272829303132顺序文件（按学号递增存放）：  第0块">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/files/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/zh/images/c-ds/files/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-23T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.203Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="严蔚敏">
+<meta property="article:tag" content="倒排文件">
+<meta property="article:tag" content="数据结构">
+<meta property="article:tag" content="文件">
+<meta property="article:tag" content="稀疏索引">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/zh/images/c-ds/files/01-terminal-code.png">
+  
+  
+  
+  <title>12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均 - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/zh/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/zh/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/zh/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/zh/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/zh/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/zh/js/utils.js" ></script>
+  <script  src="/zh/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/files/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/files/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/files/"><link rel="canonical" href="https://sbti.love/zh/files/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/zh/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>首页</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>归档</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>分类</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>标签</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>关于</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/zh/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>首页</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>归档</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>分类</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>标签</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>关于</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/zh/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>搜索</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="开灯"
+               data-label-dark="关灯">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">关灯</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/zh/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-23 06:40" pubdate>
+          2026年12月23日 早上
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          4.5k 字
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          38 分钟
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>第 12 章是全书收尾，讲“存在磁盘上的数据怎么组织”。概念多、代码少，很容易被当成纯背诵章节。我用 8 条记录把三种文件组织都建了一遍：顺序文件、稀疏索引文件、倒排文件。<strong>同一批数据，换一种组织方式，查询代价能差出一倍。</strong></p>
+<p>程序一次把三种结构都印出来：</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><code class="hljs tap">顺序文件（按学号递增存放）：<br>  第0块 <span class="hljs-number"> 101 </span>gao    sale<br>  第1块 <span class="hljs-number"> 103 </span>qian   tech<br>  第2块 <span class="hljs-number"> 105 </span>sun    sale<br>  第3块 <span class="hljs-number"> 107 </span>li     hr<br>  第4块 <span class="hljs-number"> 109 </span>zhou   tech<br>  第5块 <span class="hljs-number"> 111 </span>wu     sale<br>  第6块 <span class="hljs-number"> 113 </span>zheng  hr<br>  第7块 <span class="hljs-number"> 115 </span>wang   tech<br><br>稀疏索引（每<span class="hljs-number"> 2 </span>条一个索引项）：<br>  key=101 → 块 0<br>  key=105 → 块 2<br>  key=109 → 块 4<br>  key=113 → 块 6<br><br>按学号查找：<br>  查 105：命中第2块 sun，比较<span class="hljs-number"> 2 </span>次<br>  查 101：命中第0块 gao，比较<span class="hljs-number"> 3 </span>次<br>  查 115：命中第7块 wang，比较<span class="hljs-number"> 5 </span>次<br>  查 110：没找到，比较<span class="hljs-number"> 5 </span>次（顺序查找平均要<span class="hljs-number"> 4 </span>次）<br><br>倒排文件（部门 → 记录号）：<br>  sale :<span class="hljs-number"> 0 </span>2 5<br>  tech :<span class="hljs-number"> 1 </span>4 7<br>  hr   :<span class="hljs-number"> 3 </span>6<br><br>倒排表上做查询：<br>  查“sale”：<span class="hljs-number"> 101 </span>105 111（3 条）<br>  查“tech”：<span class="hljs-number"> 103 </span>109 115（3 条）<br>  查“hr”：<span class="hljs-number"> 107 </span>113（2 条）<br>  查“fin”：无<br></code></pre></td></tr></table></figure>
+
+<p><img src="/zh/images/c-ds/files/01-terminal-code.png" srcset="/zh/img/loading.gif" lazyload alt="终端里 cat -n 看源码：顺序文件、索引文件、倒排文件的组织"></p>
+<h2 id="顺序文件：程序里的“第-0-块”其实是第-0-条记录"><a href="#顺序文件：程序里的“第-0-块”其实是第-0-条记录" class="headerlink" title="顺序文件：程序里的“第 0 块”其实是第 0 条记录"></a>顺序文件：程序里的“第 0 块”其实是第 0 条记录</h2><p>程序把每条记录都印成“第 i 块”，但这 8 条记录其实一条占一个“块”——这是拿数组下标模拟块号，不是真实的磁盘块。课本里的一块要装几十上百条，这里为了把结构看清，一块就一条。</p>
+<p>顺序文件按学号递增存放，查 105 只能从头比：101、103、105，三次。**成功查找的平均比较次数是 <code>(n+1)/2 = 4.5</code>**（8 条正好 <code>1+2+…+8 = 36</code>，<code>36/8 = 4.5</code>），程序里那句“顺序查找平均要 4 次”其实是 <code>NR/2 = 4</code>，既不是 <code>4.5</code> 也不是未命中的代价——它只是一个写死的常量。</p>
+<p>把 100~120 之间 11 个不存在的偶数键全查一遍：遇到比目标大的就停，<strong>未命中的平均比较次数是 5.45</strong>（如果不提前停就是 8.00）。具体到两条：查 115 要顺序比完 8 条，查 110 要比到 111 才知道没有，共 6 次。这两个数字下面会反复用到。</p>
+<p>顺序文件真正值钱的地方不在单点查找，而在<strong>批量读快、顺序遍历快</strong>：连续存放，一次 I&#x2F;O 能读一整块；从头扫到尾就是全部数据。所以日志、导出、备份全是顺序文件。</p>
+<h2 id="稀疏索引：b-2-不是“最优”，只是-8-条时刚好还行"><a href="#稀疏索引：b-2-不是“最优”，只是-8-条时刚好还行" class="headerlink" title="稀疏索引：b&#x3D;2 不是“最优”，只是 8 条时刚好还行"></a>稀疏索引：b&#x3D;2 不是“最优”，只是 8 条时刚好还行</h2><p><code>build_index()</code> 每隔 2 条取一个索引项，得到 4 项：101→块 0、105→块 2、109→块 4、113→块 6。注意索引里存的是<strong>每块第一条记录的学号</strong>，不是最大值——这一点决定了后面落块的写法。</p>
+<p>查的时候先在 4 项索引上折半（最多 3 次比较），落到某个块，再在块内顺序比 2 次。我把 8 个键和 11 个缺失键全跑了一遍，逐个记录比较次数：</p>
+<table>
+<thead>
+<tr>
+<th>键</th>
+<th>101</th>
+<th>103</th>
+<th>105</th>
+<th>107</th>
+<th>109</th>
+<th>111</th>
+<th>113</th>
+<th>115</th>
+<th>平均</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>比较次数（命中）</td>
+<td>3</td>
+<td>4</td>
+<td>2</td>
+<td>4</td>
+<td>3</td>
+<td>5</td>
+<td>4</td>
+<td>5</td>
+<td><strong>3.75</strong></td>
+</tr>
+</tbody></table>
+<p>11 个缺失键（100、102、…、120）的平均比较次数是 <strong>4.55</strong>。把三种做法摆在一起：</p>
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>命中均值</th>
+<th>未命中均值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序查找（遇大即停）</td>
+<td>4.50</td>
+<td>5.45</td>
+</tr>
+<tr>
+<td>稀疏索引 b&#x3D;2（原程序）</td>
+<td>3.75</td>
+<td>4.55</td>
+</tr>
+<tr>
+<td>整表折半（无索引，直接 8 条上折半）</td>
+<td>2.62</td>
+<td>3.36</td>
+</tr>
+</tbody></table>
+<p><strong>原笔记有两句要改。</strong></p>
+<p>第一句是“查 115 用了 5 次，比顺序查找还多”。5 次是稀疏索引的最坏情况，而顺序查找查 115 要 8 次（比到最后一个），拿最坏去比那个写死的 <code>NR/2 = 4</code> 不公平。<strong>按全键平均，稀疏索引命中 3.75 对顺序 4.50，未命中 4.55 对 5.45，两边都是稀疏索引更省。</strong></p>
+<p>第二句是“查 110 没找到，比较 5 次（顺序查找平均要 4 次）”。查 110 的真实过程是：折半 3 次（105→109→113，113 &gt; 110 把 <code>hi</code> 压回 2），落回块 2，顺序比 109、111 两次，共 5 次；顺序查找到 111 停，是 6 次。5 比 6 少一次。那个“4 次”只是程序里的常量。</p>
+<p>再看块大小。我把“每 b 条建一项”从 b&#x3D;1 扫到 b&#x3D;8，同样的 8 个键、11 个缺失键：</p>
+<table>
+<thead>
+<tr>
+<th>b（每 b 条一项）</th>
+<th>索引项数</th>
+<th>命中均值</th>
+<th>未命中均值</th>
+<th>合计均值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>8</td>
+<td>3.62</td>
+<td>4.36</td>
+<td>4.05</td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td>3.75</td>
+<td>4.55</td>
+<td>4.21</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>3.75</td>
+<td>4.64</td>
+<td>4.26</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>4.38</td>
+<td>5.91</td>
+<td>5.26</td>
+</tr>
+<tr>
+<td>8（等于不建）</td>
+<td>1</td>
+<td>5.50</td>
+<td>9.00</td>
+<td>7.53</td>
+</tr>
+</tbody></table>
+<ul>
+<li>b&#x3D;1 就是“每条记录一个索引项”，索引和记录一样大，已经不是“稀疏”了，但它在 8 条记录上仍然最快（命中 3.62）——<strong>所谓“索引太密失去意义”是空间账，不是时间账</strong>：索引项占 <code>1/b</code> 的额外空间，b&#x3D;1 时空间翻倍，b&#x3D;2 时多一半，b&#x3D;4 时多四分之一。时间上到 b&#x3D;4 才开始明显变差。</li>
+<li>b&#x3D;2 和 b&#x3D;3 的命中均值完全一样（都是 3.75）：8 条记录、b&#x3D;3 只建 3 项（101、107、113），折半层数少了，但块内多比一条，正好抵消。</li>
+<li>b&#x3D;8 就是只有 1 个索引项，折半退化成“直接进整块顺序扫”，命中均值 <code>1 + 4.5 = 5.5</code>。</li>
+<li>还有一种隐性浪费：折半时如果正好命中索引键（比如查 105，第一次折半 <code>idx[1].key == 105</code> 就跳出），块内循环会把同一条记录再比一次——因为 <code>idx[mid].key</code> 本来就是块首记录的学号。<strong>查 105 的“2 次”里，第 2 次是重复比较。</strong> 只影响常数，不影响正确性。</li>
+</ul>
+<h2 id="落块：为什么这里必须-mid-hi，而-12-03-的-ISAM-必须-mid-lo"><a href="#落块：为什么这里必须-mid-hi，而-12-03-的-ISAM-必须-mid-lo" class="headerlink" title="落块：为什么这里必须 mid = hi，而 12-03 的 ISAM 必须 mid = lo"></a>落块：为什么这里必须 <code>mid = hi</code>，而 12-03 的 ISAM 必须 <code>mid = lo</code></h2><p>折半退出时 <code>lo &gt; hi</code>，程序写的是 <code>mid = hi &lt; 0 ? 0 : hi</code>。这个写法看着可疑，但它是对的：<strong>因为索引里存的是每块的第一条学号。</strong></p>
+<ul>
+<li>查 103：折半 <code>hi</code> 停在 0（<code>idx[0].key = 101 &lt; 103 &lt; idx[1].key = 105</code>），落块 0（101、103），命中。</li>
+<li>查 115：<code>hi</code> 停在 3（<code>idx[3].key = 113 &lt; 115</code>），落块 3（113、115），命中。</li>
+<li>查 100（小于 101）：<code>hi = -1</code>，被夹到 0，落块 0，没找到但落块合法。</li>
+</ul>
+<p>把落块改成 <code>mid = lo</code>，8 个键里有 3 个直接查不到：<strong>103、107、111</strong>。原因很干脆：<code>lo</code> 是“第一个 <code>key &gt;= 目标</code> 的索引项”，而索引的第一条键属于下一个块——查 103 时 <code>lo = 1</code>，落到块 1（105、107），103 明明在块 0。</p>
+<p>反过来，12-03 的 ISAM 索引集存的是<strong>每块的最大键</strong>（105、111、117），那时 <code>mid = lo</code> 才是对的，<code>mid = hi</code> 反而会错。<strong>同样是“折半找块 + 落块”，索引键取块首还是块尾，落块方向是相反的。</strong> 写索引结构时先把这一点想清楚，比抄折半模板重要。</p>
+<h2 id="倒排文件：查部门是“查表”，但表头本身还得线性找"><a href="#倒排文件：查部门是“查表”，但表头本身还得线性找" class="headerlink" title="倒排文件：查部门是“查表”，但表头本身还得线性找"></a>倒排文件：查部门是“查表”，但表头本身还得线性找</h2><p>倒排表的建法：扫每条记录，在已有的部门里找同名的（<code>strcmp</code>），找不到就新建一项，然后把记录下标追加进该项的 <code>list[]</code>：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; NR; i++) &#123;<br>    <span class="hljs-keyword">for</span> (j = <span class="hljs-number">0</span>; j &lt; ninv; j++) <span class="hljs-keyword">if</span> (!<span class="hljs-built_in">strcmp</span>(inv[j].dept, r[i].dept)) <span class="hljs-keyword">break</span>;<br>    <span class="hljs-keyword">if</span> (j == ninv) &#123; <span class="hljs-built_in">strcpy</span>(inv[j].dept, r[i].dept); inv[j].n = <span class="hljs-number">0</span>; ninv++; &#125;<br>    inv[j].<span class="hljs-built_in">list</span>[inv[j].n++] = i;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>建出来是 sale: 0 2 5 → 101 105 111；tech: 1 4 7 → 103 109 115；hr: 3 6 → 107 113。<strong>查一个部门确实不用扫任何记录</strong>，但 <code>query()</code> 里还有一层 <code>for (i = 0; i &lt; ninv; i++) if (!strcmp(...))</code>：查 sale 比 1 次、tech 2 次、hr 3 次，查不存在的 fin 也要比 3 次字符串。部门只有 3 个时这层可忽略，部门多了它就是新的瓶颈——真实系统会给部门目录再建一层哈希或有序索引，或者干脆把它当字典查。</p>
+<p>建表代价则是 <code>O(NR × ninv)</code>：每来一条记录都要把已有的部门从头扫一遍。<strong>插入一条记录要同时更新所有倒排表，删记录要打删除标记或重建</strong>，这就是原笔记说的“代价全在建表阶段”。</p>
+<p>还有一个定长数组的硬边界：<code>Inv inv[4]</code>、<code>list[8]</code> 写死了“最多 4 个部门、每部门最多 8 条”。我拿 ASan 测了一下：把 8 条记录的部门改成 5 个不同名字，<code>build_inverted</code> 在第 5 个部门时直接报 <code>global-buffer-overflow</code>（写越 <code>inv</code> 数组末尾）；一个部门超过 8 条同理。课本讲的是变长倒排记录，真实实现是“倒排表 + 变长链区”（存 start&#x2F;length 或 next），这里只是演示。</p>
+<p><img src="/zh/images/c-ds/files/02-terminal-run.png" srcset="/zh/img/loading.gif" lazyload alt="终端里真跑：三种文件结构的查找代价对照"></p>
+<h2 id="心得"><a href="#心得" class="headerlink" title="心得"></a>心得</h2><p><strong>1. 三种文件组织对应三种访问模式，没有哪个更好。</strong> 顺序文件适合“全量扫、按主键顺序处理”；索引顺序文件（ISAM）适合“按主键点查 + 范围查”；倒排文件适合“按非主键属性查”。同一批 8 条记录，顺序命中平均 4.5 次、稀疏索引 3.75 次、倒排查部门直接拿 3 条记录号。</p>
+<p><strong>2. 索引顺序文件是 B+ 树的祖先。</strong> ISAM 的索引是静态的，建好就不变；数据一多、频繁增删，索引和数据就对不上，只好进溢出区。B+ 树把“索引”变成动态平衡树，插入时自动分裂——这就是 MySQL InnoDB 用 B+ 树而不是 ISAM 的原因，12-03 会把这笔账算细。</p>
+<p><strong>3. 多重表文件是倒排的省空间版本。</strong> 倒排要为每个属性建一张表；多重表只给每条记录加一个 <code>next</code>，把同部门的记录串成链（12-05 会做）。用链表换空间，代价是链长了要顺着走。</p>
+<p><strong>4. 写这种 demo 用“记录号”而不是“指针”当索引。</strong> 存 <code>int</code> 下标，数据怎么搬都不怕；存指针的话记录一移动全废。真实文件系统索引存的是块号 + 块内偏移，一个道理。</p>
+<p><strong>5. 8 条记录的 demo 说明不了性能，只能说明结构。</strong> 上面那张块大小扫描表就是证据：n&#x3D;8 时 b&#x3D;1 到 b&#x3D;3 差不到 0.2 次比较，稀疏索引的空间优势（索引只有数据的一半或更少）要到 n 很大、索引本身必须分好几层块时才真正兑现。</p>
+<p><strong>6. 稀疏索引的折半命中会多比一次。</strong> 索引键就是块首记录的学号，折半命中 idx 键时块内第一项必是它，块内循环再比一次——查 105 的 2 次里一次是白比的。把 <code>search_index</code> 改成命中索引键就直接返回 <code>idx[mid].blk</code>，能省一次比较。</p>
+<h2 id="和课本的差别"><a href="#和课本的差别" class="headerlink" title="和课本的差别"></a>和课本的差别</h2><ul>
+<li>课本 12.2 索引文件用“索引表 + 数据区”的块结构，我用数组下标模拟，一条记录当一块</li>
+<li>课本 12.4 倒排文件的倒排表用变长记录，我用定长数组（<code>inv[4]</code>、<code>list[8]</code>），并实测出第 5 个部门会写越界</li>
+<li>课本没给查询比较次数，我加了计数器扫了全键：原笔记“平均 4 次（n&#x2F;2）”是程序里写死的常量，实际顺序早停命中均值 4.50、未命中 5.45；稀疏索引命中 3.75、未命中 4.55</li>
+<li>改正原笔记“查 115 用了 5 次比顺序查找还多”：顺序查 115 要 8 次，5 是稀疏索引的最坏情况；按平均两种查询都是稀疏索引更省</li>
+<li>补了块大小 b&#x3D;1..8 的扫描表和“折半命中索引键会重复比较”的细节</li>
+<li>补了落块策略的对照：这里索引存块首键所以 <code>mid = hi</code> 对、<code>mid = lo</code> 会漏 103&#x2F;107&#x2F;111；12-03 的 ISAM 存块尾最大键，方向相反</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/zh/categories/C-%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="category-chain-item">C 数据结构</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/zh/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/zh/tags/%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84/" class="print-no-link">#数据结构</a>
+      
+        <a href="/zh/tags/%E4%B8%A5%E8%94%9A%E6%95%8F/" class="print-no-link">#严蔚敏</a>
+      
+        <a href="/zh/tags/%E6%96%87%E4%BB%B6/" class="print-no-link">#文件</a>
+      
+        <a href="/zh/tags/%E7%A8%80%E7%96%8F%E7%B4%A2%E5%BC%95/" class="print-no-link">#稀疏索引</a>
+      
+        <a href="/zh/tags/%E5%80%92%E6%8E%92%E6%96%87%E4%BB%B6/" class="print-no-link">#倒排文件</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>12.1–12.4 文件：稀疏索引每 2 条一项，查 105 只要 2 次比较；倒排查一个部门不用扫记录——但原笔记「115 比顺序查找还慢」是拿最坏比平均</div>
+      <div>https://sbti.love/zh/files/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>作者</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>发布于</div>
+          <div>2026年12月23日</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>许可协议</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - 署名">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/zh/isam-index-sequential-file/" title="12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键">
+                        <span class="hidden-mobile">12.3 ISAM 索引顺序文件：3 块×3 条，命中平均 3.9 次访问；溢出区从 0 涨到 6 条，未命中从 5 次涨到 11 次；mid = hi 的落块写法实际打错 6 个键</span>
+                        <span class="visible-mobile">下一篇</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>目录</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">搜索</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">关键词</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/zh/js/events.js" ></script>
+<script  src="/zh/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/zh/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/zh/js/openkounter.js" ></script>
+
+  <script  src="/zh/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/zh/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">博客在允许 JavaScript 运行的环境下浏览效果更佳</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/files/" hreflang="en" lang="en">EN</a><a href="/zh/files/" hreflang="zh-CN" lang="zh-CN" class="is-active" aria-current="true">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>

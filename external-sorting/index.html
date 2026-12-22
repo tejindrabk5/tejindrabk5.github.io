@@ -1,0 +1,1088 @@
+
+
+<!DOCTYPE html>
+<html lang="en" data-default-color-scheme=auto>
+
+
+
+<head>
+  <meta charset="UTF-8">
+
+  <link rel="apple-touch-icon" sizes="76x76" href="/img/fluid.png">
+  <link rel="icon" href="/img/fluid.png">
+  
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, shrink-to-fit=no">
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  
+  <meta name="theme-color" content="#2f4154">
+  <meta name="author" content="tejindrabk5">
+  <meta name="keywords" content="">
+  
+    <meta name="description" content="Chapter 11 is about sorting when the data is too big for memory, and every conclusion in it revolves around one quantity: how many times the disk is read and written. This section pins the accounting">
+<meta property="og:type" content="article">
+<meta property="og:title" content="11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I&#x2F;Os, 5-way does 2 passes and 1200, and k&#x3D;10 needs only 800 but costs 2.4x the comparisons">
+<meta property="og:url" content="https://sbti.love/external-sorting/index.html">
+<meta property="og:site_name" content="tejindrabk5">
+<meta property="og:description" content="Chapter 11 is about sorting when the data is too big for memory, and every conclusion in it revolves around one quantity: how many times the disk is read and written. This section pins the accounting">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://sbti.love/images/c-ds/external-sorting/01-terminal-code.png">
+<meta property="og:image" content="https://sbti.love/images/c-ds/external-sorting/02-terminal-run.png">
+<meta property="article:published_time" content="2026-12-22T06:40:00.000Z">
+<meta property="article:modified_time" content="2026-12-22T22:07:34.199Z">
+<meta property="article:author" content="tejindrabk5">
+<meta property="article:tag" content="C">
+<meta property="article:tag" content="data structures">
+<meta property="article:tag" content="external sorting">
+<meta property="article:tag" content="k-way merge">
+<meta property="article:tag" content="textbook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sbti.love/images/c-ds/external-sorting/01-terminal-code.png">
+  
+  
+  
+  <title>11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons - tejindrabk5</title>
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/twitter-bootstrap/4.6.1/css/bootstrap.min.css" />
+
+
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/github-markdown-css/4.0.0/github-markdown.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/hint.css/2.7.0/hint.min.css" />
+
+  <link  rel="stylesheet" href="https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.css" />
+
+
+
+<!-- 主题依赖的图标库，不要自行修改 -->
+<!-- Do not modify the link that theme dependent icons -->
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1749284_5i9bdhy70f8.css">
+
+
+
+<link rel="stylesheet" href="//at.alicdn.com/t/c/font_1736178_k526ubmyhba.css">
+
+
+<link  rel="stylesheet" href="/css/main.css" />
+
+
+  <link id="highlight-css" rel="stylesheet" href="/css/highlight.css" />
+  
+    <link id="highlight-css-dark" rel="stylesheet" href="/css/highlight-dark.css" />
+  
+
+
+
+
+  <script id="fluid-configs">
+    var Fluid = window.Fluid || {};
+    Fluid.ctx = Object.assign({}, Fluid.ctx)
+    var CONFIG = {"hostname":"sbti.love","root":"/","version":"1.9.9","typing":{"enable":true,"typeSpeed":70,"cursorChar":"_","loop":false,"scope":[]},"anchorjs":{"enable":true,"element":"h1,h2,h3,h4,h5,h6","placement":"left","visible":"hover","icon":""},"progressbar":{"enable":true,"height_px":3,"color":"#29d","options":{"showSpinner":false,"trickleSpeed":100}},"code_language":{"enable":true,"default":"TEXT"},"copy_btn":true,"image_caption":{"enable":true},"image_zoom":{"enable":true,"img_url_replace":["",""]},"toc":{"enable":true,"expand_all":true,"placement":"right","headingSelector":"h1,h2,h3,h4,h5,h6","collapseDepth":0},"lazyload":{"enable":true,"loading_img":"/img/loading.gif","onlypost":false,"offset_factor":2},"web_analytics":{"enable":true,"follow_dnt":true,"baidu":null,"google":{"measurement_id":"G-RSS68YKDWH"},"tencent":{"sid":null,"cid":null},"leancloud":{"app_id":null,"app_key":null,"server_url":null,"path":"window.location.pathname","ignore_local":false},"openkounter":{"server_url":"https://open-kounter.mintimate.cn","path":"window.location.pathname","ignore_local":false},"umami":{"src":null,"website_id":null,"domains":null,"start_time":"2024-01-01T00:00:00.000Z","token":null,"api_server":null}},"search_path":"/local-search.xml","include_content_in_search":true};
+
+    if (CONFIG.web_analytics.follow_dnt) {
+      var dntVal = navigator.doNotTrack || window.doNotTrack || navigator.msDoNotTrack;
+      Fluid.ctx.dnt = dntVal && (dntVal.startsWith('1') || dntVal.startsWith('yes') || dntVal.startsWith('on'));
+    }
+  </script>
+  <script  src="/js/utils.js" ></script>
+  <script  src="/js/color-schema.js" ></script>
+  
+
+  
+
+  
+    <!-- Google tag (gtag.js) -->
+    <script async>
+      if (!Fluid.ctx.dnt) {
+        Fluid.utils.createScript("https://www.googletagmanager.com/gtag/js?id=G-RSS68YKDWH", function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', 'G-RSS68YKDWH');
+        });
+      }
+    </script>
+  
+
+  
+
+  
+
+  
+
+  
+    
+  
+
+
+
+
+  
+<meta name="generator" content="Hexo 8.1.2"><link rel="alternate" hreflang="en" href="https://sbti.love/external-sorting/"><link rel="alternate" hreflang="zh-CN" href="https://sbti.love/zh/external-sorting/"><link rel="alternate" hreflang="x-default" href="https://sbti.love/external-sorting/"><link rel="canonical" href="https://sbti.love/external-sorting/"></head>
+
+
+<body>
+  
+
+  <header>
+    
+
+<div class="header-inner" style="height: 70vh;">
+  <nav id="navbar" class="navbar fixed-top  navbar-expand-lg navbar-dark scrolling-navbar">
+  <div class="container">
+    <a class="navbar-brand" href="/">
+      <strong>tejindrabk5</strong>
+    </a>
+
+    <button id="navbar-toggler-btn" class="navbar-toggler" type="button" data-toggle="collapse"
+            data-target="#navbarSupportedContent"
+            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+      <div class="animated-icon"><span></span><span></span><span></span></div>
+    </button>
+
+    <!-- Collapsible content (desktop) -->
+    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+      <ul class="navbar-nav ml-auto text-center">
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/" target="_self">
+                <i class="iconfont icon-home-fill"></i>
+                <span>Home</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/archives/" target="_self">
+                <i class="iconfont icon-archive-fill"></i>
+                <span>Archives</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/categories/" target="_self">
+                <i class="iconfont icon-category-fill"></i>
+                <span>Categories</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/tags/" target="_self">
+                <i class="iconfont icon-tags-fill"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/about/" target="_self">
+                <i class="iconfont icon-user-fill"></i>
+                <span>About</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/privacy/" target="_self">
+                <i class="iconfont icon-lock-fill"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/terms/" target="_self">
+                <i class="iconfont icon-document-fill"></i>
+                <span>Terms</span>
+              </a>
+            </li>
+          
+        
+          
+          
+          
+          
+            <li class="nav-item">
+              <a class="nav-link" href="/contact/" target="_self">
+                <i class="iconfont icon-mail-fill"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+          
+        
+        
+          <li class="nav-item" id="search-btn">
+            <a class="nav-link" target="_self" href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <i class="iconfont icon-search"></i>
+            </a>
+          </li>
+          
+        
+        
+          <li class="nav-item" id="color-toggle-btn">
+            <a class="nav-link" target="_self" href="javascript:;" aria-label="Color Toggle">
+              <i class="iconfont icon-dark" id="color-toggle-icon"></i>
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Mobile grid menu overlay -->
+<div id="mobile-grid-menu" class="d-lg-none">
+  <div class="mobile-grid-menu-inner">
+    <div class="container">
+      <div class="row">
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-home-fill"></i>
+                  <span>Home</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/archives/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-archive-fill"></i>
+                  <span>Archives</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/categories/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-category-fill"></i>
+                  <span>Categories</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/tags/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-tags-fill"></i>
+                  <span>Tags</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/about/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-user-fill"></i>
+                  <span>About</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/privacy/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-lock-fill"></i>
+                  <span>Privacy</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/terms/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-document-fill"></i>
+                  <span>Terms</span>
+                </div>
+              </a>
+            </div>
+          
+        
+          
+          
+          
+          
+            <div class="col-4 mobile-grid-cell">
+              <a href="/contact/" target="_self">
+                <div class="mobile-grid-item">
+                  <i class="iconfont icon-mail-fill"></i>
+                  <span>Contact</span>
+                </div>
+              </a>
+            </div>
+          
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-search-btn">
+            <a href="javascript:;" data-toggle="modal" data-target="#modalSearch" aria-label="Search">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-search"></i>
+                <span>Search</span>
+              </div>
+            </a>
+          </div>
+        
+        
+          <div class="col-4 mobile-grid-cell" id="mobile-color-toggle-btn"
+               data-label-light="Light"
+               data-label-dark="Dark">
+            <a href="javascript:;" aria-label="Color Toggle">
+              <div class="mobile-grid-item">
+                <i class="iconfont icon-dark" id="mobile-color-toggle-icon"></i>
+                <span id="mobile-color-toggle-label">Dark</span>
+              </div>
+            </a>
+          </div>
+        
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+
+<div id="banner" class="banner" parallax=true
+     style="background: url('/img/default.png') no-repeat center center; background-size: cover;">
+  <div class="full-bg-img">
+    <div class="mask flex-center" style="background-color: rgba(0, 0, 0, 0.3)">
+      <div class="banner-text text-center fade-in-up">
+        <div class="h2">
+          
+            <span id="subtitle" data-typed-text="11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons"></span>
+          
+        </div>
+
+        
+          
+  <div class="mt-3">
+    
+    
+      <span class="post-meta">
+        <i class="iconfont icon-date-fill" aria-hidden="true"></i>
+        <time datetime="2026-12-22 06:40" pubdate>
+          December 22, 2026 am
+        </time>
+      </span>
+    
+  </div>
+
+  <div class="mt-1">
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-chart"></i>
+        
+          8.1k words
+        
+      </span>
+    
+
+    
+      <span class="post-meta mr-2">
+        <i class="iconfont icon-clock-fill"></i>
+        
+        
+        
+          68 mins
+        
+      </span>
+    
+
+    
+    
+  </div>
+
+
+        
+      </div>
+
+      
+    </div>
+  </div>
+</div>
+
+
+
+</div>
+
+  </header>
+
+  <main>
+    
+      
+
+<div class="container-fluid nopadding-x">
+  <div class="row nomargin-x">
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+
+    </div>
+
+    <div class="col-lg-8 nopadding-x-md">
+      <div class="container nopadding-x-md" id="board-ctn">
+        <div id="board">
+          <article class="post-content mx-auto">
+            <h1 id="seo-header">11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons</h1>
+            
+            
+              <div class="markdown-body">
+                
+                <p>Chapter 11 is about sorting when the data is too big for memory, and every conclusion in it revolves around one quantity: <strong>how many times the disk is read and written</strong>. This section pins the accounting down on a small example you can print out in full — 200 records, memory holds 20 — and counts the I&#x2F;O of every pass for the 2-way and 5-way merges.</p>
+<figure class="highlight tap"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><code class="hljs tap">待排<span class="hljs-number"> 200 </span>条，内存只能放<span class="hljs-number"> 20 </span>条 → 至少<span class="hljs-number"> 10 </span>个初始归并段<br><br>【2 路平衡归并】<br>  第<span class="hljs-number"> 1 </span>趟：生成<span class="hljs-number"> 10 </span>个初始归并段，每段<span class="hljs-number"> 20 </span>个<br>    初始段写完：读<span class="hljs-number"> 200 </span>写 200<br>   <span class="hljs-number"> 2 </span>路第<span class="hljs-number"> 1 </span>趟后剩<span class="hljs-number"> 5 </span>段（累计读<span class="hljs-number"> 400 </span>写 400）<br>   <span class="hljs-number"> 2 </span>路第<span class="hljs-number"> 2 </span>趟后剩<span class="hljs-number"> 3 </span>段（累计读<span class="hljs-number"> 600 </span>写 600）<br>   <span class="hljs-number"> 2 </span>路第<span class="hljs-number"> 3 </span>趟后剩<span class="hljs-number"> 2 </span>段（累计读<span class="hljs-number"> 800 </span>写 800）<br>   <span class="hljs-number"> 2 </span>路第<span class="hljs-number"> 4 </span>趟后剩<span class="hljs-number"> 1 </span>段（累计读<span class="hljs-number"> 1000 </span>写 1000）<br>    总 I/O：读<span class="hljs-number"> 1000 </span>+ 写<span class="hljs-number"> 1000 </span>=<span class="hljs-number"> 2000 </span>条记录，共<span class="hljs-number"> 4 </span>趟<br><br>【5 路平衡归并】<br>  第<span class="hljs-number"> 1 </span>趟：生成<span class="hljs-number"> 10 </span>个初始归并段，每段<span class="hljs-number"> 20 </span>个<br>    初始段写完：读<span class="hljs-number"> 200 </span>写 200<br>   <span class="hljs-number"> 5 </span>路第<span class="hljs-number"> 1 </span>趟后剩<span class="hljs-number"> 2 </span>段（累计读<span class="hljs-number"> 400 </span>写 400）<br>   <span class="hljs-number"> 5 </span>路第<span class="hljs-number"> 2 </span>趟后剩<span class="hljs-number"> 1 </span>段（累计读<span class="hljs-number"> 600 </span>写 600）<br>    总 I/O：读<span class="hljs-number"> 600 </span>+ 写<span class="hljs-number"> 600 </span>=<span class="hljs-number"> 1200 </span>条记录，共<span class="hljs-number"> 2 </span>趟<br><br>比较：2 路<span class="hljs-number"> 2000 </span>条 I/O，5 路<span class="hljs-number"> 1200 </span>条 I/O，少 40%<br>结论：k 越大归并趟数越少（log_k m 趟），但 k 大时 k 个输入缓冲区吃掉内存，<br>      所以 k 不能无限大——这就是书上说的“k 与缓冲区个数的权衡”。<br></code></pre></td></tr></table></figure>
+
+<h2 id="Pass-one-sort-in-memory-drop-10-runs-on-disk"><a href="#Pass-one-sort-in-memory-drop-10-runs-on-disk" class="headerlink" title="Pass one: sort in memory, drop 10 runs on disk"></a>Pass one: sort in memory, drop 10 runs on disk</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><code class="hljs c"><span class="hljs-keyword">while</span> ((n = fread(buf, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>), M, in)) &gt; <span class="hljs-number">0</span>) &#123;<br>    io_r += n;<br>    qsort(buf, n, <span class="hljs-keyword">sizeof</span>(<span class="hljs-type">int</span>), cmpi);          <span class="hljs-comment">/* sort in memory */</span><br>    <span class="hljs-built_in">sprintf</span>(name[r], <span class="hljs-string">&quot;run_%02d.dat&quot;</span>, r);<br>    out = fopen(name[r], <span class="hljs-string">&quot;wb&quot;</span>);<br>    <span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; n; i++) wr(out, buf[i]);<br>    fclose(out); r++;<br>&#125;<br></code></pre></td></tr></table></figure>
+
+<p>Every 20 records get sorted in memory and written out as a small sorted file — an <strong>initial run</strong>. Ten runs cost 200 reads and 200 writes, 400 records in total. <strong>There is no trick in this step at all; it is simply as much as fits in memory.</strong> The actual algorithm starts with pass two.</p>
+<p><img src="/images/c-ds/external-sorting/01-terminal-code.png" srcset="/img/loading.gif" lazyload alt="Source in the terminal: choosing the minimum in a k-way merge and the buffers"></p>
+<h2 id="From-pass-two-k-way-merge-only-k-run-heads-in-memory"><a href="#From-pass-two-k-way-merge-only-k-run-heads-in-memory" class="headerlink" title="From pass two: k-way merge, only k run heads in memory"></a>From pass two: k-way merge, only k run heads in memory</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><code class="hljs c">best = <span class="hljs-number">-1</span>;<br><span class="hljs-keyword">for</span> (i = <span class="hljs-number">0</span>; i &lt; k; i++)<br>    <span class="hljs-keyword">if</span> (alive[i] &amp;&amp; (best &lt; <span class="hljs-number">0</span> || h[i] &lt; h[best])) best = i;<br>wr(out, h[best]); cnt++;<br>alive[best] = rd(f[best], &amp;h[best]);<br></code></pre></td></tr></table></figure>
+
+<p>Each run contributes only its current head element (<code>h[i]</code>); the smallest head is written out and that run refills from disk. <strong>That is the heart of external sorting: with k heads in memory you can merge k sorted files.</strong> The minimum here is found with an <code>O(k)</code> linear scan; the textbook uses a <strong>loser tree</strong> to push selection down from <code>O(k)</code> to <code>O(log k)</code>. For k&#x3D;2 and k&#x3D;5 you can’t tell the difference; at k&#x3D;1000 it’s a matter of an entire order of magnitude.</p>
+<p>The run counts for 2-way and 5-way go:</p>
+<ul>
+<li>2-way: 10 → 5 → 3 → 2 → 1, <strong>4 passes</strong>, I&#x2F;O &#x3D; <code>2 × 200 × (1 + 4) = 2000</code></li>
+<li>5-way: 10 → 2 → 1, <strong>2 passes</strong>, I&#x2F;O &#x3D; <code>2 × 200 × (1 + 2) = 1200</code></li>
+</ul>
+<p>Passes are <code>ceil(log_k m)</code> where m is the number of initial runs, and total I&#x2F;O is <code>2n × (1 + ceil(log_k m))</code>. <strong>Bigger k means fewer passes and less I&#x2F;O — that is the whole point of “multiway balanced merging”.</strong> Note the 5 → 3 step in the 2-way path is <code>ceil(5/2)</code>: the odd leftover run rides along to the next pass, which is why 10 runs take 4 passes rather than the “3 and a bit” you might guess from <code>log2 10 ≈ 3.3</code>.</p>
+<h2 id="Sweeping-k-from-2-to-10-60-less-I-O-2-4x-the-comparisons"><a href="#Sweeping-k-from-2-to-10-60-less-I-O-2-4x-the-comparisons" class="headerlink" title="Sweeping k from 2 to 10: 60% less I&#x2F;O, 2.4x the comparisons"></a>Sweeping k from 2 to 10: 60% less I&#x2F;O, 2.4x the comparisons</h2><p>The stock program only runs 2-way and 5-way. I wrapped <code>external(k)</code> in a loop, reused the same <code>in.dat</code> and the same 10 initial runs, and ran every k from 2 to 10, adding a counter to the comparison inside the minimum-selection <code>if</code>:</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>Passes</th>
+<th>Total I&#x2F;O (records)</th>
+<th>Comparisons</th>
+<th>I&#x2F;O cut vs 2-way</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2</td>
+<td>4</td>
+<td>2000</td>
+<td>699</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>1600</td>
+<td>894</td>
+<td>20%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>1200</td>
+<td>882</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>5</td>
+<td>2</td>
+<td>1200</td>
+<td>951</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>1200</td>
+<td>991</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>8</td>
+<td>2</td>
+<td>1200</td>
+<td>1290</td>
+<td>40%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>1</td>
+<td>800</td>
+<td>1697</td>
+<td>60%</td>
+</tr>
+</tbody></table>
+<p>A few readings:</p>
+<ul>
+<li><strong>The formula matches every row</strong>: <code>2n × (1 + ceil(log_k m))</code> gives <code>2×200×(1+3) = 1600</code> at k&#x3D;3, <code>2×200×(1+2) = 1200</code> at k&#x3D;4, and <code>2×200×(1+1) = 800</code> at k&#x3D;10.</li>
+<li><strong>Everything from k&#x3D;4 to k&#x3D;8 has identical I&#x2F;O</strong> — 2 passes, 1200 records — but comparisons climb from 882 to 1290 (k&#x3D;8), so k&#x3D;4 is the cheapest setting in that range. The reason: 10 runs split 4 ways are <code>4+4+2</code>, three groups, then one 3-way pass; split 8 ways they are <code>8+2</code>, two groups, then one 2-way pass. Both take 2 passes, but 8 ways scans 8 heads per output in that first pass.</li>
+<li><strong>k&#x3D;10 needs a single pass and 800 record I&#x2F;Os</strong>, exactly the theoretical floor: <code>2n = 400</code> for the initial runs plus <code>2n = 400</code> for the one merge. The price is 1697 comparisons, <strong>2.43x</strong> the 2-way count (699). I&#x2F;O down 60%, comparisons up 143% — a trade worth making when comparisons are in memory and I&#x2F;O is on disk, though the <code>O(k)</code> selection pressure is already visible.</li>
+<li><code>merge_k</code> and <code>external</code> delete every intermediate and output file; after a run only <code>in.dat</code> is left. To confirm the output was actually sorted I kept a variant that preserves the final file and read it back: <code>[最终文件 p2_0.dat: 200 条, 有序=1]</code> — the 5-way result has 200 records and is non-decreasing.</li>
+</ul>
+<p><img src="/images/c-ds/external-sorting/02-terminal-run.png" srcset="/img/loading.gif" lazyload alt="Running it: pass counts and record I/Os for the 2-way and 5-way merges"></p>
+<h2 id="Buffers-the-real-ceiling-on-k"><a href="#Buffers-the-real-ceiling-on-k" class="headerlink" title="Buffers: the real ceiling on k"></a>Buffers: the real ceiling on k</h2><p>“Why not just set k &#x3D; 10000?” The note’s answer was that every input run needs a buffer. Put numbers on that: <strong>memory holds 20 records, a k-way merge needs k input buffers plus 1 output buffer, so k + 1 buffers in total.</strong> At k&#x3D;10 that is 11 buffers, each getting <code>20 / 11 ≈ 1.8</code> records; at k&#x3D;4 it is 5 buffers at 4 records each. In other words, k&#x3D;10 on a 20-record budget can’t even give every buffer 2 records — you would have to read block by block with a block of one record, which defeats the purpose. The original note’s “at k &#x3D; 10 each path gets only 2 records of buffer and simply can’t run” has the right order of magnitude (1.8 is exact). Real systems want buffers of hundreds of bytes to 4 KB, k in the 8–64 range, and the rest of memory for the output buffer and the loser tree.</p>
+<p>One note on what this program’s I&#x2F;O counter measures: both <code>rd</code> and <code>wr</code> do <code>fread</code>&#x2F;<code>fwrite</code> one record at a time, counting each — that is for accurate record counts, not how real systems work. A real system gives each run a 4 KB buffer and reads in blocks so the syscall overhead and seek cost can be amortized; that is exactly the point in takeaway #4 of the original note.</p>
+<h2 id="Two-claims-from-the-original-note-that-need-fixing"><a href="#Two-claims-from-the-original-note-that-need-fixing" class="headerlink" title="Two claims from the original note that need fixing"></a>Two claims from the original note that need fixing</h2><p><strong>1. “Replacement selection generates on average <code>2n/M</code> longer runs” has it backwards.</strong> Replacement selection makes runs <strong>longer</strong>: average run length is about <code>2M</code>, so the number of runs is about <code>n / (2M)</code>, <strong>half</strong> of the naive <code>n/M</code> — not “2n&#x2F;M runs”. I simulated the program’s logic in Python on random permutations (2,000 trials per configuration; 20 trials for the N&#x3D;100000 row):</p>
+<table>
+<thead>
+<tr>
+<th>N</th>
+<th>M</th>
+<th>Average runs</th>
+<th>Naive runs <code>ceil(N/M)</code></th>
+<th>Average run length</th>
+<th>Run length &#x2F; M</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>30</td>
+<td>6</td>
+<td>3.33</td>
+<td>5</td>
+<td>9.0</td>
+<td>1.50</td>
+</tr>
+<tr>
+<td>200</td>
+<td>20</td>
+<td>5.99</td>
+<td>10</td>
+<td>33.4</td>
+<td>1.67</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>100</td>
+<td>6.00</td>
+<td>10</td>
+<td>166.7</td>
+<td>1.67</td>
+</tr>
+<tr>
+<td>100000</td>
+<td>1000</td>
+<td>51.00</td>
+<td>100</td>
+<td>1960.8</td>
+<td>1.96</td>
+</tr>
+</tbody></table>
+<p>So “average run length reaches 2M” is an asymptotic statement: measured 1.96M at M&#x3D;1000, but only 1.50M at M&#x3D;6. For N&#x3D;200, M&#x3D;20, replacement selection cuts 10 runs to roughly 6 on average, which is precisely what section 11.3 is about.</p>
+<p><strong>2. “A random disk read is about 10 ms and an in-memory comparison about 1 ns — seven orders of magnitude” is right</strong> (10 ms &#x2F; 1 ns &#x3D; <code>10^7</code>), but it deserves a qualifier: 10 ms is spinning-disk seek territory. An SSD random read is around 0.1 ms and a 4 KB sequential read a few microseconds. That puts the gap at four to five orders of magnitude instead of seven, and the conclusion doesn’t change: <strong>optimizing comparisons won’t save external sorting; cutting passes will.</strong></p>
+<h2 id="What-I-took-away"><a href="#What-I-took-away" class="headerlink" title="What I took away"></a>What I took away</h2><p><strong>1. External sort complexity is about I&#x2F;O, not comparisons.</strong> Disk random read 10 ms against a 1 ns comparison is seven orders of magnitude (four to five on an SSD). Shaving one comparison is pocket change in external sorting; eliminating a whole pass is the real money. In the table above, going from k&#x3D;2 to k&#x3D;10 cuts I&#x2F;O from 2000 to 800 while comparisons rise from 699 to 1697, and nobody is going to miss those 998 comparisons.</p>
+<p><strong>2. Replacement selection pushes the run count below <code>n/M</code></strong>: average run length about <code>2M</code>, run count about <code>n/(2M)</code> (measured 5.99 runs against the naive 10 at M&#x3D;20), so every level above it gets cheaper too. That is section 11.3; here I only corrected the numbers.</p>
+<p><strong>3. Best merge tree: when run lengths differ, merge the short ones first.</strong> Exactly the Huffman tree from 6.6 — take run lengths as weights and build a Huffman tree for minimum I&#x2F;O. Section 11.4 covers it.</p>
+<p><strong>4. Read and write in blocks (a few KB), not records.</strong> This program does one <code>fread</code> per record for counting purposes, which in production costs an order of magnitude — every call has function and buffer-management overhead. The right approach is a 4 KB buffer per run, refilled when exhausted.</p>
+<p><strong>5. Crash log: <code>name[8][32]</code> for 10 run names overflows the buffer.</strong> The first version defined <code>KMAX</code> as 8 while there are 10 initial runs; the ninth <code>strcpy</code> trampled whatever followed and zsh reported 139 (segfault). Setting <code>KMAX</code> to 64 fixed it. <strong>Array bounds in code that recycles names are the easiest thing to get wrong, because the compiler stays silent</strong> — my k sweep was safe (KMAX was already 64), but <code>KMAX = 16</code> in section 11.1 is the same trap.</p>
+<h2 id="Where-this-departs-from-the-textbook"><a href="#Where-this-departs-from-the-textbook" class="headerlink" title="Where this departs from the textbook"></a>Where this departs from the textbook</h2><ul>
+<li>The textbook selects the minimum with a loser tree; I scan linearly in <code>O(k)</code>. For k from 2 to 10 the difference shows only in the comparison column (1697 vs the 2-way 699 at k&#x3D;10).</li>
+<li>The textbook counts disk blocks read and written; I count records, and the ratios agree: <code>2n × (1 + ceil(log_k m))</code> matches every row.</li>
+<li>The original note ran only 2-way and 5-way; I swept k&#x3D;2..10 and added passes, I&#x2F;O and comparisons. k&#x3D;4 through k&#x3D;8 have the same I&#x2F;O but different comparison counts, and 2-way (4 passes), 5-way (2 passes), 10-way (1 pass) all match the formula.</li>
+<li>The original note says replacement selection “generates on average 2n&#x2F;M longer runs” — it should be about <code>n/(2M)</code> runs of length about <code>2M</code>. I ran 2,000 randomized trials and reported the measured values for M&#x3D;6&#x2F;20&#x2F;100&#x2F;1000 (1.50M to 1.96M).</li>
+<li>Replacement selection itself is not implemented here (the naive “fill M, sort, dump” is), left to section 11.3 as in the note.</li>
+<li>I added a sortedness check on the final result (a variant kept the final file: 5-way output, 200 records, sorted&#x3D;1).</li>
+</ul>
+
+                
+              </div>
+            
+            <hr/>
+            <div>
+              <div class="post-metas my-3">
+  
+    <div class="post-meta mr-3 d-flex align-items-center">
+      <i class="iconfont icon-category"></i>
+      
+
+<span class="category-chains">
+  
+  
+    
+      <span class="category-chain">
+        
+  <a href="/categories/C-Data-Structures/" class="category-chain-item">C Data Structures</a>
+  
+  
+
+      </span>
+    
+  
+</span>
+
+    </div>
+  
+  
+    <div class="post-meta">
+      <i class="iconfont icon-tags"></i>
+      
+        <a href="/tags/C/" class="print-no-link">#C</a>
+      
+        <a href="/tags/data-structures/" class="print-no-link">#data structures</a>
+      
+        <a href="/tags/textbook/" class="print-no-link">#textbook</a>
+      
+        <a href="/tags/external-sorting/" class="print-no-link">#external sorting</a>
+      
+        <a href="/tags/k-way-merge/" class="print-no-link">#k-way merge</a>
+      
+    </div>
+  
+</div>
+
+
+              
+  
+
+  <div class="license-box my-3">
+    <div class="license-title">
+      <div>11.2 External sorting: 200 records, 10 initial runs — 2-way does 4 passes and 2000 record I/Os, 5-way does 2 passes and 1200, and k=10 needs only 800 but costs 2.4x the comparisons</div>
+      <div>https://sbti.love/external-sorting/</div>
+    </div>
+    <div class="license-meta">
+      
+        <div class="license-meta-item">
+          <div>Author</div>
+          <div>tejindrabk5</div>
+        </div>
+      
+      
+        <div class="license-meta-item license-meta-date">
+          <div>Posted on</div>
+          <div>December 22, 2026</div>
+        </div>
+      
+      
+      
+        <div class="license-meta-item">
+          <div>Licensed under</div>
+          <div>
+            
+              
+              
+                <a class="print-no-link" target="_blank" href="https://creativecommons.org/licenses/by/4.0/">
+                  <span class="hint--top hint--rounded" aria-label="BY - Attribution">
+                    <i class="iconfont icon-cc-by"></i>
+                  </span>
+                </a>
+              
+            
+          </div>
+        </div>
+      
+    </div>
+    <div class="license-icon iconfont"></div>
+  </div>
+
+
+
+              
+                <div class="post-prevnext my-3">
+                  <article class="post-prev col-6">
+                    
+                    
+                      <a href="/external-sorting-method/" title="11.1 External sorting: 2-way does 7 passes and 1.4M record I/Os, 8-way does 3 passes and 600K — the saving is 57%, not 55%, and comparisons are not 3x either">
+                        <i class="iconfont icon-arrowleft"></i>
+                        <span class="hidden-mobile">11.1 External sorting: 2-way does 7 passes and 1.4M record I/Os, 8-way does 3 passes and 600K — the saving is 57%, not 55%, and comparisons are not 3x either</span>
+                        <span class="visible-mobile">Previous</span>
+                      </a>
+                    
+                  </article>
+                  <article class="post-next col-6">
+                    
+                    
+                      <a href="/replacement-selection/" title="11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples">
+                        <span class="hidden-mobile">11.3–11.4 Replacement selection and the best merge tree: 6 records of memory produce 11-record runs, 3 runs replace 5 at 49 record I/Os — but “120 down to 74” splices two different examples</span>
+                        <span class="visible-mobile">Next</span>
+                        <i class="iconfont icon-arrowright"></i>
+                      </a>
+                    
+                  </article>
+                </div>
+              
+            </div>
+
+            
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-col d-none d-lg-block col-lg-2">
+      
+  <aside class="sidebar" style="margin-left: -1rem">
+    <div id="toc">
+  <p class="toc-header">
+    <i class="iconfont icon-list"></i>
+    <span>Table of Contents</span>
+  </p>
+  <div class="toc-body" id="toc-body"></div>
+</div>
+
+
+
+  </aside>
+
+
+    </div>
+  </div>
+</div>
+
+
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+  
+
+
+
+
+
+
+
+    
+
+    
+      <a id="scroll-top-button" aria-label="TOP" href="#" role="button">
+        <i class="iconfont icon-arrowup" aria-hidden="true"></i>
+      </a>
+    
+
+    
+      <div class="modal fade" id="modalSearch" tabindex="-1" role="dialog" aria-labelledby="ModalLabel"
+     aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header text-center">
+        <h4 class="modal-title w-100 font-weight-bold">Search</h4>
+        <button type="button" id="local-search-close" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body mx-3">
+        <div class="md-form mb-5">
+          <input type="text" id="local-search-input" class="form-control validate">
+          <label data-error="x" data-success="v" for="local-search-input">Keyword</label>
+        </div>
+        <div class="list-group" id="local-search-result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+    
+
+    
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+  
+    <div class="footer-content">
+       <a href="https://hexo.io" target="_blank" rel="nofollow noopener"><span>Hexo</span></a> <i class="iconfont icon-love"></i> <a href="https://github.com/fluid-dev/hexo-theme-fluid" target="_blank" rel="nofollow noopener"><span>Fluid</span></a> 
+    </div>
+  
+  
+  
+</div>
+
+  </footer>
+
+  <!-- Scripts -->
+  
+  <script  src="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.js" ></script>
+  <link  rel="stylesheet" href="https://lib.baomitu.com/nprogress/0.2.0/nprogress.min.css" />
+
+  <script>
+    NProgress.configure({"showSpinner":false,"trickleSpeed":100})
+    NProgress.start()
+    window.addEventListener('load', function() {
+      NProgress.done();
+    })
+  </script>
+
+
+<script  src="https://lib.baomitu.com/jquery/3.6.4/jquery.min.js" ></script>
+<script  src="https://lib.baomitu.com/twitter-bootstrap/4.6.1/js/bootstrap.min.js" ></script>
+<script  src="/js/events.js" ></script>
+<script  src="/js/plugins.js" ></script>
+
+
+  <script  src="https://lib.baomitu.com/typed.js/2.0.12/typed.min.js" ></script>
+  <script>
+    (function (window, document) {
+      var typing = Fluid.plugins.typing;
+      var subtitle = document.getElementById('subtitle');
+      if (!subtitle || !typing) {
+        return;
+      }
+      var text = subtitle.getAttribute('data-typed-text');
+      
+        typing(text);
+      
+    })(window, document);
+  </script>
+
+
+
+
+  
+    <script  src="/js/img-lazyload.js" ></script>
+  
+
+
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/tocbot/4.20.1/tocbot.min.js', function() {
+    var toc = jQuery('#toc');
+    if (toc.length === 0 || !window.tocbot) { return; }
+    var boardCtn = jQuery('#board-ctn');
+    var boardTop = boardCtn.offset().top;
+
+    function isExpandAllEnabled() {
+      return CONFIG.toc && CONFIG.toc.expand_all === true;
+    }
+    function expandAllToc() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .tocbot-is-collapsed').removeClass('tocbot-is-collapsed');
+    }
+    function updateTocToggle($li, $childList) {
+      var $toggle = $li.children('.toc-toggle');
+      if ($toggle.length === 0) { return; }
+      var collapsed = $childList.hasClass('tocbot-is-collapsed');
+      $toggle
+        .toggleClass('toc-toggle-collapsed', collapsed)
+        .toggleClass('toc-toggle-expanded', !collapsed);
+    }
+    function bindTocToggle() {
+      if (!isExpandAllEnabled()) { return; }
+      jQuery('#toc-body .toc-list-item').each(function() {
+        var $li = jQuery(this);
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) {
+          if ($li.children('.toc-toggle').length === 0) {
+            $li.prepend('<span class="toc-toggle toc-toggle-placeholder" aria-hidden="true">›</span>');
+          }
+          return;
+        }
+
+        if ($li.children('.toc-toggle').length === 0) {
+          $li.prepend('<span class="toc-toggle toc-toggle-expanded" aria-hidden="true">›</span>');
+        }
+        updateTocToggle($li, $childList);
+      });
+      jQuery('#toc-body').off('click.tocToggle').on('click.tocToggle', '.toc-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $li = jQuery(this).parent('.toc-list-item');
+        var $childList = $li.children('ol');
+        if ($childList.length === 0) { return; }
+        $childList.toggleClass('tocbot-is-collapsed');
+        updateTocToggle($li, $childList);
+      });
+      if (!window.__tocToggleObserver) {
+        window.__tocToggleObserver = new MutationObserver(function(mutations) {
+          mutations.forEach(function(mutation) {
+            if (mutation.type !== 'attributes' || mutation.attributeName !== 'class') { return; }
+            var $list = jQuery(mutation.target);
+            var $li = $list.parent('.toc-list-item');
+            if ($li.length === 0) { return; }
+            updateTocToggle($li, $list);
+          });
+        });
+        jQuery('#toc-body ol').each(function() {
+          window.__tocToggleObserver.observe(this, { attributes: true });
+        });
+      }
+    }
+    var tocConfig = Object.assign({
+      tocSelector     : '#toc-body',
+      contentSelector : '.markdown-body',
+      linkClass       : 'tocbot-link',
+      activeLinkClass : 'tocbot-active-link',
+      listClass       : 'tocbot-list',
+      isCollapsedClass: 'tocbot-is-collapsed',
+      collapsibleClass: 'tocbot-is-collapsible',
+      scrollSmooth    : true,
+      includeTitleTags: true,
+      headingsOffset  : -boardTop,
+    }, CONFIG.toc);
+    if (isExpandAllEnabled()) {
+      tocConfig.collapseDepth = 6;
+    }
+    window.tocbot.init(tocConfig);
+    if (toc.find('.toc-list-item').length > 0) {
+      toc.css('visibility', 'visible');
+    }
+    expandAllToc();
+    bindTocToggle();
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('tocbot' in window) {
+        tocbot.refresh();
+        var toc = jQuery('#toc');
+        if (toc.length === 0 || !tocbot) {
+          return;
+        }
+        if (toc.find('.toc-list-item').length > 0) {
+          toc.css('visibility', 'visible');
+        }
+        expandAllToc();
+        bindTocToggle();
+      }
+    });
+  });
+</script>
+
+
+  <script src=https://lib.baomitu.com/clipboard.js/2.0.11/clipboard.min.js></script>
+
+  <script>Fluid.plugins.codeWidget();</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/anchor-js/5.0.0/anchor.min.js', function() {
+    window.anchors.options = {
+      placement: CONFIG.anchorjs.placement,
+      visible  : CONFIG.anchorjs.visible
+    };
+    if (CONFIG.anchorjs.icon) {
+      window.anchors.options.icon = CONFIG.anchorjs.icon;
+    }
+    var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+    var res = [];
+    for (var item of el) {
+      res.push('.markdown-body > ' + item.trim());
+    }
+    if (CONFIG.anchorjs.placement === 'left') {
+      window.anchors.options.class = 'anchorjs-link-left';
+    }
+    window.anchors.add(res.join(', '));
+
+    Fluid.events.registerRefreshCallback(function() {
+      if ('anchors' in window) {
+        anchors.removeAll();
+        var el = (CONFIG.anchorjs.element || 'h1,h2,h3,h4,h5,h6').split(',');
+        var res = [];
+        for (var item of el) {
+          res.push('.markdown-body > ' + item.trim());
+        }
+        if (CONFIG.anchorjs.placement === 'left') {
+          anchors.options.class = 'anchorjs-link-left';
+        }
+        anchors.add(res.join(', '));
+      }
+    });
+  });
+</script>
+
+
+  
+<script>
+  Fluid.utils.createScript('https://lib.baomitu.com/fancybox/3.5.7/jquery.fancybox.min.js', function() {
+    Fluid.plugins.fancyBox();
+  });
+</script>
+
+
+  <script>Fluid.plugins.imageCaption();</script>
+
+  <script defer src="/js/openkounter.js" ></script>
+
+  <script  src="/js/local-search.js" ></script>
+
+
+
+
+
+<!-- 主题的启动项，将它保持在最底部 -->
+<!-- the boot of the theme, keep it at the bottom -->
+<script  src="/js/boot.js" ></script>
+
+
+  
+
+  <noscript>
+    <div class="noscript-warning">Blog works best with JavaScript enabled</div>
+  </noscript>
+<div class="hexo-lang-switch" role="group" aria-label="Language"><a href="/external-sorting/" hreflang="en" lang="en" class="is-active" aria-current="true">EN</a><a href="/zh/external-sorting/" hreflang="zh-CN" lang="zh-CN">中文</a></div><style>.hexo-lang-switch{position:fixed;right:14px;bottom:14px;z-index:9999;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:rgba(20,20,24,.78);border:1px solid rgba(255,255,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:500 12px/1 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.hexo-lang-switch a{padding:6px 11px;border-radius:999px;color:rgba(255,255,255,.72);text-decoration:none;transition:background .18s,color .18s}.hexo-lang-switch a:hover{color:#fff;background:rgba(255,255,255,.14)}.hexo-lang-switch a.is-active{background:#fff;color:#111}@media(max-width:480px){.hexo-lang-switch{right:10px;bottom:10px}}</style></body>
+</html>
